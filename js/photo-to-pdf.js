@@ -546,7 +546,7 @@ function getPageDims(size, orient) {
 }
 
 /* ── Convert ── */
-let lastConversionDurationMs = null;
+lt lastConversionDurationMs = null;
 convertBtn.addEventListener("click", async () => {
   if (!imageFiles.length) return;
   if (!jsPdfReady) {
