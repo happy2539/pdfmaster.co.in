@@ -217,7 +217,7 @@
       const s = document.createElement("script");
       s.id = "trustpilot-widget-script";
       s.type = "text/javascript";
-      s.src = "//widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js";
+      s.src = "https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js";
       s.async = true;
       s.onload = () => {
         if (window.Trustpilot) {
