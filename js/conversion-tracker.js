@@ -292,6 +292,7 @@
     if (path.includes("photo-to-pdf")) return "Photo to PDF";
     if (path.includes("protect-pdf")) return "Protect PDF";
     if (path.includes("rotate-pdf")) return "Rotate PDF";
+    if (path.includes("scan-pdf")) return "Scan PDF";
     if (path.includes("sign-pdf")) return "Sign PDF";
     if (path.includes("split-pdf")) return "Split PDF";
     if (path.includes("unlock-pdf")) return "Unlock PDF";
@@ -309,6 +310,7 @@
     if (title.includes("Sign")) return "Sign PDF";
     if (title.includes("Split")) return "Split PDF";
     if (title.includes("Rotate")) return "Rotate PDF";
+    if (title.includes("Scan")) return "Scan PDF";
     if (title.includes("Reorder")) return "PDF Reorder";
     if (title.includes("Watermark")) return "Watermark PDF";
     if (title.includes("Metadata")) return "PDF Metadata";
@@ -401,7 +403,8 @@
       if (
         target.tagName === "INPUT" &&
         target.type === "file" &&
-        toolName !== "Photo to PDF"
+        toolName !== "Photo to PDF" &&
+        toolName !== "Scan PDF"
       ) {
         const accept = (target.getAttribute("accept") || "").toLowerCase();
         if (
@@ -420,7 +423,7 @@
     if (!file) return false;
     const name = (file.name || "").toLowerCase();
     const type = (file.type || "").toLowerCase();
-    if (toolName === "Photo to PDF") {
+    if (toolName === "Photo to PDF" || toolName === "Scan PDF") {
       return (
         type.startsWith("image/") ||
         /\.(jpe?g|png|webp|bmp|gif|tiff?|svg|avif)$/i.test(name)
@@ -1405,6 +1408,7 @@
     "#unlockPdfBtn",
     "#comparePdfBtn",
     "#btnExportPdf",
+    "#exportPdfBtn",
     "#extractPhotosBtn",
     "#startExtractBtn",
     "#ocrPdfBtn",

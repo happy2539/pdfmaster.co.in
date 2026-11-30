@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v80";
+const CACHE_VERSION = "v81";
 const CACHE_PREFIX = "pdfmaster-";
 
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
@@ -114,6 +114,7 @@ const PRECACHE_URLS = [
   "/css/photo-to-pdf.css",
   "/css/privacy-policy.css",
   "/css/rotate-pdf.css",
+  "/css/scan-pdf.css",
   "/css/subscribe.css",
   "/css/terms.css",
   "/css/thank-you.css",
@@ -181,6 +182,16 @@ const PRECACHE_URLS = [
   "/js/photo-to-pdf.js",
   "/js/privacy-policy.js",
   "/js/rotate-pdf.js",
+  "/js/scan-pdf/state.js",
+  "/js/scan-pdf/edge-detector.js",
+  "/js/scan-pdf/image-processor.js",
+  "/js/scan-pdf/storage.js",
+  "/js/scan-pdf/crop-editor.js",
+  "/js/scan-pdf/camera.js",
+  "/js/scan-pdf/pdf-exporter.js",
+  "/js/scan-pdf/ui.js",
+  "/js/scan-pdf/main.js",
+  "/js/scan-pdf.js",
   "/js/subscribe.js",
   "/js/sw-register.js",
   "/js/terms.js",

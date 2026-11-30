@@ -1,0 +1,1056 @@
+/**
+ * PDFMaster - Scan PDF (Doc Scanner & Shadow Removal Studio)
+ * Module: ui.js
+ * Studio orchestration, multi-page filmstrip management, filter/adjustment controls,
+ * Before/After shadow comparison slider, and file ingestion pipeline.
+ */
+(function () {
+  "use strict";
+
+  window.PDFScan = window.PDFScan || {};
+  const PDFScan = window.PDFScan;
+  const CONSTANTS = PDFScan.CONSTANTS;
+  const state = PDFScan.state;
+  const cache = PDFScan.cache;
+  const DOM = PDFScan.DOM;
+
+  let sliderDebounceTimer = null;
+  let dragSrcPageId = null;
+
+  /* ==========================================================================
+     THEME & NAVIGATION
+     ========================================================================== */
+  function applyTheme(theme) {
+    const root = document.documentElement;
+    root.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem(CONSTANTS.THEME_KEY, theme);
+    } catch (_) {}
+    if (DOM.sunIcon && DOM.moonIcon) {
+      if (theme === "dark") {
+        DOM.sunIcon.style.display = "block";
+        DOM.moonIcon.style.display = "none";
+      } else {
+        DOM.sunIcon.style.display = "none";
+        DOM.moonIcon.style.display = "block";
+      }
+    }
+  }
+
+  window.PDFMasterApplyTheme = applyTheme;
+
+  function initThemeAndNav() {
+    let initialTheme = "light";
+    try {
+      const festRaw = localStorage.getItem("pdfmaster_festival_theme");
+      const fest = festRaw ? JSON.parse(festRaw) : null;
+      const userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+      const now = Date.now();
+      let festActive = Boolean(fest && fest.active && fest.theme && fest.theme !== "none");
+      if (festActive && fest.startDate && new Date(fest.startDate).getTime() > now) festActive = false;
+      if (festActive && fest.endDate && new Date(fest.endDate).getTime() < now) festActive = false;
+
+      if (!userToggled && festActive && (fest.initialThemeMode === "dark" || fest.initialThemeMode === "light")) {
+        initialTheme = fest.initialThemeMode;
+      } else {
+        initialTheme = localStorage.getItem(CONSTANTS.THEME_KEY) || "light";
+      }
+    } catch (_) {
+      initialTheme = localStorage.getItem(CONSTANTS.THEME_KEY) || "light";
+    }
+    applyTheme(initialTheme);
+
+    DOM.themeBtn?.addEventListener("click", () => {
+      try {
+        sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+      } catch (_) {}
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    });
+
+    // Mobile side menu
+    const openMenu = () => {
+      DOM.sideMenu?.classList.add("active");
+      DOM.sideOverlay?.classList.add("active");
+      DOM.hamburgerBtn?.setAttribute("aria-expanded", "true");
+      document.body.style.overflow = "hidden";
+    };
+    const closeMenu = () => {
+      DOM.sideMenu?.classList.remove("active");
+      DOM.sideOverlay?.classList.remove("active");
+      DOM.hamburgerBtn?.setAttribute("aria-expanded", "false");
+      document.body.style.overflow = "";
+    };
+    DOM.hamburgerBtn?.addEventListener("click", openMenu);
+    DOM.closeMenuBtn?.addEventListener("click", closeMenu);
+    DOM.sideOverlay?.addEventListener("click", closeMenu);
+    DOM.sideMenu?.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeMenu));
+
+    // Back to top
+    if (DOM.b2t) {
+      window.addEventListener("scroll", () => {
+        DOM.b2t.classList.toggle("show", window.scrollY > 380);
+      });
+      DOM.b2t.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    // FAQ accordion
+    document.querySelectorAll(".faq-q").forEach((q) => {
+      q.addEventListener("click", () => {
+        const item = q.parentElement;
+        const wasOpen = item.classList.contains("open");
+        document.querySelectorAll(".faq-item.open").forEach((el) => el.classList.remove("open"));
+        if (!wasOpen) item.classList.add("open");
+      });
+    });
+
+    // Global download completion listener (clears incomplete recovery state)
+    window.addEventListener("pdfmaster:file-downloaded", () => {
+      PDFScan.storage.clearSessionFromDB();
+    });
+  }
+
+  /* ==========================================================================
+     SOURCE / WARPED / ENHANCED CANVAS CACHE HELPERS
+     ========================================================================== */
+  async function getRotatedSourceCanvas(page) {
+    const key = `${page.id}:${page.rotation || 0}`;
+    if (cache.sourceMap.has(key)) {
+      return cache.sourceMap.get(key);
+    }
+    const { canvas } = await PDFScan.imageProcessor.decodeBlobToCanvas(
+      page.rawBlob,
+      page.rotation || 0,
+      CONSTANTS.MAX_INGEST_DIM,
+    );
+    PDFScan.lruSet(cache.sourceMap, key, canvas);
+    return canvas;
+  }
+
+  async function getWarpedPreviewCanvas(page) {
+    const quadSig = PDFScan.getQuadSignature(page.quad);
+    const key = `${page.id}:${page.rotation || 0}:${quadSig}`;
+    if (cache.warpedMap.has(key)) {
+      return cache.warpedMap.get(key);
+    }
+    const srcCanvas = await getRotatedSourceCanvas(page);
+    const warped = PDFScan.imageProcessor.warpPerspective(
+      srcCanvas,
+      page.quad,
+      CONSTANTS.PREVIEW_MAX_DIM,
+    );
+    PDFScan.lruSet(cache.warpedMap, key, warped);
+    return warped;
+  }
+
+  async function getEnhancedPreviewCanvas(page) {
+    const sig = PDFScan.getFilterSignature(page);
+    const key = `${page.id}:${sig}`;
+    if (cache.previewMap.has(key)) {
+      return cache.previewMap.get(key);
+    }
+    const warped = await getWarpedPreviewCanvas(page);
+    const enhanced = PDFScan.imageProcessor.enhanceScannedCanvas(
+      warped,
+      page.filter,
+      page.adjustments,
+    );
+    PDFScan.lruSet(cache.previewMap, key, enhanced);
+    return enhanced;
+  }
+
+  /* ==========================================================================
+     PAGE INGESTION & AUTO EDGE GUESSING
+     ========================================================================== */
+  const IMAGE_EXT_RE = /\.(jpe?g|png|webp|bmp|gif|avif|tiff?)$/i;
+
+  function isValidImageFile(file) {
+    if (!file) return false;
+    return (
+      (file.type && file.type.startsWith("image/")) ||
+      IMAGE_EXT_RE.test(file.name || "")
+    );
+  }
+
+  async function ingestFiles(fileList, opts = {}) {
+    const validFiles = Array.from(fileList || []).filter(isValidImageFile);
+    if (!validFiles.length) {
+      PDFScan.storage.showToast("Please select valid photo files (JPG, PNG, WEBP, etc.).", "error");
+      return;
+    }
+
+    const total = validFiles.length;
+    if (total > 1 && DOM.loadingModalOverlay) {
+      DOM.loadingModalOverlay.classList.add("active");
+      if (DOM.loadingModalTitle) DOM.loadingModalTitle.textContent = "Analyzing Document Edges";
+    }
+
+    const addedIds = [];
+
+    for (let i = 0; i < total; i++) {
+      const file = validFiles[i];
+      if (total > 1 && DOM.loadingModalOverlay) {
+        if (DOM.loadingModalSub) DOM.loadingModalSub.textContent = `Detecting page corners (${i + 1}/${total})…`;
+        const pct = Math.round(((i + 0.3) / total) * 100);
+        if (DOM.progressFill) DOM.progressFill.style.width = `${pct}%`;
+        if (DOM.loadingPct) DOM.loadingPct.textContent = `${pct}%`;
+      }
+
+      try {
+        const ingested = await PDFScan.imageProcessor.ingestImageFile(file);
+        const det = PDFScan.edgeDetector.detectDocumentQuad(ingested.canvas, 420);
+
+        const pageId = `pg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const page = {
+          id: pageId,
+          name: file.name || `Page_${state.pages.length + 1}.jpg`,
+          size: ingested.rawBlob.size || file.size,
+          mimeType: ingested.mimeType || "image/jpeg",
+          rawBlob: ingested.rawBlob,
+          width: ingested.width,
+          height: ingested.height,
+          rotation: 0,
+          quad: PDFScan.cloneQuad(det.quad),
+          autoQuad: PDFScan.cloneQuad(det.quad),
+          edgeConfidence: det.confidence,
+          edgeMethod: det.method,
+          filter: state.defaultFilter || CONSTANTS.DEFAULT_FILTER,
+          adjustments: { ...state.defaultAdjustments },
+          thumbUrl: null,
+          createdAt: Date.now(),
+        };
+
+        // Cache initial source & compute refined preview thumbnail
+        PDFScan.lruSet(cache.sourceMap, `${pageId}:0`, ingested.canvas);
+        const warpedThumbSrc = PDFScan.imageProcessor.warpPerspective(ingested.canvas, page.quad, 440);
+        const enhancedThumbSrc = PDFScan.imageProcessor.enhanceScannedCanvas(
+          warpedThumbSrc,
+          page.filter,
+          page.adjustments,
+        );
+        page.thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enhancedThumbSrc, 220);
+        PDFScan.releaseCanvas(warpedThumbSrc);
+        PDFScan.releaseCanvas(enhancedThumbSrc);
+
+        state.pages.push(page);
+        addedIds.push(pageId);
+      } catch (err) {
+        console.error("[PDFScan] Failed to ingest file:", file.name, err);
+        PDFScan.storage.showToast(`Could not load "${file.name || "image"}".`, "error");
+      }
+    }
+
+    if (total > 1 && DOM.loadingModalOverlay) {
+      DOM.loadingModalOverlay.classList.remove("active");
+    }
+
+    if (!addedIds.length) return;
+
+    state.activePageId = addedIds[0];
+    if (!opts.keepCurrentStage) {
+      // Open directly in interactive edge-adjustment mode so user can review/overwrite guessed corners!
+      state.stageMode = "crop";
+    }
+    invalidateExport();
+    showStudio();
+    renderPagesRail();
+    await renderActivePageStage();
+    PDFScan.storage.scheduleDBSave();
+
+    const firstAdded = state.pages.find((p) => p.id === addedIds[0]);
+    if (firstAdded && !opts.silent) {
+      const msg =
+        firstAdded.edgeMethod === "inset-fallback"
+          ? "Photo loaded — drag any corner handle to mark the page edges."
+          : `Detected page edges automatically! Drag corners to fine-tune or click Apply Crop.`;
+      PDFScan.storage.showToast(msg, "info", 3800);
+    }
+  }
+
+  /* ==========================================================================
+     STUDIO VISIBILITY & MODE SWITCHING
+     ========================================================================== */
+  function showStudio() {
+    if (DOM.uploadZone) DOM.uploadZone.style.display = "none";
+    if (DOM.scannerStudio) DOM.scannerStudio.classList.add("active");
+    updateStudioCounts();
+    syncExportControlsFromState();
+  }
+
+  function showUploadScreen() {
+    if (DOM.scannerStudio) DOM.scannerStudio.classList.remove("active");
+    if (DOM.uploadZone) DOM.uploadZone.style.display = "block";
+    if (DOM.directDownloadBar) DOM.directDownloadBar.style.display = "none";
+  }
+
+  function updateStudioCounts() {
+    const count = state.pages.length;
+    if (DOM.studioPageCountPill) {
+      DOM.studioPageCountPill.textContent = `${count} Page${count === 1 ? "" : "s"}`;
+    }
+    const idx = state.pages.findIndex((p) => p.id === state.activePageId);
+    if (DOM.pageNavIndicator) {
+      DOM.pageNavIndicator.textContent = count ? `Page ${idx + 1} of ${count}` : "Page 0 of 0";
+    }
+    if (DOM.prevPageBtn) DOM.prevPageBtn.disabled = idx <= 0;
+    if (DOM.nextPageBtn) DOM.nextPageBtn.disabled = idx < 0 || idx >= count - 1;
+  }
+
+  function updateEdgeConfidenceBadge(page) {
+    if (!DOM.edgeConfidenceBadge || !page) return;
+    if (page.edgeMethod === "manual") {
+      DOM.edgeConfidenceBadge.textContent = "Custom Marked Edges";
+      DOM.edgeConfidenceBadge.dataset.level = "manual";
+    } else if (page.edgeMethod === "inset-fallback") {
+      DOM.edgeConfidenceBadge.textContent = "Manual Edge Check Suggested";
+      DOM.edgeConfidenceBadge.dataset.level = "warn";
+    } else {
+      const pct = Math.round((page.edgeConfidence || 0.7) * 100);
+      DOM.edgeConfidenceBadge.textContent = `Auto-Detected Edges (${Math.max(50, pct)}%)`;
+      DOM.edgeConfidenceBadge.dataset.level = "auto";
+    }
+  }
+
+  function invalidateExport() {
+    state.isConversionComplete = false;
+    state.lastPdfBlob = null;
+    if (state.lastPdfUrl) {
+      try {
+        URL.revokeObjectURL(state.lastPdfUrl);
+      } catch (_) {}
+      state.lastPdfUrl = null;
+    }
+    if (DOM.directDownloadBar) DOM.directDownloadBar.style.display = "none";
+    if (DOM.exportPdfBtnText) DOM.exportPdfBtnText.textContent = "Save & Download PDF";
+  }
+
+  async function setStageMode(mode) {
+    state.stageMode = mode === "preview" ? "preview" : "crop";
+    await renderActivePageStage();
+    PDFScan.storage.scheduleDBSave();
+  }
+
+  async function renderActivePageStage() {
+    const page = PDFScan.getActivePage();
+    if (!page) return;
+
+    updateStudioCounts();
+    updateEdgeConfidenceBadge(page);
+    syncFilterControlsFromPage(page);
+
+    const isCrop = state.stageMode === "crop";
+    DOM.modeCropBtn?.classList.toggle("active", isCrop);
+    DOM.modePreviewBtn?.classList.toggle("active", !isCrop);
+
+    if (DOM.cropStageWrap) DOM.cropStageWrap.style.display = isCrop ? "flex" : "none";
+    if (DOM.cropToolbar) DOM.cropToolbar.style.display = isCrop ? "flex" : "none";
+    if (DOM.previewStageWrap) DOM.previewStageWrap.style.display = isCrop ? "none" : "flex";
+
+    if (DOM.stageTitleBadge) {
+      DOM.stageTitleBadge.textContent = isCrop
+        ? "Step 1: Drag Corners to Mark Page Edges"
+        : "Step 2: Shadow-Cleaned Scan Output";
+    }
+
+    if (isCrop) {
+      await PDFScan.cropEditor.loadPageIntoCropEditor(page);
+    } else {
+      await renderPreviewStage(page);
+    }
+  }
+
+  async function renderPreviewStage(page) {
+    if (!page || !DOM.previewCanvas) return;
+    state.isProcessingPage = true;
+    try {
+      const enhanced = await getEnhancedPreviewCanvas(page);
+      const wrap = DOM.previewCanvasWrap;
+      const stageRect = DOM.previewStageWrap
+        ? DOM.previewStageWrap.getBoundingClientRect()
+        : { width: 700, height: 520 };
+
+      const availW = Math.max(220, Math.floor(stageRect.width - 40));
+      const maxH = Math.max(320, Math.min(620, Math.floor(window.innerHeight * 0.62)));
+      const baseScale = Math.min(availW / enhanced.width, maxH / enhanced.height, 1.4);
+      const cssW = Math.max(80, Math.round(enhanced.width * baseScale * state.zoomLevel));
+      const cssH = Math.max(80, Math.round(enhanced.height * baseScale * state.zoomLevel));
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+      const pCanvas = DOM.previewCanvas;
+      pCanvas.style.width = cssW + "px";
+      pCanvas.style.height = cssH + "px";
+      pCanvas.width = Math.round(cssW * dpr);
+      pCanvas.height = Math.round(cssH * dpr);
+      const pCtx = pCanvas.getContext("2d");
+      pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pCtx.imageSmoothingEnabled = true;
+      pCtx.imageSmoothingQuality = "high";
+      pCtx.drawImage(enhanced, 0, 0, cssW, cssH);
+
+      if (wrap) {
+        wrap.style.width = cssW + "px";
+        wrap.style.height = cssH + "px";
+      }
+
+      // Update active page rail thumbnail from refined output
+      const thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enhanced, 220);
+      if (thumbUrl) {
+        page.thumbUrl = thumbUrl;
+        const thumbImg = document.querySelector(`.rail-item[data-id="${page.id}"] img`);
+        if (thumbImg) thumbImg.src = thumbUrl;
+      }
+
+      // Render Before/After original comparison overlay if toggled on
+      await renderCompareOverlay(page, cssW, cssH, dpr);
+    } catch (err) {
+      console.error("[PDFScan] Preview render error:", err);
+      PDFScan.storage.showToast("Could not render scan preview.", "error");
+    } finally {
+      state.isProcessingPage = false;
+    }
+  }
+
+  async function renderCompareOverlay(page, cssW, cssH, dpr) {
+    const origCanvas = DOM.compareOriginalCanvas;
+    const line = DOM.compareSplitLine;
+    const btn = DOM.compareSplitBtn;
+    if (!origCanvas || !line) return;
+
+    const active = Boolean(state.compareSplitActive);
+    btn?.classList.toggle("active", active);
+    origCanvas.style.display = active ? "block" : "none";
+    line.style.display = active ? "flex" : "none";
+    if (!active) return;
+
+    const warped = await getWarpedPreviewCanvas(page);
+    origCanvas.style.width = cssW + "px";
+    origCanvas.style.height = cssH + "px";
+    origCanvas.width = Math.round(cssW * dpr);
+    origCanvas.height = Math.round(cssH * dpr);
+    const ctx = origCanvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.drawImage(warped, 0, 0, cssW, cssH);
+
+    updateCompareSplitClip();
+  }
+
+  function updateCompareSplitClip() {
+    const origCanvas = DOM.compareOriginalCanvas;
+    const line = DOM.compareSplitLine;
+    if (!origCanvas || !line || !state.compareSplitActive) return;
+    const pct = Math.max(5, Math.min(95, Math.round(state.compareSplitPos * 1000) / 10));
+    // Left side shows Original (before shadow removal), Right side shows Refined Output
+    origCanvas.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+    line.style.left = `${pct}%`;
+  }
+
+  /* ==========================================================================
+     FILMSTRIP / PAGES RAIL
+     ========================================================================== */
+  function renderPagesRail() {
+    const list = DOM.pagesRailList;
+    if (!list) return;
+    list.innerHTML = "";
+
+    state.pages.forEach((page, idx) => {
+      const card = document.createElement("div");
+      card.className = `rail-item${page.id === state.activePageId ? " active" : ""}`;
+      card.dataset.id = page.id;
+      card.setAttribute("draggable", "true");
+
+      const imgWrap = document.createElement("div");
+      imgWrap.className = "rail-thumb-wrap";
+      const img = document.createElement("img");
+      img.alt = `Scanned Page ${idx + 1}`;
+      img.loading = "lazy";
+      if (page.thumbUrl) img.src = page.thumbUrl;
+      imgWrap.appendChild(img);
+
+      const badge = document.createElement("span");
+      badge.className = "rail-num";
+      badge.textContent = String(idx + 1);
+      imgWrap.appendChild(badge);
+
+      const meta = document.createElement("div");
+      meta.className = "rail-actions";
+
+      const mkBtn = (cls, title, svg, onClick) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `rail-act-btn ${cls}`;
+        b.title = title;
+        b.setAttribute("aria-label", title);
+        b.innerHTML = svg;
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          onClick();
+        });
+        return b;
+      };
+
+      meta.appendChild(
+        mkBtn(
+          "move-up",
+          "Move page earlier",
+          `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>`,
+          () => movePage(page.id, -1),
+        ),
+      );
+      meta.appendChild(
+        mkBtn(
+          "rotate",
+          "Rotate page 90°",
+          `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,
+          () => rotatePage(page.id, 90),
+        ),
+      );
+      meta.appendChild(
+        mkBtn(
+          "delete",
+          "Delete page",
+          `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+          () => deletePage(page.id),
+        ),
+      );
+
+      card.appendChild(imgWrap);
+      card.appendChild(meta);
+
+      card.addEventListener("click", async () => {
+        if (state.activePageId === page.id) return;
+        state.activePageId = page.id;
+        renderPagesRail();
+        await renderActivePageStage();
+      });
+
+      // Drag and drop reordering
+      card.addEventListener("dragstart", (e) => {
+        dragSrcPageId = page.id;
+        card.classList.add("dragging");
+        if (e.dataTransfer) e.dataTransfer.setData("text/plain", page.id);
+      });
+      card.addEventListener("dragend", () => {
+        dragSrcPageId = null;
+        card.classList.remove("dragging");
+        list.querySelectorAll(".rail-item").forEach((el) => el.classList.remove("drop-target"));
+      });
+      card.addEventListener("dragover", (e) => e.preventDefault());
+      card.addEventListener("dragenter", (e) => {
+        e.preventDefault();
+        if (dragSrcPageId && dragSrcPageId !== page.id) card.classList.add("drop-target");
+      });
+      card.addEventListener("dragleave", () => card.classList.remove("drop-target"));
+      card.addEventListener("drop", (e) => {
+        e.preventDefault();
+        card.classList.remove("drop-target");
+        const srcId = dragSrcPageId || e.dataTransfer?.getData("text/plain");
+        if (srcId && srcId !== page.id) {
+          reorderPages(srcId, page.id);
+        }
+      });
+
+      list.appendChild(card);
+    });
+  }
+
+  function reorderPages(srcId, targetId) {
+    const fromIdx = state.pages.findIndex((p) => p.id === srcId);
+    const toIdx = state.pages.findIndex((p) => p.id === targetId);
+    if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+    const [moved] = state.pages.splice(fromIdx, 1);
+    state.pages.splice(toIdx, 0, moved);
+    invalidateExport();
+    renderPagesRail();
+    updateStudioCounts();
+    PDFScan.storage.scheduleDBSave();
+  }
+
+  function movePage(pageId, delta) {
+    const idx = state.pages.findIndex((p) => p.id === pageId);
+    const next = idx + delta;
+    if (idx < 0 || next < 0 || next >= state.pages.length) return;
+    const [moved] = state.pages.splice(idx, 1);
+    state.pages.splice(next, 0, moved);
+    invalidateExport();
+    renderPagesRail();
+    updateStudioCounts();
+    PDFScan.storage.scheduleDBSave();
+  }
+
+  async function rotatePage(pageId, deltaDeg) {
+    const page = state.pages.find((p) => p.id === pageId);
+    if (!page) return;
+    page.rotation = ((page.rotation + deltaDeg) % 360 + 360) % 360;
+    page.quad = PDFScan.imageProcessor.rotateNormalizedQuad(page.quad, deltaDeg);
+    if (page.autoQuad) {
+      page.autoQuad = PDFScan.imageProcessor.rotateNormalizedQuad(page.autoQuad, deltaDeg);
+    }
+    PDFScan.clearPageCache(page.id);
+    invalidateExport();
+
+    // Update thumbnail cleanly
+    try {
+      const src = await getRotatedSourceCanvas(page);
+      const warped = PDFScan.imageProcessor.warpPerspective(src, page.quad, 400);
+      const enh = PDFScan.imageProcessor.enhanceScannedCanvas(warped, page.filter, page.adjustments);
+      page.thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enh, 220);
+      PDFScan.releaseCanvas(warped);
+      PDFScan.releaseCanvas(enh);
+    } catch (_) {}
+
+    renderPagesRail();
+    if (state.activePageId === page.id) {
+      await renderActivePageStage();
+    }
+    PDFScan.storage.scheduleDBSave();
+  }
+
+  async function deletePage(pageId) {
+    const idx = state.pages.findIndex((p) => p.id === pageId);
+    if (idx < 0) return;
+    state.pages.splice(idx, 1);
+    PDFScan.clearPageCache(pageId);
+    invalidateExport();
+
+    if (!state.pages.length) {
+      state.activePageId = null;
+      showUploadScreen();
+      await PDFScan.storage.clearSessionFromDB();
+      PDFScan.storage.showToast("All pages cleared.", "info");
+      return;
+    }
+
+    if (state.activePageId === pageId) {
+      state.activePageId = state.pages[Math.min(idx, state.pages.length - 1)].id;
+    }
+    renderPagesRail();
+    await renderActivePageStage();
+    PDFScan.storage.scheduleDBSave();
+  }
+
+  /* ==========================================================================
+     FILTER & EXPORT SETTINGS BINDING
+     ========================================================================== */
+  const FILTER_PRESETS = {
+    magic: { shadowRemoval: 88, contrast: 12, brightness: 4, sharpness: 35 },
+    crisp: { shadowRemoval: 95, contrast: 22, brightness: 8, sharpness: 50 },
+    grayscale: { shadowRemoval: 90, contrast: 16, brightness: 5, sharpness: 35 },
+    bw: { shadowRemoval: 92, contrast: 18, brightness: 4, sharpness: 30 },
+    original: { shadowRemoval: 0, contrast: 0, brightness: 0, sharpness: 0 },
+  };
+
+  function syncFilterControlsFromPage(page) {
+    if (!page) return;
+    const adj = page.adjustments || CONSTANTS.DEFAULT_ADJUSTMENTS;
+
+    DOM.filterChipsGrid?.querySelectorAll(".filter-chip").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.filter === page.filter);
+    });
+
+    if (DOM.shadowSlider) {
+      DOM.shadowSlider.value = adj.shadowRemoval;
+      DOM.shadowSlider.disabled = page.filter === "original";
+    }
+    if (DOM.shadowVal) DOM.shadowVal.textContent = `${adj.shadowRemoval}%`;
+
+    if (DOM.contrastSlider) DOM.contrastSlider.value = adj.contrast;
+    if (DOM.contrastVal) DOM.contrastVal.textContent = `${adj.contrast > 0 ? "+" : ""}${adj.contrast}`;
+
+    if (DOM.brightnessSlider) DOM.brightnessSlider.value = adj.brightness;
+    if (DOM.brightnessVal) DOM.brightnessVal.textContent = `${adj.brightness > 0 ? "+" : ""}${adj.brightness}`;
+
+    if (DOM.sharpnessSlider) DOM.sharpnessSlider.value = adj.sharpness;
+    if (DOM.sharpnessVal) DOM.sharpnessVal.textContent = `${adj.sharpness}%`;
+  }
+
+  function syncExportControlsFromState() {
+    const o = state.exportOptions;
+    if (DOM.pdfFileName) DOM.pdfFileName.value = o.fileName;
+    if (DOM.pageSizeSelect) DOM.pageSizeSelect.value = o.pageSize;
+    if (DOM.orientationSelect) DOM.orientationSelect.value = o.orientation;
+    if (DOM.marginSelect) DOM.marginSelect.value = o.margin;
+    if (DOM.qualitySelect) DOM.qualitySelect.value = o.quality;
+  }
+
+  function schedulePreviewRefresh() {
+    clearTimeout(sliderDebounceTimer);
+    sliderDebounceTimer = setTimeout(async () => {
+      const page = PDFScan.getActivePage();
+      if (!page) return;
+      invalidateExport();
+      if (state.stageMode === "crop") {
+        // Switch automatically to preview if user tweaks enhancement filters while inspecting
+        state.stageMode = "preview";
+      }
+      await renderActivePageStage();
+      PDFScan.storage.scheduleDBSave();
+    }, 65);
+  }
+
+  async function restoreWorkspaceFromState() {
+    if (!state.pages.length) return;
+    // Rebuild thumbnails cleanly
+    for (const page of state.pages) {
+      try {
+        const src = await getRotatedSourceCanvas(page);
+        const warped = PDFScan.imageProcessor.warpPerspective(src, page.quad, 400);
+        const enh = PDFScan.imageProcessor.enhanceScannedCanvas(
+          warped,
+          page.filter,
+          page.adjustments,
+        );
+        page.thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enh, 220);
+        PDFScan.releaseCanvas(warped);
+        PDFScan.releaseCanvas(enh);
+      } catch (_) {}
+    }
+    showStudio();
+    renderPagesRail();
+    await renderActivePageStage();
+  }
+
+  function initControlEvents() {
+    // Upload & Drag/Drop & Paste
+    const triggerUpload = () => {
+      if (DOM.fileInput) {
+        DOM.fileInput.value = "";
+        DOM.fileInput.click();
+      }
+    };
+
+    if (DOM.uploadZone) {
+      DOM.uploadZone.addEventListener("click", (e) => {
+        if (
+          e.target.closest("button") ||
+          e.target.closest("label") ||
+          e.target.closest("input")
+        ) {
+          return;
+        }
+        triggerUpload();
+      });
+      DOM.uploadZone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          triggerUpload();
+        }
+      });
+      ["dragenter", "dragover"].forEach((ev) => {
+        DOM.uploadZone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          DOM.uploadZone.classList.add("is-dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((ev) => {
+        DOM.uploadZone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          DOM.uploadZone.classList.remove("is-dragover");
+        });
+      });
+      DOM.uploadZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (e.dataTransfer?.files?.length) {
+          ingestFiles(e.dataTransfer.files);
+        }
+      });
+    }
+
+    // Also allow dropping anywhere inside studio to append pages
+    if (DOM.scannerStudio) {
+      DOM.scannerStudio.addEventListener("dragover", (e) => e.preventDefault());
+      DOM.scannerStudio.addEventListener("drop", (e) => {
+        if (e.dataTransfer?.files?.length) {
+          e.preventDefault();
+          ingestFiles(e.dataTransfer.files);
+        }
+      });
+    }
+
+    DOM.fileInput?.addEventListener("change", (e) => {
+      if (e.target.files?.length) ingestFiles(e.target.files);
+    });
+    DOM.cameraInput?.addEventListener("change", (e) => {
+      if (e.target.files?.length) ingestFiles(e.target.files);
+    });
+    DOM.addMoreUploadBtn?.addEventListener("click", triggerUpload);
+    DOM.railAddPageBtn?.addEventListener("click", triggerUpload);
+
+    document.addEventListener("paste", (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      const files = [];
+      for (const item of items) {
+        if (item.kind === "file") {
+          const f = item.getAsFile();
+          if (isValidImageFile(f)) files.push(f);
+        }
+      }
+      if (files.length) ingestFiles(files);
+    });
+
+    // Mode Tabs & Crop Quick Actions
+    DOM.modeCropBtn?.addEventListener("click", () => setStageMode("crop"));
+    DOM.modePreviewBtn?.addEventListener("click", () => setStageMode("preview"));
+    DOM.editCornersBtn?.addEventListener("click", () => setStageMode("crop"));
+    DOM.applyCropBtn?.addEventListener("click", () => setStageMode("preview"));
+
+    DOM.autoDetectBtn?.addEventListener("click", async () => {
+      const page = PDFScan.getActivePage();
+      if (!page) return;
+      const src = await getRotatedSourceCanvas(page);
+      const det = PDFScan.edgeDetector.detectDocumentQuad(src, 420);
+      page.quad = PDFScan.cloneQuad(det.quad);
+      page.autoQuad = PDFScan.cloneQuad(det.quad);
+      page.edgeConfidence = det.confidence;
+      page.edgeMethod = det.method;
+      PDFScan.clearDerivedPageCache(page.id);
+      invalidateExport();
+      updateEdgeConfidenceBadge(page);
+      PDFScan.cropEditor.render();
+      PDFScan.storage.scheduleDBSave();
+      PDFScan.storage.showToast("Re-detected document edges!", "success", 2000);
+    });
+
+    DOM.fullPageBtn?.addEventListener("click", () => {
+      const page = PDFScan.getActivePage();
+      if (!page) return;
+      page.quad = PDFScan.edgeDetector.defaultInsetQuad(0.0);
+      page.edgeMethod = "manual";
+      PDFScan.clearDerivedPageCache(page.id);
+      invalidateExport();
+      updateEdgeConfidenceBadge(page);
+      PDFScan.cropEditor.render();
+      PDFScan.storage.scheduleDBSave();
+    });
+
+    DOM.rotateLeftBtn?.addEventListener("click", () => {
+      const page = PDFScan.getActivePage();
+      if (page) rotatePage(page.id, -90);
+    });
+    DOM.rotateRightBtn?.addEventListener("click", () => {
+      const page = PDFScan.getActivePage();
+      if (page) rotatePage(page.id, 90);
+    });
+
+    // Page Navigation & Zoom
+    DOM.prevPageBtn?.addEventListener("click", async () => {
+      const idx = state.pages.findIndex((p) => p.id === state.activePageId);
+      if (idx > 0) {
+        state.activePageId = state.pages[idx - 1].id;
+        renderPagesRail();
+        await renderActivePageStage();
+      }
+    });
+    DOM.nextPageBtn?.addEventListener("click", async () => {
+      const idx = state.pages.findIndex((p) => p.id === state.activePageId);
+      if (idx >= 0 && idx < state.pages.length - 1) {
+        state.activePageId = state.pages[idx + 1].id;
+        renderPagesRail();
+        await renderActivePageStage();
+      }
+    });
+
+    DOM.zoomInBtn?.addEventListener("click", () => {
+      state.zoomLevel = Math.min(2.4, Number((state.zoomLevel + 0.2).toFixed(2)));
+      if (state.stageMode === "preview") renderActivePageStage();
+    });
+    DOM.zoomOutBtn?.addEventListener("click", () => {
+      state.zoomLevel = Math.max(0.5, Number((state.zoomLevel - 0.2).toFixed(2)));
+      if (state.stageMode === "preview") renderActivePageStage();
+    });
+    DOM.zoomResetBtn?.addEventListener("click", () => {
+      state.zoomLevel = 1.0;
+      if (state.stageMode === "preview") renderActivePageStage();
+    });
+
+    // Before/After Shadow Comparison Split Slider
+    DOM.compareSplitBtn?.addEventListener("click", async () => {
+      state.compareSplitActive = !state.compareSplitActive;
+      const page = PDFScan.getActivePage();
+      if (page && state.stageMode === "preview") {
+        await renderActivePageStage();
+      }
+    });
+
+    if (DOM.compareSplitLine) {
+      let draggingSplit = false;
+      const updateFromClientX = (clientX) => {
+        const wrap = DOM.previewCanvasWrap;
+        if (!wrap) return;
+        const rect = wrap.getBoundingClientRect();
+        state.compareSplitPos = Math.max(
+          0.05,
+          Math.min(0.95, (clientX - rect.left) / Math.max(1, rect.width)),
+        );
+        updateCompareSplitClip();
+      };
+
+      DOM.compareSplitLine.addEventListener("pointerdown", (e) => {
+        draggingSplit = true;
+        DOM.compareSplitLine.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      DOM.compareSplitLine.addEventListener("pointermove", (e) => {
+        if (!draggingSplit) return;
+        updateFromClientX(e.clientX);
+      });
+      const stopSplit = () => {
+        draggingSplit = false;
+      };
+      DOM.compareSplitLine.addEventListener("pointerup", stopSplit);
+      DOM.compareSplitLine.addEventListener("pointercancel", stopSplit);
+    }
+
+    // Filter Chips
+    DOM.filterChipsGrid?.addEventListener("click", async (e) => {
+      const chip = e.target.closest(".filter-chip");
+      if (!chip) return;
+      const filterName = chip.dataset.filter;
+      const page = PDFScan.getActivePage();
+      if (!page || !FILTER_PRESETS[filterName]) return;
+
+      page.filter = filterName;
+      page.adjustments = { ...FILTER_PRESETS[filterName] };
+      state.defaultFilter = filterName;
+      state.defaultAdjustments = { ...FILTER_PRESETS[filterName] };
+
+      syncFilterControlsFromPage(page);
+      invalidateExport();
+      if (state.stageMode === "crop") state.stageMode = "preview";
+      await renderActivePageStage();
+      PDFScan.storage.scheduleDBSave();
+    });
+
+    // Fine-Tune Sliders
+    const bindSlider = (el, key) => {
+      el?.addEventListener("input", () => {
+        const page = PDFScan.getActivePage();
+        if (!page) return;
+        page.adjustments[key] = parseInt(el.value, 10) || 0;
+        syncFilterControlsFromPage(page);
+        schedulePreviewRefresh();
+      });
+    };
+    bindSlider(DOM.shadowSlider, "shadowRemoval");
+    bindSlider(DOM.contrastSlider, "contrast");
+    bindSlider(DOM.brightnessSlider, "brightness");
+    bindSlider(DOM.sharpnessSlider, "sharpness");
+
+    DOM.applyAllFiltersBtn?.addEventListener("click", async () => {
+      const active = PDFScan.getActivePage();
+      if (!active) return;
+      for (const p of state.pages) {
+        p.filter = active.filter;
+        p.adjustments = { ...active.adjustments };
+        // Update thumbnails for all pages
+        try {
+          const src = await getRotatedSourceCanvas(p);
+          const warped = PDFScan.imageProcessor.warpPerspective(src, p.quad, 360);
+          const enh = PDFScan.imageProcessor.enhanceScannedCanvas(warped, p.filter, p.adjustments);
+          p.thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enh, 220);
+          PDFScan.releaseCanvas(warped);
+          PDFScan.releaseCanvas(enh);
+        } catch (_) {}
+      }
+      cache.previewMap.clear();
+      invalidateExport();
+      renderPagesRail();
+      if (state.stageMode === "preview") await renderActivePageStage();
+      PDFScan.storage.scheduleDBSave();
+      PDFScan.storage.showToast(`Applied "${active.filter}" look to all ${state.pages.length} page(s)!`, "success");
+    });
+
+    DOM.resetFiltersBtn?.addEventListener("click", async () => {
+      const page = PDFScan.getActivePage();
+      if (!page) return;
+      page.filter = CONSTANTS.DEFAULT_FILTER;
+      page.adjustments = { ...CONSTANTS.DEFAULT_ADJUSTMENTS };
+      syncFilterControlsFromPage(page);
+      invalidateExport();
+      if (state.stageMode === "preview") await renderActivePageStage();
+      PDFScan.storage.scheduleDBSave();
+    });
+
+    // Export Options & Actions
+    DOM.pdfFileName?.addEventListener("input", () => {
+      state.exportOptions.fileName = DOM.pdfFileName.value;
+      invalidateExport();
+      PDFScan.storage.scheduleDBSave();
+    });
+    const bindExportSelect = (el, key) => {
+      el?.addEventListener("change", () => {
+        state.exportOptions[key] = el.value;
+        invalidateExport();
+        PDFScan.storage.scheduleDBSave();
+      });
+    };
+    bindExportSelect(DOM.pageSizeSelect, "pageSize");
+    bindExportSelect(DOM.orientationSelect, "orientation");
+    bindExportSelect(DOM.marginSelect, "margin");
+    bindExportSelect(DOM.qualitySelect, "quality");
+
+    DOM.exportPdfBtn?.addEventListener("click", () => PDFScan.exporter.exportToPdf());
+    DOM.exportCurrentImgBtn?.addEventListener("click", () => PDFScan.exporter.exportCurrentPageImage());
+    DOM.exportZipBtn?.addEventListener("click", () => PDFScan.exporter.exportAllImagesZip());
+
+    DOM.directDownloadBtn?.addEventListener("click", () => {
+      if (state.lastPdfBlob) {
+        PDFScan.exporter.triggerBlobDownload(state.lastPdfBlob, state.lastPdfFileName);
+        PDFScan.storage.clearSessionFromDB();
+      }
+    });
+    DOM.reopenPopupBtn?.addEventListener("click", () => {
+      if (state.lastPdfBlob && window.PDFMasterPopup && window.PDFMasterPopup.show) {
+        window.PDFMasterPopup.show({
+          blob: state.lastPdfBlob,
+          pdfUrl: state.lastPdfUrl,
+          fileName: state.lastPdfFileName,
+          fileExtension: "PDF",
+          pageCount: state.pages.length,
+          photoCount: state.pages.length,
+          durationMs: state.lastConversionDurationMs,
+          toolName: "Scan PDF",
+          verb: "Scanned",
+          skipTracking: true,
+        });
+      }
+    });
+
+    DOM.resetAllBtn?.addEventListener("click", async () => {
+      state.pages = [];
+      state.activePageId = null;
+      state.compareSplitActive = false;
+      state.zoomLevel = 1.0;
+      PDFScan.clearAllCaches();
+      invalidateExport();
+      showUploadScreen();
+      await PDFScan.storage.clearSessionFromDB();
+      PDFScan.storage.showToast("Scanner workspace reset.", "info");
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.stageMode === "preview" && state.pages.length) {
+        renderActivePageStage();
+      }
+    });
+  }
+
+  PDFScan.ui = {
+    initThemeAndNav,
+    initControlEvents,
+    ingestFiles,
+    getRotatedSourceCanvas,
+    getWarpedPreviewCanvas,
+    getEnhancedPreviewCanvas,
+    renderPagesRail,
+    renderActivePageStage,
+    setStageMode,
+    updateEdgeConfidenceBadge,
+    invalidateExport,
+    restoreWorkspaceFromState,
+  };
+})();
