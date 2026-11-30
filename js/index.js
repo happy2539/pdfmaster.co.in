@@ -20,7 +20,7 @@ function applyTheme(theme) {
 window.PDFMasterApplyTheme = applyTheme;
 
 // Determine initial theme:
-// Prioritize admin's forced initial theme only when a festival is actively running
+// Prioritize festival forced initial theme only when a festival is actively running
 let initialTheme = "light";
 try {
   const festRaw = localStorage.getItem("pdfmaster_festival_theme");

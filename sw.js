@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v79";
+const CACHE_VERSION = "v80";
 const CACHE_PREFIX = "pdfmaster-";
 
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
@@ -193,13 +193,8 @@ const BYPASS_HOSTS = [
   "googletagmanager.com",
   "google-analytics.com",
   "analytics.google.com",
-  "gamingwithhappy39.workers.dev",
-  "script.google.com",
-  "script.googleusercontent.com",
+  "email-collector.gamingwithhappy39.workers.dev",
   "trustpilot.com",
-  "guptamrhappy.worker.dev",
-  "guptamrhappy.workers.dev",
-  "admin-tracking-pdfmaster.guptamrhappy.workers.dev",
   "tracking.guptamrhappy.workers.dev",
 ];
 
@@ -286,7 +281,6 @@ self.addEventListener("activate", (event) => {
             if (
               reqUrl.pathname.includes("festival") ||
               reqUrl.pathname.includes("/api/theme") ||
-              reqUrl.pathname.includes("/api/admin/theme") ||
               reqUrl.searchParams.has("fest_preview") ||
               reqUrl.searchParams.has("preview_theme")
             ) {
@@ -320,7 +314,6 @@ self.addEventListener("fetch", (event) => {
     url.pathname.includes("festival") ||
     url.pathname.endsWith("/api/theme") ||
     url.pathname.endsWith("/api/festival-theme") ||
-    url.pathname.endsWith("/api/admin/theme") ||
     url.searchParams.has("fest_preview") ||
     url.searchParams.has("preview_theme")
   ) {
