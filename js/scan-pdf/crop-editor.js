@@ -93,12 +93,15 @@
     if (!canvas || !wrap || !editor.sourceCanvas) return false;
 
     const rect = wrap.getBoundingClientRect();
-    const cssW = Math.max(240, Math.floor(rect.width - 24));
-    const maxStageH = Math.max(320, Math.min(600, Math.floor(window.innerHeight * 0.62)));
+    const isCompact = window.innerWidth <= 640;
+    const cssW = Math.max(220, Math.floor(rect.width - (isCompact ? 12 : 24)));
+    const maxStageH = isCompact
+      ? Math.max(240, Math.min(460, Math.floor(window.innerHeight * 0.54)))
+      : Math.max(320, Math.min(600, Math.floor(window.innerHeight * 0.62)));
     const srcW = editor.sourceCanvas.width;
     const srcH = editor.sourceCanvas.height;
 
-    const pad = 22;
+    const pad = isCompact ? 14 : 22;
     const availW = Math.max(120, cssW - pad * 2);
     const availH = Math.max(120, maxStageH - pad * 2);
     const scale = Math.min(availW / srcW, availH / srcH);
@@ -231,6 +234,7 @@
     }
 
     // 6. Draw 4 corner ring handles
+    const isNarrow = editor.cssW < 420;
     for (const key of CORNER_KEYS) {
       const pt = ptMap[key];
       const isActive =
@@ -238,7 +242,7 @@
         editor.activeHandle.type === "corner" &&
         editor.activeHandle.key === key;
       const isSelected = editor.selectedCorner === key;
-      const radius = isActive ? 13 : 10.5;
+      const radius = isActive ? (isNarrow ? 14.5 : 13) : (isNarrow ? 12 : 10.5);
 
       ctx.save();
       if (isActive || isSelected) {
@@ -299,7 +303,7 @@
     loupe.classList.toggle("pos-left", !isLeftHalf);
     loupe.classList.add("active");
 
-    const size = 120;
+    const size = loupe.clientWidth || 120;
     const dpr = editor.dpr;
     if (mCanvas.width !== size * dpr) {
       mCanvas.width = size * dpr;
@@ -394,8 +398,8 @@
     const page = PDFScan.getActivePage();
     if (!page) return null;
 
-    const cornerHitR = isTouch ? 34 : 20;
-    const edgeHitR = isTouch ? 28 : 16;
+    const cornerHitR = isTouch ? 40 : 20;
+    const edgeHitR = isTouch ? 32 : 16;
 
     // 1. Corners
     let bestCorner = null;

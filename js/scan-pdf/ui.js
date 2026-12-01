@@ -156,7 +156,7 @@
     const warped = PDFScan.imageProcessor.warpPerspective(
       srcCanvas,
       page.quad,
-      CONSTANTS.PREVIEW_MAX_DIM,
+      PDFScan.getPreviewMaxDim ? PDFScan.getPreviewMaxDim() : CONSTANTS.PREVIEW_MAX_DIM,
     );
     PDFScan.lruSet(cache.warpedMap, key, warped);
     return warped;
@@ -657,8 +657,11 @@
         ? DOM.previewStageWrap.getBoundingClientRect()
         : { width: 700, height: 520 };
 
-      const availW = Math.max(220, Math.floor(stageRect.width - 40));
-      const maxH = Math.max(320, Math.min(620, Math.floor(window.innerHeight * 0.62)));
+      const isCompact = window.innerWidth <= 640;
+      const availW = Math.max(220, Math.floor(stageRect.width - (isCompact ? 20 : 40)));
+      const maxH = isCompact
+        ? Math.max(240, Math.min(480, Math.floor(window.innerHeight * 0.56)))
+        : Math.max(320, Math.min(620, Math.floor(window.innerHeight * 0.62)));
       const baseScale = Math.min(availW / enhanced.width, maxH / enhanced.height, 1.4);
       const cssW = Math.max(80, Math.round(enhanced.width * baseScale));
       const cssH = Math.max(80, Math.round(enhanced.height * baseScale));

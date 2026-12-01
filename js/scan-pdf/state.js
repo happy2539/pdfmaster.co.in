@@ -72,7 +72,19 @@
     }
   }
 
-  function lruSet(map, key, value, limit = CONSTANTS.CACHE_LIMIT) {
+  function isMobileViewport() {
+    return typeof window !== "undefined" && window.innerWidth <= 768;
+  }
+
+  function getPreviewMaxDim() {
+    return isMobileViewport() ? 760 : CONSTANTS.PREVIEW_MAX_DIM;
+  }
+
+  function getCacheLimit() {
+    return isMobileViewport() ? 4 : CONSTANTS.CACHE_LIMIT;
+  }
+
+  function lruSet(map, key, value, limit = getCacheLimit()) {
     if (map.has(key)) {
       map.delete(key);
     }
@@ -267,4 +279,7 @@
   PDFScan.clearPageCache = clearPageCache;
   PDFScan.clearAllCaches = clearAllCaches;
   PDFScan.releaseCanvas = releaseCanvas;
+  PDFScan.isMobileViewport = isMobileViewport;
+  PDFScan.getPreviewMaxDim = getPreviewMaxDim;
+  PDFScan.getCacheLimit = getCacheLimit;
 })();
