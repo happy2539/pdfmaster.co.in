@@ -1226,14 +1226,16 @@
     });
 
     // Page Navigation
-    DOM.prevPageBtn?.addEventListener("click", () => {
+    const stepActivePage = (delta) => {
       const idx = state.pages.findIndex((p) => p.id === state.activePageId);
-      if (idx > 0) switchActivePage(state.pages[idx - 1].id);
-    });
-    DOM.nextPageBtn?.addEventListener("click", () => {
-      const idx = state.pages.findIndex((p) => p.id === state.activePageId);
-      if (idx >= 0 && idx < state.pages.length - 1) switchActivePage(state.pages[idx + 1].id);
-    });
+      const nextIdx = idx + delta;
+      if (idx < 0 || nextIdx < 0 || nextIdx >= state.pages.length) return false;
+      switchActivePage(state.pages[nextIdx].id);
+      return true;
+    };
+
+    DOM.prevPageBtn?.addEventListener("click", () => stepActivePage(-1));
+    DOM.nextPageBtn?.addEventListener("click", () => stepActivePage(1));
 
     DOM.previewRotateBtn?.addEventListener("click", () => {
       const page = PDFScan.getActivePage();
@@ -1294,6 +1296,127 @@
       };
       DOM.compareSplitLine.addEventListener("pointerup", stopSplit);
       DOM.compareSplitLine.addEventListener("pointercancel", stopSplit);
+    }
+
+    // Horizontal Swipe Left / Right on Image Preview Canvas to Navigate Next / Previous Photo
+    const previewViewport =
+      DOM.previewStageWrap?.querySelector(".preview-scroll-viewport") || DOM.previewCanvasWrap;
+    if (previewViewport) {
+      let swipeSnapTimer = null;
+      const swipe = {
+        active: false,
+        id: null,
+        startX: 0,
+        startY: 0,
+        startAt: 0,
+        dx: 0,
+        dy: 0,
+        locked: null,
+      };
+
+      const clearWrapStyles = () => {
+        const wrap = DOM.previewCanvasWrap;
+        if (!wrap) return;
+        wrap.style.transition = "";
+        wrap.style.transform = "";
+        wrap.style.opacity = "";
+      };
+
+      const resetSwipeVisual = (instant) => {
+        const wrap = DOM.previewCanvasWrap;
+        if (!wrap) return;
+        if (swipeSnapTimer) {
+          clearTimeout(swipeSnapTimer);
+          swipeSnapTimer = null;
+        }
+        if (instant || !wrap.style.transform) {
+          clearWrapStyles();
+          return;
+        }
+        wrap.style.transition = "transform 0.18s ease-out, opacity 0.18s ease-out";
+        wrap.style.transform = "translate3d(0, 0, 0)";
+        wrap.style.opacity = "";
+        swipeSnapTimer = setTimeout(clearWrapStyles, 200);
+      };
+
+      previewViewport.addEventListener("pointerdown", (e) => {
+        if (e.isPrimary === false) {
+          // Second finger touched (pinch/zoom): cancel any single-finger swipe
+          if (swipe.active) {
+            swipe.active = false;
+            resetSwipeVisual(false);
+          }
+          return;
+        }
+        if (state.stageMode !== "preview" || state.pages.length < 2) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        if (e.target && e.target.closest && e.target.closest("#compareSplitLine")) return;
+        if (previewViewport.scrollWidth > previewViewport.clientWidth + 4) return;
+
+        if (swipeSnapTimer) {
+          clearTimeout(swipeSnapTimer);
+          swipeSnapTimer = null;
+        }
+        clearWrapStyles();
+
+        swipe.active = true;
+        swipe.id = e.pointerId;
+        swipe.startX = e.clientX;
+        swipe.startY = e.clientY;
+        swipe.startAt = performance.now();
+        swipe.dx = 0;
+        swipe.dy = 0;
+        swipe.locked = null;
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!swipe.active || e.pointerId !== swipe.id) return;
+        const dx = e.clientX - swipe.startX;
+        const dy = e.clientY - swipe.startY;
+        swipe.dx = dx;
+        swipe.dy = dy;
+
+        if (!swipe.locked) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          if (Math.abs(dy) > Math.abs(dx) * 1.1) {
+            swipe.active = false;
+            resetSwipeVisual(true);
+            return;
+          }
+          swipe.locked = "x";
+        }
+
+        const wrap = DOM.previewCanvasWrap;
+        if (!wrap) return;
+        const idx = state.pages.findIndex((p) => p.id === state.activePageId);
+        const atEdge = (dx > 0 && idx <= 0) || (dx < 0 && idx >= state.pages.length - 1);
+        const shift = atEdge
+          ? Math.max(-28, Math.min(28, dx * 0.25))
+          : Math.max(-72, Math.min(72, dx * 0.45));
+
+        wrap.style.transition = "none";
+        wrap.style.transform = `translate3d(${shift}px, 0, 0)`;
+        wrap.style.opacity = atEdge ? "" : String(Math.max(0.78, 1 - Math.abs(shift) * 0.0025));
+      });
+
+      const finishSwipe = (e) => {
+        if (!swipe.active || e.pointerId !== swipe.id) return;
+        const { dx, locked, startAt } = swipe;
+        swipe.active = false;
+        swipe.id = null;
+
+        let didSwitch = false;
+        if (e.type === "pointerup" && locked === "x" && state.stageMode === "preview") {
+          const threshold = performance.now() - startAt < 260 ? 34 : 52;
+          if (Math.abs(dx) >= threshold) {
+            didSwitch = stepActivePage(dx < 0 ? 1 : -1);
+          }
+        }
+        resetSwipeVisual(didSwitch);
+      };
+
+      window.addEventListener("pointerup", finishSwipe);
+      window.addEventListener("pointercancel", finishSwipe);
     }
 
     // Filter Chips

@@ -978,6 +978,8 @@ button.is-loading:disabled {
   align-items: center;
   justify-content: center;
   padding: 20px;
+  touch-action: pan-y;
+  overscroll-behavior-x: contain;
 }
 
 .preview-canvas-wrap {
@@ -987,10 +989,14 @@ button.is-loading:disabled {
   background: #ffffff;
   overflow: hidden;
   flex-shrink: 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 #previewCanvas {
   display: block;
+  touch-action: pan-y;
 }
 
 #compareOriginalCanvas {
