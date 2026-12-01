@@ -332,12 +332,6 @@
     if (DOM.cropToolbar) DOM.cropToolbar.style.display = isCrop ? "flex" : "none";
     if (DOM.previewStageWrap) DOM.previewStageWrap.style.display = isCrop ? "none" : "flex";
 
-    if (DOM.stageTitleBadge) {
-      DOM.stageTitleBadge.textContent = isCrop
-        ? "Step 1: Drag Corners to Mark Page Edges"
-        : "Step 2: Shadow-Cleaned Scan Output";
-    }
-
     if (isCrop) {
       await PDFScan.cropEditor.loadPageIntoCropEditor(page);
     } else {
@@ -460,12 +454,13 @@
       const meta = document.createElement("div");
       meta.className = "rail-actions";
 
-      const mkBtn = (cls, title, svg, onClick) => {
+      const mkBtn = (cls, title, svg, onClick, disabled = false) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = `rail-act-btn ${cls}`;
         b.title = title;
         b.setAttribute("aria-label", title);
+        b.disabled = disabled;
         b.innerHTML = svg;
         b.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -480,6 +475,16 @@
           "Move page earlier",
           `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>`,
           () => movePage(page.id, -1),
+          idx === 0,
+        ),
+      );
+      meta.appendChild(
+        mkBtn(
+          "move-down",
+          "Move page later",
+          `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>`,
+          () => movePage(page.id, 1),
+          idx === state.pages.length - 1,
         ),
       );
       meta.appendChild(
@@ -834,6 +839,15 @@
         renderPagesRail();
         await renderActivePageStage();
       }
+    });
+
+    DOM.previewRotateBtn?.addEventListener("click", () => {
+      const page = PDFScan.getActivePage();
+      if (page) rotatePage(page.id, 90);
+    });
+    DOM.previewDeleteBtn?.addEventListener("click", () => {
+      const page = PDFScan.getActivePage();
+      if (page) deletePage(page.id);
     });
 
     // Before/After Shadow Comparison Split Slider

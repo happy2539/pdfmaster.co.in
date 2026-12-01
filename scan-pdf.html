@@ -115,7 +115,7 @@
 
     <!-- Stylesheets -->
     <link rel="stylesheet" href="/css/universal-popup.css" />
-    <link rel="stylesheet" href="/css/scan-pdf.css?v=1.5" />
+    <link rel="stylesheet" href="/css/scan-pdf.css?v=1.6" />
     <link rel="stylesheet" href="/css/festival-theme.css" />
     <link rel="stylesheet" href="/css/categorized-footer.css" />
 
@@ -658,10 +658,6 @@
                     2. Refined Output
                   </button>
                 </div>
-
-                <div class="stage-status-group">
-                  <span class="stage-title-badge" id="stageTitleBadge">Step 1: Drag Corners to Mark Page Edges</span>
-                </div>
               </div>
 
               <!-- Crop / Edge Marking Canvas -->
@@ -704,7 +700,7 @@
                 <div class="preview-toolbar">
                   <div class="preview-toolbar-group">
                     <button type="button" class="btn-secondary btn-sm" id="editCornersBtn">
-                      ← Adjust Corners
+                      Adjust Corners
                     </button>
                     <button type="button" class="btn-secondary btn-sm" id="compareSplitBtn" title="Slide to compare raw vs shadow-cleaned scan">
                       Compare Original
@@ -715,6 +711,15 @@
                     <button type="button" class="btn-secondary btn-sm" id="prevPageBtn" aria-label="Previous Page">‹</button>
                     <span class="page-nav-indicator" id="pageNavIndicator">Page 1 of 1</span>
                     <button type="button" class="btn-secondary btn-sm" id="nextPageBtn" aria-label="Next Page">›</button>
+                  </div>
+
+                  <div class="preview-toolbar-group">
+                    <button type="button" class="btn-secondary btn-sm" id="previewRotateBtn" title="Rotate page 90°" aria-label="Rotate page 90 degrees">
+                      ↻ Rotate
+                    </button>
+                    <button type="button" class="btn-secondary btn-sm btn-ghost-danger" id="previewDeleteBtn" title="Delete active page" aria-label="Delete active page">
+                      Delete
+                    </button>
                   </div>
                 </div>
 

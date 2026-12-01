@@ -192,7 +192,6 @@
       // Stage & Modes
       "modeCropBtn",
       "modePreviewBtn",
-      "stageTitleBadge",
       "cropStageWrap",
       "cropCanvas",
       "magnifierLoupe",
@@ -215,6 +214,8 @@
       "prevPageBtn",
       "nextPageBtn",
       "pageNavIndicator",
+      "previewRotateBtn",
+      "previewDeleteBtn",
       // Sidebar Controls
       "filterChipsGrid",
       "shadowSlider",

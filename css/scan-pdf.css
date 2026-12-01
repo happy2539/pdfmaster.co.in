@@ -735,6 +735,8 @@ header nav {
 
 .rail-act-btn {
   flex: 1;
+  min-width: 0;
+  padding: 0;
   height: 24px;
   border-radius: 5px;
   background: var(--surface);
@@ -746,7 +748,7 @@ header nav {
   transition: all 0.15s ease;
 }
 
-.rail-act-btn:hover {
+.rail-act-btn:hover:not(:disabled) {
   color: var(--accent);
   border-color: var(--accent);
 }
@@ -819,19 +821,6 @@ header nav {
   background: var(--accent);
   color: #ffffff;
   box-shadow: var(--shadow-sm);
-}
-
-.stage-status-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.stage-title-badge {
-  font-size: 0.78rem;
-  color: var(--text-2);
-  font-weight: 600;
 }
 
 /* Crop Canvas Stage */
