@@ -17,6 +17,7 @@
   let sliderDebounceTimer = null;
   let dragSrcPageId = null;
   let pageSwitchSeq = 0;
+  let bgCropQueue = Promise.resolve();
 
   /* ==========================================================================
      THEME & NAVIGATION
@@ -177,11 +178,13 @@
 
   /** Apply current crop/filter edits on `page` into preview cache & rail thumbnail. */
   async function applyCropAndUpdateThumbnail(page) {
-    if (!page) return;
+    if (!page || !state.pages.some((p) => p.id === page.id)) return;
     const sig = PDFScan.getFilterSignature(page);
     if (page.appliedSig === sig && page.thumbUrl) return;
     try {
       const enhanced = await getEnhancedPreviewCanvas(page);
+      if (!state.pages.some((p) => p.id === page.id)) return;
+      if (PDFScan.getFilterSignature(page) !== sig) return;
       const thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enhanced, 220);
       if (thumbUrl) {
         page.thumbUrl = thumbUrl;
@@ -194,18 +197,51 @@
     }
   }
 
-  /** Switch active page while auto-applying any pending crop/shadow edits on the previous page. */
+  /** Queue background crop/shadow processing after the newly selected page paints. */
+  function enqueueBackgroundCropApply(page) {
+    if (!page) return;
+    const sig = PDFScan.getFilterSignature(page);
+    if (page.appliedSig === sig && page.thumbUrl) return;
+
+    const scheduleAfterPaint =
+      typeof requestAnimationFrame === "function"
+        ? (fn) => requestAnimationFrame(() => setTimeout(fn, 0))
+        : (fn) => setTimeout(fn, 0);
+
+    bgCropQueue = bgCropQueue
+      .then(
+        () =>
+          new Promise((resolve) => {
+            scheduleAfterPaint(async () => {
+              try {
+                if (!state.pages.some((p) => p.id === page.id)) return;
+                await applyCropAndUpdateThumbnail(page);
+                PDFScan.storage.scheduleDBSave();
+              } finally {
+                resolve();
+              }
+            });
+          }),
+      )
+      .catch(() => {});
+  }
+
+  /** Switch active page immediately, then process any pending crop/shadow edits in background. */
   async function switchActivePage(nextPageId) {
     if (!nextPageId || state.activePageId === nextPageId) return;
     const seq = ++pageSwitchSeq;
     const prevPage = PDFScan.getActivePage();
-    if (prevPage && prevPage.id !== nextPageId) {
-      await applyCropAndUpdateThumbnail(prevPage);
-    }
-    if (seq !== pageSwitchSeq) return;
+
     state.activePageId = nextPageId;
     renderPagesRail();
-    await renderActivePageStage();
+    try {
+      await renderActivePageStage();
+    } finally {
+      if (prevPage && prevPage.id !== nextPageId) {
+        enqueueBackgroundCropApply(prevPage);
+      }
+    }
+    if (seq !== pageSwitchSeq) return;
     PDFScan.storage.scheduleDBSave();
   }
 
