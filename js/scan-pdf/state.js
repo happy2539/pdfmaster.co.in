@@ -14,7 +14,7 @@
     DB_VERSION: 1,
     THEME_KEY: "pdfmaster-theme",
     MAX_INGEST_DIM: 2800,     // Cap ultra-high-MP camera photos safely for mobile RAM
-    PREVIEW_MAX_DIM: 1400,    // Fast crisp studio preview resolution
+    PREVIEW_MAX_DIM: 960,     // Crisp studio preview sized for stage viewport
     EXPORT_QUALITY_PRESETS: {
       high: { maxDim: 2400, jpegQuality: 0.90, label: "High Print (2400px)" },
       balanced: { maxDim: 1800, jpegQuality: 0.82, label: "Balanced (1800px)" },
@@ -27,7 +27,7 @@
       brightness: 4,
       sharpness: 35,
     },
-    CACHE_LIMIT: 4,
+    CACHE_LIMIT: 8,
   };
 
   const state = {

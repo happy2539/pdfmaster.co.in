@@ -119,11 +119,23 @@
   /* ==========================================================================
      SOURCE / WARPED / ENHANCED CANVAS CACHE HELPERS
      ========================================================================== */
+  function lruGetCanvas(map, key) {
+    if (!map.has(key)) return null;
+    const val = map.get(key);
+    if (!val || !val.width || !val.height) {
+      map.delete(key);
+      return null;
+    }
+    // Promote on hit for true LRU recency
+    map.delete(key);
+    map.set(key, val);
+    return val;
+  }
+
   async function getRotatedSourceCanvas(page) {
     const key = `${page.id}:${page.rotation || 0}`;
-    if (cache.sourceMap.has(key)) {
-      return cache.sourceMap.get(key);
-    }
+    const hit = lruGetCanvas(cache.sourceMap, key);
+    if (hit) return hit;
     const { canvas } = await PDFScan.imageProcessor.decodeBlobToCanvas(
       page.rawBlob,
       page.rotation || 0,
@@ -136,9 +148,8 @@
   async function getWarpedPreviewCanvas(page) {
     const quadSig = PDFScan.getQuadSignature(page.quad);
     const key = `${page.id}:${page.rotation || 0}:${quadSig}`;
-    if (cache.warpedMap.has(key)) {
-      return cache.warpedMap.get(key);
-    }
+    const hit = lruGetCanvas(cache.warpedMap, key);
+    if (hit) return hit;
     const srcCanvas = await getRotatedSourceCanvas(page);
     const warped = PDFScan.imageProcessor.warpPerspective(
       srcCanvas,
@@ -152,9 +163,8 @@
   async function getEnhancedPreviewCanvas(page) {
     const sig = PDFScan.getFilterSignature(page);
     const key = `${page.id}:${sig}`;
-    if (cache.previewMap.has(key)) {
-      return cache.previewMap.get(key);
-    }
+    const hit = lruGetCanvas(cache.previewMap, key);
+    if (hit) return hit;
     const warped = await getWarpedPreviewCanvas(page);
     const enhanced = PDFScan.imageProcessor.enhanceScannedCanvas(
       warped,
@@ -166,7 +176,7 @@
   }
 
   /** Compute and store a refined thumbnail + signature from a rotated source canvas. */
-  function updateThumbnailFromSource(page, srcCanvas, maxDim = 400) {
+  function updateThumbnailFromSource(page, srcCanvas, maxDim = 260) {
     const warped = PDFScan.imageProcessor.warpPerspective(srcCanvas, page.quad, maxDim);
     const enh = PDFScan.imageProcessor.enhanceScannedCanvas(warped, page.filter, page.adjustments);
     const thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enh, 220);
@@ -228,6 +238,18 @@
       .catch(() => {});
   }
 
+  function syncRailActiveCard() {
+    const list = DOM.pagesRailList;
+    if (!list) return false;
+    const items = list.querySelectorAll(".rail-item");
+    if (items.length !== state.pages.length) return false;
+    for (let i = 0; i < items.length; i++) {
+      const el = items[i];
+      el.classList.toggle("active", el.dataset.id === state.activePageId);
+    }
+    return true;
+  }
+
   /** Switch active page immediately, then process any pending crop/shadow edits in background. */
   async function switchActivePage(nextPageId) {
     if (!nextPageId || state.activePageId === nextPageId) return;
@@ -235,7 +257,9 @@
     const prevPage = PDFScan.getActivePage();
 
     state.activePageId = nextPageId;
-    renderPagesRail();
+    if (!syncRailActiveCard()) {
+      renderPagesRail();
+    }
     try {
       await renderActivePageStage();
     } finally {
@@ -316,7 +340,7 @@
       if (p.appliedSig !== PDFScan.getFilterSignature(p) || !p.thumbUrl) {
         try {
           const src = await getRotatedSourceCanvas(p);
-          updateThumbnailFromSource(p, src, 360);
+          updateThumbnailFromSource(p, src, 260);
         } catch (_) {}
       }
     }
@@ -395,7 +419,7 @@
 
       try {
         const ingested = await PDFScan.imageProcessor.ingestImageFile(file);
-        const det = PDFScan.edgeDetector.detectDocumentQuad(ingested.canvas, 420);
+        const det = PDFScan.edgeDetector.detectDocumentQuad(ingested.canvas, 260);
 
         const pageId = `pg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         const page = {
@@ -419,7 +443,7 @@
 
         // Cache initial source & compute refined preview thumbnail
         PDFScan.lruSet(cache.sourceMap, `${pageId}:0`, ingested.canvas);
-        updateThumbnailFromSource(page, ingested.canvas, 440);
+        updateThumbnailFromSource(page, ingested.canvas, 260);
 
         state.pages.push(page);
         addedIds.push(pageId);
@@ -765,21 +789,44 @@
     const page = state.pages.find((p) => p.id === pageId);
     if (!page) return;
     pushHistorySnapshot();
-    page.rotation = ((page.rotation + deltaDeg) % 360 + 360) % 360;
+
+    const prevRot = page.rotation || 0;
+    const nextRot = ((prevRot + deltaDeg) % 360 + 360) % 360;
+    const prevKey = `${page.id}:${prevRot}`;
+    const nextKey = `${page.id}:${nextRot}`;
+    const prevCanvas = cache.sourceMap.get(prevKey);
+
+    page.rotation = nextRot;
     page.quad = PDFScan.imageProcessor.rotateNormalizedQuad(page.quad, deltaDeg);
     if (page.autoQuad) {
       page.autoQuad = PDFScan.imageProcessor.rotateNormalizedQuad(page.autoQuad, deltaDeg);
     }
-    PDFScan.clearPageCache(page.id);
+
+    const existingNext = lruGetCanvas(cache.sourceMap, nextKey);
+    if (existingNext) {
+      PDFScan.clearDerivedPageCache(page.id);
+    } else if (prevCanvas && prevCanvas.width && prevCanvas.height) {
+      const rotated = PDFScan.imageProcessor.rotateCanvas(prevCanvas, deltaDeg);
+      PDFScan.clearDerivedPageCache(page.id);
+      PDFScan.lruSet(cache.sourceMap, nextKey, rotated);
+    } else {
+      PDFScan.clearPageCache(page.id);
+    }
+
     invalidateExport();
 
-    // Update thumbnail cleanly
+    // Update thumbnail cleanly (and refresh card image in-place without rebuilding rail DOM)
     try {
       const src = await getRotatedSourceCanvas(page);
-      updateThumbnailFromSource(page, src, 400);
+      updateThumbnailFromSource(page, src, 260);
     } catch (_) {}
 
-    renderPagesRail();
+    const thumbImg = DOM.pagesRailList?.querySelector(`.rail-item[data-id="${page.id}"] img`);
+    if (thumbImg && page.thumbUrl) {
+      thumbImg.src = page.thumbUrl;
+    } else {
+      renderPagesRail();
+    }
     if (state.activePageId === page.id) {
       await renderActivePageStage();
     }
@@ -865,7 +912,7 @@
       }
       await renderActivePageStage();
       PDFScan.storage.scheduleDBSave();
-    }, 65);
+    }, 110);
   }
 
   async function restoreWorkspaceFromState() {
@@ -874,7 +921,7 @@
     for (const page of state.pages) {
       try {
         const src = await getRotatedSourceCanvas(page);
-        updateThumbnailFromSource(page, src, 400);
+        updateThumbnailFromSource(page, src, 260);
       } catch (_) {}
     }
     clearHistory();
@@ -998,7 +1045,7 @@
       const page = PDFScan.getActivePage();
       if (!page) return;
       const src = await getRotatedSourceCanvas(page);
-      const det = PDFScan.edgeDetector.detectDocumentQuad(src, 420);
+      const det = PDFScan.edgeDetector.detectDocumentQuad(src, 260);
       if (PDFScan.getQuadSignature(det.quad) !== PDFScan.getQuadSignature(page.quad)) {
         pushHistorySnapshot();
       }
@@ -1194,7 +1241,7 @@
           // Update thumbnails for all pages
           try {
             const src = await getRotatedSourceCanvas(p);
-            updateThumbnailFromSource(p, src, 360);
+            updateThumbnailFromSource(p, src, 260);
           } catch (_) {}
           if (i < total - 1) await yieldToPaint();
         }

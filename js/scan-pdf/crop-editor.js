@@ -25,6 +25,10 @@
 
   const editor = {
     sourceCanvas: null,
+    displayCanvas: null,
+    displaySrc: null,
+    displayW: 0,
+    displayH: 0,
     dpr: 1,
     cssW: 0,
     cssH: 0,
@@ -40,6 +44,34 @@
     lastNudgeMeta: null,
     pointerCss: { x: 0, y: 0 },
   };
+
+  function getStageDisplayCanvas() {
+    if (!editor.sourceCanvas || !editor.sourceCanvas.width || !editor.sourceCanvas.height) {
+      return null;
+    }
+    const targetW = Math.max(1, Math.round(editor.imgW * editor.dpr));
+    const targetH = Math.max(1, Math.round(editor.imgH * editor.dpr));
+    if (
+      editor.displayCanvas &&
+      editor.displaySrc === editor.sourceCanvas &&
+      editor.displayW === targetW &&
+      editor.displayH === targetH
+    ) {
+      return editor.displayCanvas;
+    }
+    const dc = editor.displayCanvas || document.createElement("canvas");
+    dc.width = targetW;
+    dc.height = targetH;
+    const dCtx = dc.getContext("2d");
+    dCtx.imageSmoothingEnabled = true;
+    dCtx.imageSmoothingQuality = "high";
+    dCtx.drawImage(editor.sourceCanvas, 0, 0, targetW, targetH);
+    editor.displayCanvas = dc;
+    editor.displaySrc = editor.sourceCanvas;
+    editor.displayW = targetW;
+    editor.displayH = targetH;
+    return dc;
+  }
 
   function toCanvasCss(normPt) {
     return {
@@ -107,10 +139,10 @@
     ctx.setTransform(editor.dpr, 0, 0, editor.dpr, 0, 0);
     ctx.clearRect(0, 0, editor.cssW, editor.cssH);
 
-    // 1. Draw full source image
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(editor.sourceCanvas, editor.imgX, editor.imgY, editor.imgW, editor.imgH);
+    // 1. Draw cached stage-sized image (avoids rescaling 2800px source every drag frame)
+    const stageImg = getStageDisplayCanvas() || editor.sourceCanvas;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(stageImg, editor.imgX, editor.imgY, editor.imgW, editor.imgH);
 
     const tl = toCanvasCss(page.quad.tl);
     const tr = toCanvasCss(page.quad.tr);

@@ -71,6 +71,8 @@
 
   let dbPromise = null;
   let saveTimer = null;
+  const persistedBlobIds = new Set();
+  let hasCleanedOrphanBlobs = false;
 
   function openDB() {
     if (dbPromise) return dbPromise;
@@ -108,33 +110,44 @@
   async function saveSessionToDB() {
     if (!state.pages || !state.pages.length) return false;
     try {
-      // Read all buffers BEFORE opening transaction (prevents Safari/Firefox transaction auto-commit)
-      const serializedPages = await Promise.all(
-        state.pages.map(async (p) => {
+      // Read ONLY newly added image buffers BEFORE opening transaction (prevents Safari/Firefox auto-commit)
+      const activeIds = new Set();
+      const pendingBlobs = [];
+      for (let i = 0; i < state.pages.length; i++) {
+        const p = state.pages[i];
+        activeIds.add(p.id);
+        if (!persistedBlobIds.has(p.id)) {
           let bytes = p._cachedBytes;
           if (!bytes && p.rawBlob) {
             bytes = await p.rawBlob.arrayBuffer();
-            p._cachedBytes = bytes;
           }
-          return {
-            id: p.id,
-            name: p.name,
-            size: p.size,
-            mimeType: p.mimeType || "image/jpeg",
-            width: p.width,
-            height: p.height,
-            rotation: p.rotation || 0,
-            quad: PDFScan.cloneQuad(p.quad),
-            autoQuad: PDFScan.cloneQuad(p.autoQuad || p.quad),
-            edgeConfidence: p.edgeConfidence || 0,
-            edgeMethod: p.edgeMethod || "auto",
-            filter: p.filter || CONSTANTS.DEFAULT_FILTER,
-            adjustments: { ...(p.adjustments || CONSTANTS.DEFAULT_ADJUSTMENTS) },
-            bytes: bytes ? bytes.slice(0) : new ArrayBuffer(0),
-            createdAt: p.createdAt || Date.now(),
-          };
-        }),
-      );
+          if (bytes) {
+            pendingBlobs.push({ id: p.id, bytes, page: p });
+          }
+        }
+      }
+
+      const staleBlobIds = [];
+      persistedBlobIds.forEach((id) => {
+        if (!activeIds.has(id)) staleBlobIds.push(id);
+      });
+
+      const serializedPages = state.pages.map((p) => ({
+        id: p.id,
+        name: p.name,
+        size: p.size,
+        mimeType: p.mimeType || "image/jpeg",
+        width: p.width,
+        height: p.height,
+        rotation: p.rotation || 0,
+        quad: PDFScan.cloneQuad(p.quad),
+        autoQuad: PDFScan.cloneQuad(p.autoQuad || p.quad),
+        edgeConfidence: p.edgeConfidence || 0,
+        edgeMethod: p.edgeMethod || "auto",
+        filter: p.filter || CONSTANTS.DEFAULT_FILTER,
+        adjustments: { ...(p.adjustments || CONSTANTS.DEFAULT_ADJUSTMENTS) },
+        createdAt: p.createdAt || Date.now(),
+      }));
 
       const sessionMeta = {
         timestamp: Date.now(),
@@ -147,13 +160,46 @@
       const db = await openDB();
       const tx = db.transaction(["settings", "scan_pages"], "readwrite");
       tx.objectStore("settings").put(sessionMeta, "session");
-      tx.objectStore("scan_pages").put(serializedPages, "pages");
+      const pageStore = tx.objectStore("scan_pages");
+      pageStore.put(serializedPages, "pages");
+
+      for (let i = 0; i < pendingBlobs.length; i++) {
+        pageStore.put(pendingBlobs[i].bytes, "blob:" + pendingBlobs[i].id);
+      }
+      for (let i = 0; i < staleBlobIds.length; i++) {
+        pageStore.delete("blob:" + staleBlobIds[i]);
+      }
+
+      if (!hasCleanedOrphanBlobs && typeof pageStore.getAllKeys === "function") {
+        const keyReq = pageStore.getAllKeys();
+        keyReq.onsuccess = () => {
+          const keys = keyReq.result || [];
+          for (let i = 0; i < keys.length; i++) {
+            const k = keys[i];
+            if (typeof k === "string" && k.startsWith("blob:")) {
+              const id = k.slice(5);
+              if (!activeIds.has(id)) {
+                pageStore.delete(k);
+              }
+            }
+          }
+        };
+      }
 
       await new Promise((res, rej) => {
         tx.oncomplete = () => res();
         tx.onerror = () => rej(tx.error);
         tx.onabort = () => rej(tx.error);
       });
+
+      hasCleanedOrphanBlobs = true;
+      for (let i = 0; i < pendingBlobs.length; i++) {
+        persistedBlobIds.add(pendingBlobs[i].id);
+        pendingBlobs[i].page._cachedBytes = null;
+      }
+      for (let i = 0; i < staleBlobIds.length; i++) {
+        persistedBlobIds.delete(staleBlobIds[i]);
+      }
 
       updateRecoveryBadge(!state.isConversionComplete);
       return true;
@@ -191,6 +237,8 @@
       clearTimeout(saveTimer);
       saveTimer = null;
     }
+    persistedBlobIds.clear();
+    hasCleanedOrphanBlobs = true;
     try {
       const db = await openDB();
       const tx = db.transaction(["settings", "scan_pages"], "readwrite");
@@ -237,16 +285,50 @@
         return false;
       }
 
+      // Fetch split blob records for any page stored without legacy inline bytes
+      const missingBlobIds = storedPages
+        .filter((sp) => !(sp.bytes && sp.bytes.byteLength))
+        .map((sp) => sp.id);
+      const blobMap = new Map();
+      const splitPersistedIds = new Set();
+
+      if (missingBlobIds.length) {
+        const blobTx = db.transaction(["scan_pages"], "readonly");
+        const pageStore = blobTx.objectStore("scan_pages");
+        const blobPromises = missingBlobIds.map(
+          (id) =>
+            new Promise((res) => {
+              const req = pageStore.get("blob:" + id);
+              req.onsuccess = () => {
+                if (req.result) {
+                  blobMap.set(id, req.result);
+                  splitPersistedIds.add(id);
+                }
+                res();
+              };
+              req.onerror = () => res();
+            }),
+        );
+        await Promise.all(blobPromises);
+      }
+
+      persistedBlobIds.clear();
+      hasCleanedOrphanBlobs = false;
       PDFScan.clearAllCaches();
+
       state.pages = storedPages.map((sp) => {
-        const blob = new Blob([sp.bytes], { type: sp.mimeType || "image/jpeg" });
+        const rawBytes =
+          sp.bytes && sp.bytes.byteLength ? sp.bytes : blobMap.get(sp.id) || new ArrayBuffer(0);
+        if (splitPersistedIds.has(sp.id)) {
+          persistedBlobIds.add(sp.id);
+        }
+        const blob = new Blob([rawBytes], { type: sp.mimeType || "image/jpeg" });
         return {
           id: sp.id,
           name: sp.name || "scan.jpg",
           size: sp.size || blob.size,
           mimeType: sp.mimeType || "image/jpeg",
           rawBlob: blob,
-          _cachedBytes: sp.bytes,
           width: sp.width,
           height: sp.height,
           rotation: sp.rotation || 0,

@@ -20,6 +20,15 @@
     LOG_LUT[i] = Math.log(i + 18) * 52.0;
   }
 
+  // Precomputed 1-degree Hough trig tables
+  const HOUGH_COS_T = new Float32Array(180);
+  const HOUGH_SIN_T = new Float32Array(180);
+  for (let t = 0; t < 180; t++) {
+    const rad = (t * Math.PI) / 180;
+    HOUGH_COS_T[t] = Math.cos(rad);
+    HOUGH_SIN_T[t] = Math.sin(rad);
+  }
+
   /**
    * Order 4 points strictly clockwise starting from Top-Left: [tl, tr, br, bl].
    */
@@ -153,8 +162,8 @@
   /**
    * Separable 1D sliding max or min using monotonic deque (O(1) per pixel).
    */
-  function morph1DPass(src, dst, w, h, radius, isMax, horizontal) {
-    const idxQ = new Int32Array(Math.max(w, h) + 2);
+  function morph1DPass(src, dst, w, h, radius, isMax, horizontal, idxQBuf) {
+    const idxQ = idxQBuf || new Int32Array(Math.max(w, h) + 2);
     if (horizontal) {
       for (let y = 0; y < h; y++) {
         const rowOff = y * w;
@@ -222,36 +231,39 @@
     }
   }
 
-  function morphClose(src, w, h, radius) {
-    const tmp = new Uint8Array(w * h);
-    const dil = new Uint8Array(w * h);
-    const out = new Uint8Array(w * h);
-    morph1DPass(src, tmp, w, h, radius, true, true);
-    morph1DPass(tmp, dil, w, h, radius, true, false);
-    morph1DPass(dil, tmp, w, h, radius, false, true);
-    morph1DPass(tmp, out, w, h, radius, false, false);
+  function morphClose(src, w, h, radius, tmpBuf, dilBuf, outBuf, idxQBuf) {
+    const n = w * h;
+    const tmp = tmpBuf || new Uint8Array(n);
+    const dil = dilBuf || new Uint8Array(n);
+    const out = outBuf || new Uint8Array(n);
+    const idxQ = idxQBuf || new Int32Array(Math.max(w, h) + 2);
+    morph1DPass(src, tmp, w, h, radius, true, true, idxQ);
+    morph1DPass(tmp, dil, w, h, radius, true, false, idxQ);
+    morph1DPass(dil, tmp, w, h, radius, false, true, idxQ);
+    morph1DPass(tmp, out, w, h, radius, false, false, idxQ);
     return out;
   }
 
-  function gaussian3x3(src, w, h) {
-    const out = new Uint8Array(w * h);
+  function gaussian3x3(src, w, h, outBuf) {
+    const out = outBuf || new Uint8Array(w * h);
     for (let y = 0; y < h; y++) {
-      const ym = y > 0 ? y - 1 : 0;
-      const yp = y < h - 1 ? y + 1 : h - 1;
+      const rowM = (y > 0 ? y - 1 : 0) * w;
+      const row0 = y * w;
+      const rowP = (y < h - 1 ? y + 1 : h - 1) * w;
       for (let x = 0; x < w; x++) {
         const xm = x > 0 ? x - 1 : 0;
         const xp = x < w - 1 ? x + 1 : w - 1;
         const sum =
-          src[ym * w + xm] +
-          2 * src[ym * w + x] +
-          src[ym * w + xp] +
-          2 * src[y * w + xm] +
-          4 * src[y * w + x] +
-          2 * src[y * w + xp] +
-          src[yp * w + xm] +
-          2 * src[yp * w + x] +
-          src[yp * w + xp];
-        out[y * w + x] = sum >> 4;
+          src[rowM + xm] +
+          2 * src[rowM + x] +
+          src[rowM + xp] +
+          2 * src[row0 + xm] +
+          4 * src[row0 + x] +
+          2 * src[row0 + xp] +
+          src[rowP + xm] +
+          2 * src[rowP + x] +
+          src[rowP + xp];
+        out[row0 + x] = sum >> 4;
       }
     }
     return out;
@@ -275,50 +287,59 @@
         const xm = x - 1;
         const xp = x + 1;
 
+        const i00 = ym + xm;
+        const i01 = ym + x;
+        const i02 = ym + xp;
+        const i10 = y0 + xm;
+        const i12 = y0 + xp;
+        const i20 = yp + xm;
+        const i21 = yp + x;
+        const i22 = yp + xp;
+
         // Log-luminance Sobel (shadow & lighting invariant)
-        const l00 = LOG_LUT[closedLuma[ym + xm]];
-        const l01 = LOG_LUT[closedLuma[ym + x]];
-        const l02 = LOG_LUT[closedLuma[ym + xp]];
-        const l10 = LOG_LUT[closedLuma[y0 + xm]];
-        const l12 = LOG_LUT[closedLuma[y0 + xp]];
-        const l20 = LOG_LUT[closedLuma[yp + xm]];
-        const l21 = LOG_LUT[closedLuma[yp + x]];
-        const l22 = LOG_LUT[closedLuma[yp + xp]];
+        const l00 = LOG_LUT[closedLuma[i00]];
+        const l01 = LOG_LUT[closedLuma[i01]];
+        const l02 = LOG_LUT[closedLuma[i02]];
+        const l10 = LOG_LUT[closedLuma[i10]];
+        const l12 = LOG_LUT[closedLuma[i12]];
+        const l20 = LOG_LUT[closedLuma[i20]];
+        const l21 = LOG_LUT[closedLuma[i21]];
+        const l22 = LOG_LUT[closedLuma[i22]];
 
         const lgx = (l02 + 2 * l12 + l22) - (l00 + 2 * l10 + l20);
         const lgy = (l20 + 2 * l21 + l22) - (l00 + 2 * l01 + l02);
 
         // Shadow-invariant log-color channel gradients (catches white paper vs wood/tan table in shadow too)
-        const r00 = LOG_LUT[closedR[ym + xm]];
-        const r01 = LOG_LUT[closedR[ym + x]];
-        const r02 = LOG_LUT[closedR[ym + xp]];
-        const r10 = LOG_LUT[closedR[y0 + xm]];
-        const r12 = LOG_LUT[closedR[y0 + xp]];
-        const r20 = LOG_LUT[closedR[yp + xm]];
-        const r21 = LOG_LUT[closedR[yp + x]];
-        const r22 = LOG_LUT[closedR[yp + xp]];
+        const r00 = LOG_LUT[closedR[i00]];
+        const r01 = LOG_LUT[closedR[i01]];
+        const r02 = LOG_LUT[closedR[i02]];
+        const r10 = LOG_LUT[closedR[i10]];
+        const r12 = LOG_LUT[closedR[i12]];
+        const r20 = LOG_LUT[closedR[i20]];
+        const r21 = LOG_LUT[closedR[i21]];
+        const r22 = LOG_LUT[closedR[i22]];
         const rGx = (r02 + 2 * r12 + r22) - (r00 + 2 * r10 + r20);
         const rGy = (r20 + 2 * r21 + r22) - (r00 + 2 * r01 + r02);
 
-        const g00 = LOG_LUT[closedG[ym + xm]];
-        const g01 = LOG_LUT[closedG[ym + x]];
-        const g02 = LOG_LUT[closedG[ym + xp]];
-        const g10 = LOG_LUT[closedG[y0 + xm]];
-        const g12 = LOG_LUT[closedG[y0 + xp]];
-        const g20 = LOG_LUT[closedG[yp + xm]];
-        const g21 = LOG_LUT[closedG[yp + x]];
-        const g22 = LOG_LUT[closedG[yp + xp]];
+        const g00 = LOG_LUT[closedG[i00]];
+        const g01 = LOG_LUT[closedG[i01]];
+        const g02 = LOG_LUT[closedG[i02]];
+        const g10 = LOG_LUT[closedG[i10]];
+        const g12 = LOG_LUT[closedG[i12]];
+        const g20 = LOG_LUT[closedG[i20]];
+        const g21 = LOG_LUT[closedG[i21]];
+        const g22 = LOG_LUT[closedG[i22]];
         const gGx = (g02 + 2 * g12 + g22) - (g00 + 2 * g10 + g20);
         const gGy = (g20 + 2 * g21 + g22) - (g00 + 2 * g01 + g02);
 
-        const b00 = LOG_LUT[closedB[ym + xm]];
-        const b01 = LOG_LUT[closedB[ym + x]];
-        const b02 = LOG_LUT[closedB[ym + xp]];
-        const b10 = LOG_LUT[closedB[y0 + xm]];
-        const b12 = LOG_LUT[closedB[y0 + xp]];
-        const b20 = LOG_LUT[closedB[yp + xm]];
-        const b21 = LOG_LUT[closedB[yp + x]];
-        const b22 = LOG_LUT[closedB[yp + xp]];
+        const b00 = LOG_LUT[closedB[i00]];
+        const b01 = LOG_LUT[closedB[i01]];
+        const b02 = LOG_LUT[closedB[i02]];
+        const b10 = LOG_LUT[closedB[i10]];
+        const b12 = LOG_LUT[closedB[i12]];
+        const b20 = LOG_LUT[closedB[i20]];
+        const b21 = LOG_LUT[closedB[i21]];
+        const b22 = LOG_LUT[closedB[i22]];
         const bGx = (b02 + 2 * b12 + b22) - (b00 + 2 * b10 + b20);
         const bGy = (b20 + 2 * b21 + b22) - (b00 + 2 * b01 + b02);
 
@@ -339,7 +360,7 @@
           cGy = bGy;
         }
 
-        const lgNorm = Math.hypot(lgx, lgy);
+        const lgNorm = Math.sqrt(lgx * lgx + lgy * lgy);
         const cWeight = 0.52;
         let dx = lgx;
         let dy = lgy;
@@ -354,31 +375,35 @@
         const idx = y0 + x;
         gx[idx] = dx;
         gy[idx] = dy;
-        mag[idx] = Math.hypot(dx, dy);
+        mag[idx] = Math.sqrt(dx * dx + dy * dy);
       }
     }
 
-    // Non-maximum suppression
+    // Non-maximum suppression via exact slope-octant checks (avoids slow Math.atan2 per pixel)
+    const TAN_22_5 = 0.41421356237309503;
+    const TAN_67_5 = 2.414213562373095;
     for (let y = 2; y < h - 2; y++) {
       const y0 = y * w;
       for (let x = 2; x < w - 2; x++) {
         const idx = y0 + x;
         const m = mag[idx];
         if (m < 4.0) continue;
-        let angle = (Math.atan2(gy[idx], gx[idx]) * 180) / Math.PI;
-        if (angle < 0) angle += 180;
+        const dx = gx[idx];
+        const dy = gy[idx];
+        const ax = dx < 0 ? -dx : dx;
+        const ay = dy < 0 ? -dy : dy;
 
         let m1 = 0;
         let m2 = 0;
-        if (angle < 22.5 || angle >= 157.5) {
+        if (ay < ax * TAN_22_5) {
           m1 = mag[idx - 1];
           m2 = mag[idx + 1];
-        } else if (angle < 67.5) {
-          m1 = mag[idx - w + 1];
-          m2 = mag[idx + w - 1];
-        } else if (angle < 112.5) {
+        } else if (ay >= ax * TAN_67_5) {
           m1 = mag[idx - w];
           m2 = mag[idx + w];
+        } else if ((dy >= 0 && dx >= 0) || (dy < 0 && dx < 0)) {
+          m1 = mag[idx - w + 1];
+          m2 = mag[idx + w - 1];
         } else {
           m1 = mag[idx - w - 1];
           m2 = mag[idx + w + 1];
@@ -831,13 +856,8 @@
     const numRho = Math.ceil((diag * 2) / rhoStep) + 2;
     const acc = new Float32Array(numTheta * numRho);
 
-    const cosT = new Float32Array(numTheta);
-    const sinT = new Float32Array(numTheta);
-    for (let t = 0; t < numTheta; t++) {
-      const rad = (t * Math.PI) / 180;
-      cosT[t] = Math.cos(rad);
-      sinT[t] = Math.sin(rad);
-    }
+    const cosT = HOUGH_COS_T;
+    const sinT = HOUGH_SIN_T;
 
     // Oriented voting: each edge pixel votes only within +-10 deg of its gradient normal
     for (let i = 0; i < edgePts.length; i++) {
@@ -1182,7 +1202,7 @@
    * @param {number} [workMaxDim=420]
    * @returns {{ quad: {tl,tr,br,bl}, confidence: number, method: string, elapsedMs: number }}
    */
-  function detectDocumentQuad(source, workMaxDim = 420) {
+  function detectDocumentQuad(source, workMaxDim = 260) {
     const t0 = performance.now();
     try {
       const srcW = source.videoWidth || source.naturalWidth || source.width;
@@ -1226,22 +1246,28 @@
         lumaArr[i] = (r * 77 + g * 150 + b * 29) >> 8;
       }
 
-      // Suppress printed/handwritten interior ink via morphological closing
+      // Suppress printed/handwritten interior ink via morphological closing (shared scratch buffers)
       const closeR = Math.max(2, Math.round(Math.min(w, h) * 0.009));
-      const closedR = gaussian3x3(morphClose(rArr, w, h, closeR), w, h);
-      const closedG = gaussian3x3(morphClose(gArr, w, h, closeR), w, h);
-      const closedB = gaussian3x3(morphClose(bArr, w, h, closeR), w, h);
-      const closedLuma = gaussian3x3(morphClose(lumaArr, w, h, closeR), w, h);
+      const morphTmp = new Uint8Array(n);
+      const morphDil = new Uint8Array(n);
+      const morphOut = new Uint8Array(n);
+      const morphIdxQ = new Int32Array(Math.max(w, h) + 2);
+
+      const closedR = new Uint8Array(n);
+      const closedG = new Uint8Array(n);
+      const closedB = new Uint8Array(n);
+      const closedLuma = new Uint8Array(n);
+
+      morphClose(rArr, w, h, closeR, morphTmp, morphDil, morphOut, morphIdxQ);
+      gaussian3x3(morphOut, w, h, closedR);
+      morphClose(gArr, w, h, closeR, morphTmp, morphDil, morphOut, morphIdxQ);
+      gaussian3x3(morphOut, w, h, closedG);
+      morphClose(bArr, w, h, closeR, morphTmp, morphDil, morphOut, morphIdxQ);
+      gaussian3x3(morphOut, w, h, closedB);
+      morphClose(lumaArr, w, h, closeR, morphTmp, morphDil, morphOut, morphIdxQ);
+      gaussian3x3(morphOut, w, h, closedLuma);
 
       const edges = computeEdgeMaps(closedR, closedG, closedB, closedLuma, w, h);
-
-      const paperScore = new Uint8Array(n);
-      for (let i = 0; i < n; i++) {
-        const chroma =
-          Math.max(closedR[i], closedG[i], closedB[i]) -
-          Math.min(closedR[i], closedG[i], closedB[i]);
-        paperScore[i] = Math.max(0, Math.min(255, Math.round(closedLuma[i] - chroma * 0.35)));
-      }
 
       const contourCandidates = generateContourCandidates(
         closedR,

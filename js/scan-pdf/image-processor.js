@@ -10,6 +10,7 @@
   window.PDFScan = window.PDFScan || {};
   const PDFScan = window.PDFScan;
   const CONSTANTS = PDFScan.CONSTANTS;
+  const illumCache = new WeakMap();
 
   /**
    * Load an image Blob/File honoring EXIF orientation, apply user rotation,
@@ -100,7 +101,7 @@
 
     const needsCompress =
       file.size > 4.5 * 1024 * 1024 ||
-      Math.max(uprightWidth, uprightHeight) >= CONSTANTS.MAX_INGEST_DIM;
+      Math.max(uprightWidth, uprightHeight) > CONSTANTS.MAX_INGEST_DIM;
 
     let storedBlob = file;
     let mimeType = file.type || "image/jpeg";
@@ -168,15 +169,48 @@
     const srcW = sourceCanvas.width;
     const srcH = sourceCanvas.height;
 
+    // Fast GPU/2D-canvas shortcut when quad is an axis-aligned rectangle (e.g., Full Image or rectangular crop)
+    const rectEps = 1e-3;
+    if (
+      Math.abs(normQuad.tl.y - normQuad.tr.y) < rectEps &&
+      Math.abs(normQuad.bl.y - normQuad.br.y) < rectEps &&
+      Math.abs(normQuad.tl.x - normQuad.bl.x) < rectEps &&
+      Math.abs(normQuad.tr.x - normQuad.br.x) < rectEps &&
+      normQuad.tr.x > normQuad.tl.x + rectEps &&
+      normQuad.bl.y > normQuad.tl.y + rectEps
+    ) {
+      const rx0 = Math.max(0, Math.min(srcW - 1, Math.min(normQuad.tl.x, normQuad.bl.x) * srcW));
+      const ry0 = Math.max(0, Math.min(srcH - 1, Math.min(normQuad.tl.y, normQuad.tr.y) * srcH));
+      const rx1 = Math.max(rx0 + 1, Math.min(srcW, Math.max(normQuad.tr.x, normQuad.br.x) * srcW));
+      const ry1 = Math.max(ry0 + 1, Math.min(srcH, Math.max(normQuad.bl.y, normQuad.br.y) * srcH));
+      const cropW = rx1 - rx0;
+      const cropH = ry1 - ry0;
+      let rW = Math.max(48, Math.round(cropW));
+      let rH = Math.max(48, Math.round(cropH));
+      if (maxDim && Math.max(rW, rH) > maxDim) {
+        const s = maxDim / Math.max(rW, rH);
+        rW = Math.max(48, Math.round(rW * s));
+        rH = Math.max(48, Math.round(rH * s));
+      }
+      const rectCanvas = document.createElement("canvas");
+      rectCanvas.width = rW;
+      rectCanvas.height = rH;
+      const rectCtx = rectCanvas.getContext("2d", { willReadFrequently: true });
+      rectCtx.imageSmoothingEnabled = true;
+      rectCtx.imageSmoothingQuality = "high";
+      rectCtx.drawImage(sourceCanvas, rx0, ry0, cropW, cropH, 0, 0, rW, rH);
+      return rectCanvas;
+    }
+
     const p0 = { x: normQuad.tl.x * srcW, y: normQuad.tl.y * srcH };
     const p1 = { x: normQuad.tr.x * srcW, y: normQuad.tr.y * srcH };
     const p2 = { x: normQuad.br.x * srcW, y: normQuad.br.y * srcH };
     const p3 = { x: normQuad.bl.x * srcW, y: normQuad.bl.y * srcH };
 
-    const wTop = Math.hypot(p1.x - p0.x, p1.y - p0.y);
-    const wBot = Math.hypot(p2.x - p3.x, p2.y - p3.y);
-    const hLeft = Math.hypot(p3.x - p0.x, p3.y - p0.y);
-    const hRight = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    const wTop = Math.sqrt((p1.x - p0.x) * (p1.x - p0.x) + (p1.y - p0.y) * (p1.y - p0.y));
+    const wBot = Math.sqrt((p2.x - p3.x) * (p2.x - p3.x) + (p2.y - p3.y) * (p2.y - p3.y));
+    const hLeft = Math.sqrt((p3.x - p0.x) * (p3.x - p0.x) + (p3.y - p0.y) * (p3.y - p0.y));
+    const hRight = Math.sqrt((p2.x - p1.x) * (p2.x - p1.x) + (p2.y - p1.y) * (p2.y - p1.y));
 
     let outW = Math.max(48, Math.round(Math.max(wTop, wBot)));
     let outH = Math.max(48, Math.round(Math.max(hLeft, hRight)));
@@ -190,16 +224,19 @@
     // Mipmap pre-downscale if shrinking significantly (>1.75x) to keep fine text crisp
     let workSrc = sourceCanvas;
     let tempMip = null;
+    const isInteractiveScale = Boolean(maxDim && maxDim <= 1000);
     const avgRatio = Math.min(wTop / outW, hLeft / outH);
     if (avgRatio > 1.75) {
-      const mipScale = Math.min(1, (outW * 1.4) / Math.max(1, Math.max(wTop, wBot)));
+      const oversample = isInteractiveScale ? 1.15 : 1.4;
+      const mipScale = Math.min(1, (outW * oversample) / Math.max(1, Math.max(wTop, wBot)));
       if (mipScale < 0.85) {
         tempMip = document.createElement("canvas");
         tempMip.width = Math.max(32, Math.round(srcW * mipScale));
         tempMip.height = Math.max(32, Math.round(srcH * mipScale));
         const mCtx = tempMip.getContext("2d", { willReadFrequently: true });
         mCtx.imageSmoothingEnabled = true;
-        mCtx.imageSmoothingQuality = "high";
+        // High Lanczos/bicubic smoothing is critical for PDF export (>1000px), whereas bilinear ("low") is ~5x faster for screen previews/thumbs
+        mCtx.imageSmoothingQuality = isInteractiveScale ? "low" : "high";
         mCtx.drawImage(sourceCanvas, 0, 0, tempMip.width, tempMip.height);
         workSrc = tempMip;
       }
@@ -266,6 +303,7 @@
 
     const maxSx = wSrcW - 1;
     const maxSy = wSrcH - 1;
+    const wSrcW4 = wSrcW * 4;
     const invW = 1 / outW;
     const invH = 1 / outH;
 
@@ -290,20 +328,24 @@
 
         const ix = sx | 0;
         const iy = sy | 0;
-        const ix1 = ix < maxSx ? ix + 1 : maxSx;
-        const iy1 = iy < maxSy ? iy + 1 : maxSy;
+        const ix4 = ix * 4;
+        const ix1_4 = (ix < maxSx ? ix + 1 : maxSx) * 4;
+        const row0 = iy * wSrcW4;
+        const row1 = (iy < maxSy ? iy + 1 : maxSy) * wSrcW4;
 
         const fx = sx - ix;
         const fy = sy - iy;
-        const w00 = (1 - fx) * (1 - fy);
-        const w10 = fx * (1 - fy);
-        const w01 = (1 - fx) * fy;
+        const invFx = 1 - fx;
+        const invFy = 1 - fy;
+        const w00 = invFx * invFy;
+        const w10 = fx * invFy;
+        const w01 = invFx * fy;
         const w11 = fx * fy;
 
-        const p00 = (iy * wSrcW + ix) * 4;
-        const p10 = (iy * wSrcW + ix1) * 4;
-        const p01 = (iy1 * wSrcW + ix) * 4;
-        const p11 = (iy1 * wSrcW + ix1) * 4;
+        const p00 = row0 + ix4;
+        const p10 = row0 + ix1_4;
+        const p01 = row1 + ix4;
+        const p11 = row1 + ix1_4;
 
         dst[dstIdx] =
           (srcData[p00] * w00 +
@@ -381,6 +423,9 @@
    * using dual-scale morphological dilation + box smoothing.
    */
   function estimateIlluminationMap(warpedCanvas) {
+    const cached = illumCache.get(warpedCanvas);
+    if (cached) return cached;
+
     const morph1DPass = PDFScan.edgeDetector.morph1DPass;
     const maxIllum = 360;
     const scale = Math.min(1, maxIllum / Math.max(warpedCanvas.width, warpedCanvas.height));
@@ -409,16 +454,17 @@
     const rLocal = Math.max(6, Math.round(Math.min(iw, ih) * 0.036));
     const rWide = Math.max(18, Math.round(Math.min(iw, ih) * 0.14));
     const blurR = 3;
+    const tmp = new Uint8Array(n);
+    const localMax = new Uint8Array(n);
+    const wideMax = new Uint8Array(n);
+    const morphIdxQ = new Int32Array(Math.max(iw, ih) + 2);
 
     const processChannel = (ch) => {
-      const tmp = new Uint8Array(n);
-      const localMax = new Uint8Array(n);
-      morph1DPass(ch, tmp, iw, ih, rLocal, true, true);
-      morph1DPass(tmp, localMax, iw, ih, rLocal, true, false);
+      morph1DPass(ch, tmp, iw, ih, rLocal, true, true, morphIdxQ);
+      morph1DPass(tmp, localMax, iw, ih, rLocal, true, false, morphIdxQ);
 
-      const wideMax = new Uint8Array(n);
-      morph1DPass(ch, tmp, iw, ih, rWide, true, true);
-      morph1DPass(tmp, wideMax, iw, ih, rWide, true, false);
+      morph1DPass(ch, tmp, iw, ih, rWide, true, true, morphIdxQ);
+      morph1DPass(tmp, wideMax, iw, ih, rWide, true, false, morphIdxQ);
 
       const smoothLocal = boxBlurUint8(localMax, iw, ih, blurR);
       const smoothWide = boxBlurUint8(wideMax, iw, ih, blurR + 2);
@@ -432,18 +478,20 @@
         if (l < wv * 0.56) {
           val = l * 0.65 + wv * 0.35;
         }
-        eff[i] = Math.max(38, Math.round(val));
+        eff[i] = val < 38 ? 38 : Math.round(val);
       }
       return eff;
     };
 
-    return {
+    const result = {
       iw,
       ih,
       lR: processChannel(chR),
       lG: processChannel(chG),
       lB: processChannel(chB),
     };
+    illumCache.set(warpedCanvas, result);
+    return result;
   }
 
   function buildBrightnessContrastLUT(brightness, contrast) {
@@ -461,24 +509,32 @@
     if (amount <= 0 || w < 3 || h < 3) return;
     const copy = new Uint8ClampedArray(data);
     const k = (amount / 100) * 0.52;
+    const rowStride = w * 4;
 
     for (let y = 1; y < h - 1; y++) {
-      const row = y * w * 4;
-      const up = (y - 1) * w * 4;
-      const dn = (y + 1) * w * 4;
+      let idx = y * rowStride + 4;
+      let upIdx = idx - rowStride;
+      let dnIdx = idx + rowStride;
       for (let x = 1; x < w - 1; x++) {
-        const idx = row + x * 4;
-        for (let c = 0; c < 3; c++) {
-          const center = copy[idx + c];
-          const avgNbr =
-            (copy[up + x * 4 + c] +
-              copy[dn + x * 4 + c] +
-              copy[idx - 4 + c] +
-              copy[idx + 4 + c]) *
-            0.25;
-          const sharp = center + (center - avgNbr) * k;
-          data[idx + c] = sharp < 0 ? 0 : sharp > 255 ? 255 : sharp | 0;
-        }
+        const cR = copy[idx];
+        const cG = copy[idx + 1];
+        const cB = copy[idx + 2];
+
+        const avgR = (copy[upIdx] + copy[dnIdx] + copy[idx - 4] + copy[idx + 4]) * 0.25;
+        const avgG = (copy[upIdx + 1] + copy[dnIdx + 1] + copy[idx - 3] + copy[idx + 5]) * 0.25;
+        const avgB = (copy[upIdx + 2] + copy[dnIdx + 2] + copy[idx - 2] + copy[idx + 6]) * 0.25;
+
+        const sR = cR + (cR - avgR) * k;
+        const sG = cG + (cG - avgG) * k;
+        const sB = cB + (cB - avgB) * k;
+
+        data[idx] = sR < 0 ? 0 : sR > 255 ? 255 : sR | 0;
+        data[idx + 1] = sG < 0 ? 0 : sG > 255 ? 255 : sG | 0;
+        data[idx + 2] = sB < 0 ? 0 : sB > 255 ? 255 : sB | 0;
+
+        idx += 4;
+        upIdx += 4;
+        dnIdx += 4;
       }
     }
   }
@@ -510,53 +566,67 @@
 
     // 1. Shadow & Illumination Normalization (for magic, crisp, grayscale, bw)
     if (filter !== "original") {
-      const illum = estimateIlluminationMap(warpedCanvas);
-      const { iw, ih, lR, lG, lB } = illum;
-      const sxScale = (iw - 1) / Math.max(1, w - 1);
-      const syScale = (ih - 1) / Math.max(1, h - 1);
+      const illum = shadowStrength > 0 ? estimateIlluminationMap(warpedCanvas) : null;
+      const iw = illum ? illum.iw : 0;
+      const ih = illum ? illum.ih : 0;
+      const lR = illum ? illum.lR : null;
+      const lG = illum ? illum.lG : null;
+      const lB = illum ? illum.lB : null;
+      const sxScale = illum ? (iw - 1) / Math.max(1, w - 1) : 0;
+      const syScale = illum ? (ih - 1) / Math.max(1, h - 1) : 0;
 
       const normLuma = filter === "bw" ? new Float32Array(n) : null;
 
       for (let y = 0; y < h; y++) {
-        const iyF = y * syScale;
+        const iyF = illum ? y * syScale : 0;
         const iy0 = iyF | 0;
-        const iy1 = iy0 < ih - 1 ? iy0 + 1 : ih - 1;
+        const iy1 = illum && iy0 < ih - 1 ? iy0 + 1 : ih - 1;
         const fy = iyF - iy0;
+        const invFy = 1 - fy;
+        const row0 = iy0 * iw;
+        const row1 = iy1 * iw;
         const rowOff = y * w;
 
         for (let x = 0; x < w; x++) {
-          const ixF = x * sxScale;
-          const ix0 = ixF | 0;
-          const ix1 = ix0 < iw - 1 ? ix0 + 1 : iw - 1;
-          const fx = ixF - ix0;
-
-          const w00 = (1 - fx) * (1 - fy);
-          const w10 = fx * (1 - fy);
-          const w01 = (1 - fx) * fy;
-          const w11 = fx * fy;
-
-          const q00 = iy0 * iw + ix0;
-          const q10 = iy0 * iw + ix1;
-          const q01 = iy1 * iw + ix0;
-          const q11 = iy1 * iw + ix1;
-
-          const bgR = lR[q00] * w00 + lR[q10] * w10 + lR[q01] * w01 + lR[q11] * w11;
-          const bgG = lG[q00] * w00 + lG[q10] * w10 + lG[q01] * w01 + lG[q11] * w11;
-          const bgB = lB[q00] * w00 + lB[q10] * w10 + lB[q01] * w01 + lB[q11] * w11;
-
           const p = (rowOff + x) * 4;
           const r0 = d[p];
           const g0 = d[p + 1];
           const b0 = d[p + 2];
 
-          // Background division (lifts shadows and neutralizes yellow/blue paper casts)
-          const divR = Math.min(255, (r0 / bgR) * 255);
-          const divG = Math.min(255, (g0 / bgG) * 255);
-          const divB = Math.min(255, (b0 / bgB) * 255);
+          let nr = r0;
+          let ng = g0;
+          let nb = b0;
 
-          let nr = r0 + (divR - r0) * shadowStrength;
-          let ng = g0 + (divG - g0) * shadowStrength;
-          let nb = b0 + (divB - b0) * shadowStrength;
+          if (illum) {
+            const ixF = x * sxScale;
+            const ix0 = ixF | 0;
+            const ix1 = ix0 < iw - 1 ? ix0 + 1 : iw - 1;
+            const fx = ixF - ix0;
+            const invFx = 1 - fx;
+
+            const w00 = invFx * invFy;
+            const w10 = fx * invFy;
+            const w01 = invFx * fy;
+            const w11 = fx * fy;
+
+            const q00 = row0 + ix0;
+            const q10 = row0 + ix1;
+            const q01 = row1 + ix0;
+            const q11 = row1 + ix1;
+
+            const bgR = lR[q00] * w00 + lR[q10] * w10 + lR[q01] * w01 + lR[q11] * w11;
+            const bgG = lG[q00] * w00 + lG[q10] * w10 + lG[q01] * w01 + lG[q11] * w11;
+            const bgB = lB[q00] * w00 + lB[q10] * w10 + lB[q01] * w01 + lB[q11] * w11;
+
+            // Background division (lifts shadows and neutralizes yellow/blue paper casts)
+            const divR = Math.min(255, (r0 / bgR) * 255);
+            const divG = Math.min(255, (g0 / bgG) * 255);
+            const divB = Math.min(255, (b0 / bgB) * 255);
+
+            nr = r0 + (divR - r0) * shadowStrength;
+            ng = g0 + (divG - g0) * shadowStrength;
+            nb = b0 + (divB - b0) * shadowStrength;
+          }
 
           const luma = 0.299 * nr + 0.587 * ng + 0.114 * nb;
 
@@ -707,6 +777,22 @@
     return outCanvas;
   }
 
+  function rotateCanvas(srcCanvas, deltaDeg) {
+    const step = ((deltaDeg % 360) + 360) % 360;
+    if (step === 0 || !srcCanvas || !srcCanvas.width || !srcCanvas.height) {
+      return srcCanvas;
+    }
+    const swap = step === 90 || step === 270;
+    const out = document.createElement("canvas");
+    out.width = swap ? srcCanvas.height : srcCanvas.width;
+    out.height = swap ? srcCanvas.width : srcCanvas.height;
+    const ctx = out.getContext("2d", { willReadFrequently: true });
+    ctx.translate(out.width / 2, out.height / 2);
+    ctx.rotate((step * Math.PI) / 180);
+    ctx.drawImage(srcCanvas, -srcCanvas.width / 2, -srcCanvas.height / 2);
+    return out;
+  }
+
   function generateThumbnailDataUrl(canvas, maxDim = 240) {
     if (!canvas || !canvas.width || !canvas.height) return null;
     const scale = Math.min(1, maxDim / Math.max(canvas.width, canvas.height));
@@ -729,6 +815,7 @@
     decodeBlobToCanvas,
     ingestImageFile,
     rotateNormalizedQuad,
+    rotateCanvas,
     warpPerspective,
     enhanceScannedCanvas,
     generateThumbnailDataUrl,
