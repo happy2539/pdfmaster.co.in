@@ -3,8 +3,8 @@
  * Module: camera.js
  * Live In-Browser Camera Document Viewfinder:
  *  - Real-time live page boundary tracking overlay
- *  - Optional Steady Auto-Capture mode
- *  - Camera switch (Rear / Front), Torch/Flash toggle, Grid overlay
+ *  - Optional Steady Auto-Capture mode with configurable delay
+ *  - Torch/Flash toggle, Grid overlay
  *  - Clean stream teardown + seamless fallback to native camera/upload
  */
 (function () {
@@ -17,14 +17,15 @@
   const cam = {
     isOpen: false,
     stream: null,
-    facingMode: "environment",
     torchOn: false,
     torchSupported: false,
     gridOn: true,
     autoCapture: false,
+    autoCaptureDelayMs: 2000,
     detectTimer: null,
     lastQuad: null,
     steadyCount: 0,
+    steadySince: 0,
     capturedInSession: 0,
     isCapturing: false,
     lastCaptureAt: 0,
@@ -75,6 +76,53 @@
     return sum * 0.25;
   }
 
+  /** Compute the rendered `object-fit: contain` bounds of a video element. */
+  function computeContainedRect(videoWidth, videoHeight, cw, ch) {
+    if (!videoWidth || !videoHeight || !cw || !ch) {
+      return { x: 0, y: 0, width: cw, height: ch };
+    }
+    const vRatio = videoWidth / videoHeight;
+    const cRatio = cw / ch;
+    if (vRatio > cRatio) {
+      const width = cw;
+      const height = cw / vRatio;
+      return { x: 0, y: (ch - height) / 2, width, height };
+    }
+    const height = ch;
+    const width = ch * vRatio;
+    return { x: (cw - width) / 2, y: 0, width, height };
+  }
+
+  /** Fit the 3x3 guide grid strictly over the active camera feed rectangle. */
+  function syncGuideGridRect() {
+    const grid = DOM.cameraGuideGrid;
+    const video = DOM.cameraVideo;
+    if (!grid) return;
+
+    const videoHidden = !video || video.style.display === "none";
+    if (!cam.gridOn || videoHidden) {
+      grid.style.display = "none";
+      return;
+    }
+
+    grid.style.display = "block";
+    const viewport = video.parentElement;
+    const vpRect = viewport ? viewport.getBoundingClientRect() : video.getBoundingClientRect();
+    const vidRect = video.getBoundingClientRect();
+    if (!vidRect.width || !vidRect.height) return;
+
+    const contained = computeContainedRect(
+      video.videoWidth,
+      video.videoHeight,
+      vidRect.width,
+      vidRect.height,
+    );
+    grid.style.left = `${(vidRect.left - vpRect.left + contained.x).toFixed(2)}px`;
+    grid.style.top = `${(vidRect.top - vpRect.top + contained.y).toFixed(2)}px`;
+    grid.style.width = `${contained.width.toFixed(2)}px`;
+    grid.style.height = `${contained.height.toFixed(2)}px`;
+  }
+
   function drawLiveOverlay(detection) {
     const video = DOM.cameraVideo;
     const overlay = DOM.cameraEdgeOverlay;
@@ -99,6 +147,7 @@
 
     if (!detection || detection.method === "inset-fallback" || detection.confidence < 0.24) {
       cam.steadyCount = 0;
+      cam.steadySince = 0;
       cam.lastQuad = null;
       setStatusPill("Point camera at document — edges auto-track", "neutral");
       ctx.restore();
@@ -106,20 +155,12 @@
     }
 
     // Compute object-fit: contain viewport rectangle inside video element
-    const vRatio = video.videoWidth / video.videoHeight;
-    const cRatio = cw / ch;
-    let rw, rh, rx, ry;
-    if (vRatio > cRatio) {
-      rw = cw;
-      rh = cw / vRatio;
-      rx = 0;
-      ry = (ch - rh) / 2;
-    } else {
-      rh = ch;
-      rw = ch * vRatio;
-      rx = (cw - rw) / 2;
-      ry = 0;
-    }
+    const { x: rx, y: ry, width: rw, height: rh } = computeContainedRect(
+      video.videoWidth,
+      video.videoHeight,
+      cw,
+      ch,
+    );
 
     const q = detection.quad;
     const map = (p) => ({ x: rx + p.x * rw, y: ry + p.y * rh });
@@ -162,18 +203,28 @@
     }
 
     if (cam.autoCapture) {
-      if (locked && Date.now() - cam.lastCaptureAt > 1800) {
-        setStatusPill("Document locked — capturing…", "ready");
-        ctx.restore();
-        captureFrame();
-        return;
+      const sinceLastCapture = Date.now() - cam.lastCaptureAt;
+      if (sinceLastCapture < 1000) {
+        cam.steadySince = 0;
+        setStatusPill("Preparing next auto-capture…", "neutral");
+      } else if (isSteady) {
+        if (!cam.steadySince) cam.steadySince = Date.now();
+        const remainingMs = cam.autoCaptureDelayMs - (Date.now() - cam.steadySince);
+        if (remainingMs <= 0 && cam.steadyCount >= 2) {
+          setStatusPill("Document locked — capturing…", "ready");
+          cam.steadySince = 0;
+          ctx.restore();
+          captureFrame();
+          return;
+        }
+        const secsLeft = Math.max(1, Math.ceil(remainingMs / 1000));
+        setStatusPill(`Hold steady — capturing in ${secsLeft}s…`, "ready");
       } else {
-        setStatusPill(
-          isSteady ? "Hold steady for auto-capture…" : "Align document inside frame",
-          isSteady ? "ready" : "neutral",
-        );
+        cam.steadySince = 0;
+        setStatusPill("Align document inside frame", "neutral");
       }
     } else {
+      cam.steadySince = 0;
       setStatusPill(
         locked ? "Page edges locked — tap shutter" : "Page detected — tap shutter",
         locked ? "ready" : "neutral",
@@ -199,6 +250,7 @@
     stopStream();
     if (DOM.cameraFallbackBox) DOM.cameraFallbackBox.style.display = "none";
     if (DOM.cameraVideo) DOM.cameraVideo.style.display = "block";
+    syncGuideGridRect();
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       showCameraFallback(
@@ -213,7 +265,7 @@
       const constraints = {
         audio: false,
         video: {
-          facingMode: { ideal: cam.facingMode },
+          facingMode: { ideal: "environment" },
           width: { ideal: 1920 },
           height: { ideal: 1080 },
         },
@@ -228,6 +280,11 @@
       if (DOM.cameraVideo) {
         DOM.cameraVideo.srcObject = stream;
         await DOM.cameraVideo.play().catch(() => {});
+        if (!cam.isOpen) {
+          stopStream();
+          return;
+        }
+        syncGuideGridRect();
       }
 
       // Check torch capability
@@ -254,6 +311,7 @@
 
   function showCameraFallback(reason) {
     if (DOM.cameraVideo) DOM.cameraVideo.style.display = "none";
+    syncGuideGridRect();
     if (DOM.cameraFallbackBox) {
       DOM.cameraFallbackBox.style.display = "flex";
       const p = DOM.cameraFallbackBox.querySelector("p");
@@ -270,6 +328,7 @@
     cam.isCapturing = true;
     cam.lastCaptureAt = Date.now();
     cam.steadyCount = 0;
+    cam.steadySince = 0;
 
     try {
       // Visual shutter flash
@@ -302,6 +361,7 @@
       PDFScan.storage.showToast("Failed to capture frame. Please try again.", "error");
     } finally {
       cam.isCapturing = false;
+      cam.lastCaptureAt = Date.now();
     }
   }
 
@@ -324,13 +384,12 @@
     cam.isOpen = true;
     cam.capturedInSession = 0;
     cam.steadyCount = 0;
+    cam.steadySince = 0;
     cam.lastQuad = null;
     updateCameraBadges();
     DOM.cameraModal.classList.add("active");
     document.body.style.overflow = "hidden";
-    if (DOM.cameraGuideGrid) {
-      DOM.cameraGuideGrid.style.display = cam.gridOn ? "block" : "none";
-    }
+    syncGuideGridRect();
     await startCameraStream();
   }
 
@@ -341,6 +400,25 @@
     document.body.style.overflow = "";
   }
 
+  function setAutoCaptureDelay(delayMs) {
+    const parsed = Number(delayMs);
+    if (!Number.isFinite(parsed) || parsed < 500) return;
+    cam.autoCaptureDelayMs = parsed;
+    cam.steadySince = 0;
+
+    if (DOM.cameraAutoDelaySwitch) {
+      const buttons = DOM.cameraAutoDelaySwitch.querySelectorAll("[data-delay]");
+      buttons.forEach((btn) => {
+        const isSelected = Number(btn.dataset.delay) === parsed;
+        btn.classList.toggle("active", isSelected);
+        btn.setAttribute("aria-pressed", String(isSelected));
+      });
+    }
+
+    const secsLabel = `${parsed / 1000}s`;
+    PDFScan.storage.showToast(`Auto-capture delay set to ${secsLabel}`, "info", 1800);
+  }
+
   function initEvents() {
     DOM.openCameraBtn?.addEventListener("click", openCameraModal);
     DOM.addMoreCameraBtn?.addEventListener("click", openCameraModal);
@@ -349,30 +427,49 @@
 
     DOM.cameraShutterBtn?.addEventListener("click", captureFrame);
 
-    DOM.cameraSwitchBtn?.addEventListener("click", async () => {
-      cam.facingMode = cam.facingMode === "environment" ? "user" : "environment";
-      await startCameraStream();
-    });
-
     DOM.cameraTorchBtn?.addEventListener("click", toggleTorch);
 
     DOM.cameraGridBtn?.addEventListener("click", () => {
       cam.gridOn = !cam.gridOn;
       DOM.cameraGridBtn.classList.toggle("active", cam.gridOn);
-      if (DOM.cameraGuideGrid) {
-        DOM.cameraGuideGrid.style.display = cam.gridOn ? "block" : "none";
+      syncGuideGridRect();
+    });
+
+    if (DOM.cameraVideo) {
+      DOM.cameraVideo.addEventListener("loadedmetadata", syncGuideGridRect);
+      DOM.cameraVideo.addEventListener("resize", syncGuideGridRect);
+      if (typeof ResizeObserver === "function") {
+        const ro = new ResizeObserver(() => {
+          if (cam.isOpen) syncGuideGridRect();
+        });
+        ro.observe(DOM.cameraVideo);
       }
+    }
+    window.addEventListener("resize", () => {
+      if (cam.isOpen) syncGuideGridRect();
     });
 
     DOM.cameraAutoCaptureBtn?.addEventListener("click", () => {
       cam.autoCapture = !cam.autoCapture;
       cam.steadyCount = 0;
+      cam.steadySince = 0;
       DOM.cameraAutoCaptureBtn.classList.toggle("active", cam.autoCapture);
+      DOM.cameraAutoCaptureBtn.setAttribute("aria-pressed", String(cam.autoCapture));
+      DOM.cameraAutoControl?.classList.toggle("is-auto", cam.autoCapture);
+      const delaySec = cam.autoCaptureDelayMs / 1000;
       PDFScan.storage.showToast(
-        cam.autoCapture ? "Auto-Capture enabled: hold steady over document" : "Manual shutter mode",
+        cam.autoCapture
+          ? `Auto-Capture enabled (${delaySec}s delay): hold steady over document`
+          : "Manual shutter mode",
         "info",
         2400,
       );
+    });
+
+    DOM.cameraAutoDelaySwitch?.addEventListener("click", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest("[data-delay]") : null;
+      if (!btn) return;
+      setAutoCaptureDelay(btn.dataset.delay);
     });
 
     DOM.cameraFallbackUploadBtn?.addEventListener("click", () => {
@@ -389,6 +486,9 @@
       if (!cam.isOpen) return;
       if (e.key === "Escape") closeCameraModal();
       else if (e.key === " " || e.key === "Enter") {
+        if (e.target && e.target.closest && e.target.closest("button:not(#cameraShutterBtn)")) {
+          return;
+        }
         e.preventDefault();
         captureFrame();
       }
@@ -400,5 +500,6 @@
     openCameraModal,
     closeCameraModal,
     stopStream,
+    syncGuideGridRect,
   };
 })();

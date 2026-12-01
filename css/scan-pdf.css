@@ -1284,6 +1284,52 @@ header nav {
   background: var(--accent);
 }
 
+.cam-auto-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.cam-auto-control .cam-icon-btn {
+  height: 32px;
+  padding: 0 11px;
+}
+
+.cam-delay-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.cam-delay-btn {
+  height: 30px;
+  min-width: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.72rem;
+  font-weight: 700;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.cam-delay-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.cam-delay-btn.active {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.cam-auto-control.is-auto .cam-delay-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
 .camera-viewport {
   position: relative;
   flex: 1;
@@ -1307,12 +1353,38 @@ header nav {
 
 .camera-guide-grid {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
-  background-size: 33.33% 33.33%;
+  overflow: hidden;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.35));
+}
+
+.camera-guide-grid::before,
+.camera-guide-grid::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.camera-guide-grid::before {
+  top: 0;
+  bottom: 0;
+  left: calc((100% - 2px) / 3);
+  width: calc((100% - 2px) / 3 + 2px);
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+  border-right: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.camera-guide-grid::after {
+  left: 0;
+  right: 0;
+  top: calc((100% - 2px) / 3);
+  height: calc((100% - 2px) / 3 + 2px);
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
 }
 
 .camera-fallback-box {
@@ -1835,6 +1907,44 @@ header nav {
   .magnifier-loupe canvas {
     width: 96px;
     height: 96px;
+  }
+
+  .camera-topbar {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .camera-status-pill {
+    order: 3;
+    flex: 1 0 100%;
+    text-align: center;
+    font-size: 0.75rem;
+  }
+
+  .camera-top-actions {
+    margin-left: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .cam-icon-btn {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 0.74rem;
+  }
+
+  .cam-auto-control .cam-icon-btn {
+    height: 28px;
+    padding: 0 9px;
+  }
+
+  .cam-delay-btn {
+    height: 26px;
+    min-width: 26px;
+    padding: 0 6px;
+    font-size: 0.68rem;
   }
 
   .camera-bottombar {

@@ -115,7 +115,7 @@
 
     <!-- Stylesheets -->
     <link rel="stylesheet" href="/css/universal-popup.css" />
-    <link rel="stylesheet" href="/css/scan-pdf.css?v=1.2" />
+    <link rel="stylesheet" href="/css/scan-pdf.css?v=1.4" />
     <link rel="stylesheet" href="/css/festival-theme.css" />
     <link rel="stylesheet" href="/css/categorized-footer.css" />
 
@@ -910,9 +910,16 @@
         </span>
         <div class="camera-top-actions">
           <button type="button" class="cam-icon-btn active" id="cameraGridBtn" title="Toggle grid">Grid</button>
-          <button type="button" class="cam-icon-btn" id="cameraAutoCaptureBtn" title="Auto-capture when steady">Auto</button>
+          <div class="cam-auto-control" id="cameraAutoControl">
+            <button type="button" class="cam-icon-btn" id="cameraAutoCaptureBtn" title="Auto-capture when steady" aria-pressed="false">Auto</button>
+            <div class="cam-delay-switch" id="cameraAutoDelaySwitch" role="group" aria-label="Auto-capture delay">
+              <button type="button" class="cam-delay-btn" data-delay="1000" aria-pressed="false" title="Capture 1s after steady">1s</button>
+              <button type="button" class="cam-delay-btn active" data-delay="2000" aria-pressed="true" title="Capture 2s after steady">2s</button>
+              <button type="button" class="cam-delay-btn" data-delay="3000" aria-pressed="false" title="Capture 3s after steady">3s</button>
+              <button type="button" class="cam-delay-btn" data-delay="5000" aria-pressed="false" title="Capture 5s after steady">5s</button>
+            </div>
+          </div>
           <button type="button" class="cam-icon-btn" id="cameraTorchBtn" title="Toggle flash" style="display: none;">Flash</button>
-          <button type="button" class="cam-icon-btn" id="cameraSwitchBtn" title="Switch camera">Flip</button>
         </div>
       </div>
 
