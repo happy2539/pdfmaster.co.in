@@ -1335,13 +1335,15 @@ header nav {
   padding: 18px 24px;
   background: rgba(15, 15, 18, 0.94);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
 }
 
 .cam-shutter-btn {
+  grid-column: 2;
+  justify-self: center;
   width: 68px;
   height: 68px;
   border-radius: 50%;
@@ -1353,6 +1355,13 @@ header nav {
 
 .cam-shutter-btn:active {
   transform: scale(0.92);
+}
+
+.cam-done-btn {
+  grid-column: 3;
+  justify-self: end;
+  min-width: 110px;
+  white-space: nowrap;
 }
 
 .cam-done-badge {
@@ -1822,6 +1831,15 @@ header nav {
   .magnifier-loupe canvas {
     width: 96px;
     height: 96px;
+  }
+
+  .camera-bottombar {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .cam-done-btn {
+    min-width: 0;
   }
 
   .toast-container {
