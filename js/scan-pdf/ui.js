@@ -978,23 +978,57 @@
     bindSlider(DOM.sharpnessSlider, "sharpness");
 
     DOM.applyAllFiltersBtn?.addEventListener("click", async () => {
+      const btn = DOM.applyAllFiltersBtn;
       const active = PDFScan.getActivePage();
-      if (!active) return;
-      for (const p of state.pages) {
-        p.filter = active.filter;
-        p.adjustments = { ...active.adjustments };
-        // Update thumbnails for all pages
-        try {
-          const src = await getRotatedSourceCanvas(p);
-          updateThumbnailFromSource(p, src, 360);
-        } catch (_) {}
+      if (!active || !btn || btn.disabled) return;
+
+      const labelEl = btn.querySelector(".btn-label");
+      const defaultLabel = labelEl ? labelEl.textContent : "Apply to All Pages";
+      const setLabel = (txt) => {
+        if (labelEl) labelEl.textContent = txt;
+      };
+      const yieldToPaint = () =>
+        new Promise((resolve) => {
+          if (typeof requestAnimationFrame === "function") {
+            requestAnimationFrame(() => setTimeout(resolve, 0));
+          } else {
+            setTimeout(resolve, 0);
+          }
+        });
+
+      btn.disabled = true;
+      btn.classList.add("is-loading");
+      btn.setAttribute("aria-busy", "true");
+      setLabel(state.pages.length > 1 ? `Applying 1/${state.pages.length}…` : "Applying…");
+
+      try {
+        await yieldToPaint();
+        const total = state.pages.length;
+        for (let i = 0; i < total; i++) {
+          const p = state.pages[i];
+          if (total > 1) setLabel(`Applying ${i + 1}/${total}…`);
+          p.filter = active.filter;
+          p.adjustments = { ...active.adjustments };
+          // Update thumbnails for all pages
+          try {
+            const src = await getRotatedSourceCanvas(p);
+            updateThumbnailFromSource(p, src, 360);
+          } catch (_) {}
+          if (i < total - 1) await yieldToPaint();
+        }
+        for (const v of cache.previewMap.values()) PDFScan.releaseCanvas(v);
+        cache.previewMap.clear();
+        invalidateExport();
+        renderPagesRail();
+        if (state.stageMode === "preview") await renderActivePageStage();
+        PDFScan.storage.scheduleDBSave();
+        PDFScan.storage.showToast(`Applied "${active.filter}" look to all ${state.pages.length} page(s)!`, "success");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("is-loading");
+        btn.removeAttribute("aria-busy");
+        setLabel(defaultLabel);
       }
-      cache.previewMap.clear();
-      invalidateExport();
-      renderPagesRail();
-      if (state.stageMode === "preview") await renderActivePageStage();
-      PDFScan.storage.scheduleDBSave();
-      PDFScan.storage.showToast(`Applied "${active.filter}" look to all ${state.pages.length} page(s)!`, "success");
     });
 
     DOM.resetFiltersBtn?.addEventListener("click", async () => {

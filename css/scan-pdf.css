@@ -480,6 +480,26 @@ header nav {
   border-color: var(--accent);
 }
 
+.btn-spinner {
+  display: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border-focus);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: spin 0.75s linear infinite;
+}
+
+button.is-loading .btn-spinner {
+  display: inline-block;
+}
+
+button.is-loading:disabled {
+  opacity: 0.85;
+  cursor: wait;
+}
+
 /* ===== WORKSPACE & UPLOAD ZONE ===== */
 .scan-workspace {
   margin: 8px 0 60px;
@@ -1122,6 +1142,11 @@ header nav {
 
 .panel-btn-row button {
   flex: 1;
+}
+
+#applyAllFiltersBtn {
+  flex: 1.6;
+  white-space: nowrap;
 }
 
 .form-grid-2 {
