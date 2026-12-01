@@ -16,6 +16,7 @@
 
   let sliderDebounceTimer = null;
   let dragSrcPageId = null;
+  let pageSwitchSeq = 0;
 
   /* ==========================================================================
      THEME & NAVIGATION
@@ -161,6 +162,53 @@
     return enhanced;
   }
 
+  /** Compute and store a refined thumbnail + signature from a rotated source canvas. */
+  function updateThumbnailFromSource(page, srcCanvas, maxDim = 400) {
+    const warped = PDFScan.imageProcessor.warpPerspective(srcCanvas, page.quad, maxDim);
+    const enh = PDFScan.imageProcessor.enhanceScannedCanvas(warped, page.filter, page.adjustments);
+    const thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enh, 220);
+    PDFScan.releaseCanvas(warped);
+    PDFScan.releaseCanvas(enh);
+    if (thumbUrl) {
+      page.thumbUrl = thumbUrl;
+      page.appliedSig = PDFScan.getFilterSignature(page);
+    }
+  }
+
+  /** Apply current crop/filter edits on `page` into preview cache & rail thumbnail. */
+  async function applyCropAndUpdateThumbnail(page) {
+    if (!page) return;
+    const sig = PDFScan.getFilterSignature(page);
+    if (page.appliedSig === sig && page.thumbUrl) return;
+    try {
+      const enhanced = await getEnhancedPreviewCanvas(page);
+      const thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enhanced, 220);
+      if (thumbUrl) {
+        page.thumbUrl = thumbUrl;
+        page.appliedSig = sig;
+        const thumbImg = document.querySelector(`.rail-item[data-id="${page.id}"] img`);
+        if (thumbImg) thumbImg.src = thumbUrl;
+      }
+    } catch (err) {
+      console.warn("[PDFScan] Failed to apply crop on page switch:", err);
+    }
+  }
+
+  /** Switch active page while auto-applying any pending crop/shadow edits on the previous page. */
+  async function switchActivePage(nextPageId) {
+    if (!nextPageId || state.activePageId === nextPageId) return;
+    const seq = ++pageSwitchSeq;
+    const prevPage = PDFScan.getActivePage();
+    if (prevPage && prevPage.id !== nextPageId) {
+      await applyCropAndUpdateThumbnail(prevPage);
+    }
+    if (seq !== pageSwitchSeq) return;
+    state.activePageId = nextPageId;
+    renderPagesRail();
+    await renderActivePageStage();
+    PDFScan.storage.scheduleDBSave();
+  }
+
   /* ==========================================================================
      PAGE INGESTION & AUTO EDGE GUESSING
      ========================================================================== */
@@ -224,15 +272,7 @@
 
         // Cache initial source & compute refined preview thumbnail
         PDFScan.lruSet(cache.sourceMap, `${pageId}:0`, ingested.canvas);
-        const warpedThumbSrc = PDFScan.imageProcessor.warpPerspective(ingested.canvas, page.quad, 440);
-        const enhancedThumbSrc = PDFScan.imageProcessor.enhanceScannedCanvas(
-          warpedThumbSrc,
-          page.filter,
-          page.adjustments,
-        );
-        page.thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enhancedThumbSrc, 220);
-        PDFScan.releaseCanvas(warpedThumbSrc);
-        PDFScan.releaseCanvas(enhancedThumbSrc);
+        updateThumbnailFromSource(page, ingested.canvas, 440);
 
         state.pages.push(page);
         addedIds.push(pageId);
@@ -376,6 +416,7 @@
       const thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enhanced, 220);
       if (thumbUrl) {
         page.thumbUrl = thumbUrl;
+        page.appliedSig = PDFScan.getFilterSignature(page);
         const thumbImg = document.querySelector(`.rail-item[data-id="${page.id}"] img`);
         if (thumbImg) thumbImg.src = thumbUrl;
       }
@@ -507,11 +548,8 @@
       card.appendChild(imgWrap);
       card.appendChild(meta);
 
-      card.addEventListener("click", async () => {
-        if (state.activePageId === page.id) return;
-        state.activePageId = page.id;
-        renderPagesRail();
-        await renderActivePageStage();
+      card.addEventListener("click", () => {
+        switchActivePage(page.id);
       });
 
       // Drag and drop reordering
@@ -582,11 +620,7 @@
     // Update thumbnail cleanly
     try {
       const src = await getRotatedSourceCanvas(page);
-      const warped = PDFScan.imageProcessor.warpPerspective(src, page.quad, 400);
-      const enh = PDFScan.imageProcessor.enhanceScannedCanvas(warped, page.filter, page.adjustments);
-      page.thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enh, 220);
-      PDFScan.releaseCanvas(warped);
-      PDFScan.releaseCanvas(enh);
+      updateThumbnailFromSource(page, src, 400);
     } catch (_) {}
 
     renderPagesRail();
@@ -684,15 +718,7 @@
     for (const page of state.pages) {
       try {
         const src = await getRotatedSourceCanvas(page);
-        const warped = PDFScan.imageProcessor.warpPerspective(src, page.quad, 400);
-        const enh = PDFScan.imageProcessor.enhanceScannedCanvas(
-          warped,
-          page.filter,
-          page.adjustments,
-        );
-        page.thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enh, 220);
-        PDFScan.releaseCanvas(warped);
-        PDFScan.releaseCanvas(enh);
+        updateThumbnailFromSource(page, src, 400);
       } catch (_) {}
     }
     showStudio();
@@ -824,21 +850,13 @@
     });
 
     // Page Navigation
-    DOM.prevPageBtn?.addEventListener("click", async () => {
+    DOM.prevPageBtn?.addEventListener("click", () => {
       const idx = state.pages.findIndex((p) => p.id === state.activePageId);
-      if (idx > 0) {
-        state.activePageId = state.pages[idx - 1].id;
-        renderPagesRail();
-        await renderActivePageStage();
-      }
+      if (idx > 0) switchActivePage(state.pages[idx - 1].id);
     });
-    DOM.nextPageBtn?.addEventListener("click", async () => {
+    DOM.nextPageBtn?.addEventListener("click", () => {
       const idx = state.pages.findIndex((p) => p.id === state.activePageId);
-      if (idx >= 0 && idx < state.pages.length - 1) {
-        state.activePageId = state.pages[idx + 1].id;
-        renderPagesRail();
-        await renderActivePageStage();
-      }
+      if (idx >= 0 && idx < state.pages.length - 1) switchActivePage(state.pages[idx + 1].id);
     });
 
     DOM.previewRotateBtn?.addEventListener("click", () => {
@@ -932,11 +950,7 @@
         // Update thumbnails for all pages
         try {
           const src = await getRotatedSourceCanvas(p);
-          const warped = PDFScan.imageProcessor.warpPerspective(src, p.quad, 360);
-          const enh = PDFScan.imageProcessor.enhanceScannedCanvas(warped, p.filter, p.adjustments);
-          p.thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enh, 220);
-          PDFScan.releaseCanvas(warped);
-          PDFScan.releaseCanvas(enh);
+          updateThumbnailFromSource(p, src, 360);
         } catch (_) {}
       }
       cache.previewMap.clear();
