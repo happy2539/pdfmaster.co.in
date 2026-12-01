@@ -264,8 +264,8 @@
       if (session) {
         state.activePageId = session.activePageId || state.pages[0].id;
         state.stageMode = session.stageMode || "preview";
-        if (session.exportOptions) {
-          state.exportOptions = { ...state.exportOptions, ...session.exportOptions };
+        if (session.exportOptions && session.exportOptions.fileName) {
+          state.exportOptions.fileName = session.exportOptions.fileName;
         }
       }
 

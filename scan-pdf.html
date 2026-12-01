@@ -115,7 +115,7 @@
 
     <!-- Stylesheets -->
     <link rel="stylesheet" href="/css/universal-popup.css" />
-    <link rel="stylesheet" href="/css/scan-pdf.css?v=1.8" />
+    <link rel="stylesheet" href="/css/scan-pdf.css?v=1.9" />
     <link rel="stylesheet" href="/css/festival-theme.css" />
     <link rel="stylesheet" href="/css/categorized-footer.css" />
 
@@ -822,41 +822,6 @@
                   Export Scanned PDF
                 </div>
 
-                <div class="form-grid-2">
-                  <div>
-                    <label for="pageSizeSelect" class="field-label">Page Size</label>
-                    <select id="pageSizeSelect" class="field-select">
-                      <option value="a4" selected>A4 Standard</option>
-                      <option value="auto">Auto Fit Scan</option>
-                      <option value="letter">US Letter</option>
-                      <option value="legal">US Legal</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label for="orientationSelect" class="field-label">Orientation</label>
-                    <select id="orientationSelect" class="field-select">
-                      <option value="auto" selected>Auto Match</option>
-                      <option value="portrait">Portrait</option>
-                      <option value="landscape">Landscape</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label for="marginSelect" class="field-label">Page Margin</label>
-                    <select id="marginSelect" class="field-select">
-                      <option value="clean" selected>Clean White Margin</option>
-                      <option value="none">Full Bleed (None)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label for="qualitySelect" class="field-label">Scan Quality</label>
-                    <select id="qualitySelect" class="field-select">
-                      <option value="high">High Print (2400px)</option>
-                      <option value="balanced" selected>Balanced (1800px)</option>
-                      <option value="compact">Compact Size (1300px)</option>
-                    </select>
-                  </div>
-                </div>
-
                 <button type="button" class="btn-primary export-primary-btn" id="exportPdfBtn">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -865,15 +830,6 @@
                   </svg>
                   <span id="exportPdfBtnText">Save &amp; Download PDF</span>
                 </button>
-
-                <div class="export-secondary-row">
-                  <button type="button" class="btn-secondary btn-sm" id="exportCurrentImgBtn">
-                    Save Page Image
-                  </button>
-                  <button type="button" class="btn-secondary btn-sm" id="exportZipBtn">
-                    All Scans (ZIP)
-                  </button>
-                </div>
 
                 <div class="direct-download-bar" id="directDownloadBar">
                   <button type="button" class="btn-primary btn-sm" id="directDownloadBtn">
@@ -1367,7 +1323,6 @@
 
     <!-- Core Scripts -->
     <script src="/assets/vendor/pdf-lib.min.js"></script>
-    <script src="/assets/vendor/jszip.min.js"></script>
     <script src="/js/sw-register.js" defer></script>
     <script src="/js/universal-popup.js" defer></script>
     <script src="/js/conversion-tracker.js" defer></script>

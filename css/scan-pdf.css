@@ -1149,47 +1149,10 @@ button.is-loading:disabled {
   white-space: nowrap;
 }
 
-.form-grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.field-label {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-2);
-  margin-bottom: 4px;
-}
-
-.field-select {
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 0.8125rem;
-  outline: none;
-}
-
-.field-select:focus {
-  border-color: var(--accent);
-}
-
 .export-primary-btn {
   width: 100%;
   padding: 13px 16px;
   font-size: 0.95rem;
-}
-
-.export-secondary-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 10px;
 }
 
 .direct-download-bar {

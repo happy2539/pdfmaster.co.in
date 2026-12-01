@@ -725,12 +725,7 @@
   }
 
   function syncExportControlsFromState() {
-    const o = state.exportOptions;
-    if (DOM.pdfFileName) DOM.pdfFileName.value = o.fileName;
-    if (DOM.pageSizeSelect) DOM.pageSizeSelect.value = o.pageSize;
-    if (DOM.orientationSelect) DOM.orientationSelect.value = o.orientation;
-    if (DOM.marginSelect) DOM.marginSelect.value = o.margin;
-    if (DOM.qualitySelect) DOM.qualitySelect.value = o.quality;
+    if (DOM.pdfFileName) DOM.pdfFileName.value = state.exportOptions.fileName;
   }
 
   function schedulePreviewRefresh() {
@@ -1048,21 +1043,8 @@
       invalidateExport();
       PDFScan.storage.scheduleDBSave();
     });
-    const bindExportSelect = (el, key) => {
-      el?.addEventListener("change", () => {
-        state.exportOptions[key] = el.value;
-        invalidateExport();
-        PDFScan.storage.scheduleDBSave();
-      });
-    };
-    bindExportSelect(DOM.pageSizeSelect, "pageSize");
-    bindExportSelect(DOM.orientationSelect, "orientation");
-    bindExportSelect(DOM.marginSelect, "margin");
-    bindExportSelect(DOM.qualitySelect, "quality");
 
     DOM.exportPdfBtn?.addEventListener("click", () => PDFScan.exporter.exportToPdf());
-    DOM.exportCurrentImgBtn?.addEventListener("click", () => PDFScan.exporter.exportCurrentPageImage());
-    DOM.exportZipBtn?.addEventListener("click", () => PDFScan.exporter.exportAllImagesZip());
 
     DOM.directDownloadBtn?.addEventListener("click", () => {
       if (state.lastPdfBlob) {

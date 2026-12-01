@@ -4,8 +4,7 @@
  * Sequential Low-RAM Client-Side PDF Synthesis using pdf-lib:
  *  - Perspective warp + shadow removal + tone filter per page sequentially
  *  - Immediately discards temporary full-res canvases to keep memory bounded
- *  - Supports Auto Fit, A4, US Letter, Legal, Portrait/Landscape/Auto, Margins, & Quality Presets
- *  - Also supports single-page refined PNG/JPG download and multi-page ZIP download
+ *  - Exports crisp A4 PDFs with automatic orientation matching
  */
 (function () {
   "use strict";
@@ -259,92 +258,8 @@
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
-  async function exportCurrentPageImage() {
-    const page = PDFScan.getActivePage();
-    if (!page || state.isExporting) return;
-    state.isExporting = true;
-    showProgress(true, "Exporting Refined Scan Image", "Applying perspective & shadow clean…", 45);
-    try {
-      const preset =
-        CONSTANTS.EXPORT_QUALITY_PRESETS[state.exportOptions.quality] ||
-        CONSTANTS.EXPORT_QUALITY_PRESETS.balanced;
-      const canvas = await renderPageForExport(page, preset.maxDim);
-      const isBw = page.filter === "bw";
-      const mime = isBw ? "image/png" : "image/jpeg";
-      const ext = isBw ? "png" : "jpg";
-      const blob = await new Promise((res) => canvas.toBlob(res, mime, preset.jpegQuality));
-      PDFScan.releaseCanvas(canvas);
-      showProgress(false);
-      if (blob) {
-        const idx = state.pages.findIndex((p) => p.id === page.id) + 1;
-        const base = (state.exportOptions.fileName || "Scanned_Page").replace(/\.pdf$/i, "");
-        triggerBlobDownload(blob, `${base}_page_${idx}.${ext}`);
-        PDFScan.storage.showToast(`Downloaded refined page #${idx} as ${ext.toUpperCase()}`, "success");
-      }
-    } catch (err) {
-      showProgress(false);
-      PDFScan.storage.showToast("Failed to export image.", "error");
-    } finally {
-      state.isExporting = false;
-    }
-  }
-
-  async function exportAllImagesZip() {
-    if (!state.pages.length || state.isExporting) return;
-    if (!window.JSZip) {
-      PDFScan.storage.showToast("ZIP library is still loading.", "warning");
-      return;
-    }
-    state.isExporting = true;
-    const startTime = performance.now();
-    const preset =
-      CONSTANTS.EXPORT_QUALITY_PRESETS[state.exportOptions.quality] ||
-      CONSTANTS.EXPORT_QUALITY_PRESETS.balanced;
-    showProgress(true, "Creating Scan Images Archive", "Processing pages…", 5);
-    try {
-      const zip = new window.JSZip();
-      const base = (state.exportOptions.fileName || "Scanned_Document").replace(/\.pdf$/i, "");
-      for (let i = 0; i < state.pages.length; i++) {
-        const page = state.pages[i];
-        showProgress(
-          true,
-          "Creating Scan Images Archive",
-          `Enhancing page ${i + 1} of ${state.pages.length}…`,
-          10 + Math.round((i / state.pages.length) * 80),
-        );
-        await new Promise((r) => setTimeout(r, 15));
-        const canvas = await renderPageForExport(page, preset.maxDim);
-        const bytes = await canvasToBytes(canvas, "image/jpeg", preset.jpegQuality);
-        PDFScan.releaseCanvas(canvas);
-        zip.file(`${base}_page_${String(i + 1).padStart(2, "0")}.jpg`, bytes);
-      }
-      showProgress(true, "Compressing ZIP Archive", "Finalizing…", 94);
-      const zipBlob = await zip.generateAsync({ type: "blob" });
-      showProgress(false);
-      triggerBlobDownload(zipBlob, `${base}_scans.zip`);
-      if (window.PDFMasterTracker && window.PDFMasterTracker.trackConversion) {
-        window.PDFMasterTracker.trackConversion({
-          tool: "Scan PDF",
-          fileExtension: "ZIP",
-          fileSize: zipBlob.size,
-          pageCount: state.pages.length,
-          photoCount: state.pages.length,
-          durationMs: Math.round(performance.now() - startTime),
-        });
-      }
-      PDFScan.storage.showToast(`Downloaded ${state.pages.length} refined scan(s) in ZIP`, "success");
-    } catch (err) {
-      showProgress(false);
-      PDFScan.storage.showToast("Failed to build ZIP archive.", "error");
-    } finally {
-      state.isExporting = false;
-    }
-  }
-
   PDFScan.exporter = {
     exportToPdf,
-    exportCurrentPageImage,
-    exportAllImagesZip,
     triggerBlobDownload,
   };
 })();
