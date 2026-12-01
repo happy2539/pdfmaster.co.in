@@ -64,6 +64,24 @@
 /photo-to-pdf.html   /photo-to-pdf   301!
 
 
+/scan-pdf.html       /scan-pdf       301!
+
+
+/doc-scanner.html    /scan-pdf       301!
+
+
+/doc-scanner         /scan-pdf       301!
+
+
+/document-scanner    /scan-pdf       301!
+
+
+/scan-to-pdf         /scan-pdf       301!
+
+
+/camera-to-pdf       /scan-pdf       301!
+
+
 /split-pdf.html      /split-pdf      301!
 
 

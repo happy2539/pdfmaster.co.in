@@ -1,0 +1,1371 @@
+<!doctype html>
+<html lang="en-US" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Synchronous zero-CLS festival theme loader -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("pdfmaster_festival_theme");
+          if (t) {
+            var p = JSON.parse(t);
+            var now = Date.now();
+            var schedActive = p && p.active && p.theme && p.theme !== "none";
+            if (schedActive && p.startDate) {
+              var s = new Date(p.startDate).getTime();
+              if (!isNaN(s) && s > now) schedActive = false;
+            }
+            if (schedActive && p.endDate) {
+              var e = new Date(p.endDate).getTime();
+              if (!isNaN(e) && e < now) schedActive = false;
+            }
+            if (schedActive) {
+              document.documentElement.setAttribute("data-festival", p.theme);
+              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
+                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                return;
+              }
+            } else {
+              document.documentElement.removeAttribute("data-festival");
+            }
+          }
+        } catch (err) {}
+        var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      })();
+    </script>
+
+    <!-- Performance -->
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+
+    <!-- Google Tag Manager (Activity-Only) -->
+    <script>
+      (function () {
+        var gtmLoaded = false;
+        var evts = ["mousemove", "mousedown", "touchstart", "keydown", "scroll", "wheel", "click"];
+        function loadGTM() {
+          if (gtmLoaded) return;
+          gtmLoaded = true;
+          evts.forEach(function (e) {
+            window.removeEventListener(e, loadGTM);
+          });
+          (function (w, d, s, l, i) {
+            w[l] = w[l] || [];
+            w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+            var f = d.getElementsByTagName(s)[0],
+              j = d.createElement(s),
+              dl = l != "dataLayer" ? "&l=" + l : "";
+            j.async = true;
+            j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+            f.parentNode.insertBefore(j, f);
+          })(window, document, "script", "dataLayer", "GTM-PCSVMC65");
+        }
+        evts.forEach(function (e) {
+          window.addEventListener(e, loadGTM, { once: true, passive: true });
+        });
+      })();
+    </script>
+    <!-- End Google Tag Manager -->
+
+    <title>Scan PDF Free – Doc Scanner &amp; Shadow Remover | PDFMaster</title>
+    <meta
+      name="description"
+      content="Scan documents to PDF free in your browser. Auto-detect page edges, refine corners with a zoom loupe, remove shadows, and export multi-page A4 PDFs privately."
+    />
+    <meta
+      name="keywords"
+      content="scan pdf, doc scanner online, document scanner to pdf, remove shadow from document photo, perspective crop pdf, camera to pdf, camscanner web alternative, scan receipt to pdf, free private pdf scanner"
+    />
+    <link rel="canonical" href="https://pdfmaster.co.in/scan-pdf" />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="PDFMaster" />
+    <meta name="theme-color" content="#e8372a" />
+    <meta name="google-adsense-account" content="ca-pub-9223989888558332" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Favicon -->
+    <link rel="icon" href="/assets/favicon.ico" type="image/x-icon" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Scan PDF Free – Doc Scanner &amp; Shadow Remover | PDFMaster" />
+    <meta
+      property="og:description"
+      content="Snap or upload document photos, auto-detect &amp; refine page corners, strip shadows, and generate crisp multi-page A4 PDFs locally."
+    />
+    <meta property="og:url" content="https://pdfmaster.co.in/scan-pdf" />
+    <meta property="og:site_name" content="PDFMaster" />
+    <meta property="og:image" content="https://pdfmaster.co.in/assets/og-image/scan-pdf.png" />
+    <meta property="og:image:alt" content="PDFMaster Scan PDF document scanner and shadow removal studio" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Scan PDF Free – Doc Scanner &amp; Shadow Remover | PDFMaster" />
+    <meta
+      name="twitter:description"
+      content="Turn camera photos into clean, perspective-corrected, shadow-free A4 PDFs directly in your browser. Zero server uploads."
+    />
+    <meta name="twitter:image" content="https://pdfmaster.co.in/assets/og-image/scan-pdf.png" />
+
+    <!-- Fonts -->
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/universal-popup.css" />
+    <link rel="stylesheet" href="/css/scan-pdf.css?v=2.1" />
+    <link rel="stylesheet" href="/css/festival-theme.css" />
+    <link rel="stylesheet" href="/css/categorized-footer.css" />
+
+    <!-- Schema.org JSON-LD -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://pdfmaster.co.in/scan-pdf",
+            "url": "https://pdfmaster.co.in/scan-pdf",
+            "name": "Scan PDF Online Free – Document Scanner, Edge Crop & Shadow Remover",
+            "description": "Free browser-based document scanner that detects paper edges, lets you refine 4-corner perspective points with a zoom loupe, removes shadows, and builds multi-page scanned PDFs locally.",
+            "isPartOf": {
+              "@type": "WebSite",
+              "@id": "https://pdfmaster.co.in/#website",
+              "url": "https://pdfmaster.co.in/",
+              "name": "PDFMaster",
+              "description": "Free, Private, Client-Side PDF & Image Tools"
+            },
+            "breadcrumb": {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Home",
+                  "item": "https://pdfmaster.co.in/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Scan PDF",
+                  "item": "https://pdfmaster.co.in/scan-pdf"
+                }
+              ]
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "PDFMaster Scan PDF (Doc Scanner)",
+            "operatingSystem": "Web, Windows, macOS, Linux, iOS, Android",
+            "applicationCategory": "UtilitiesApplication, ProductivityApplication",
+            "url": "https://pdfmaster.co.in/scan-pdf",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "aggregateRating": {
+              "@type": "AggregateRating",
+              "ratingValue": "4.9",
+              "reviewCount": "1680",
+              "bestRating": "5",
+              "worstRating": "1"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "PDFMaster",
+              "url": "https://pdfmaster.co.in",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://pdfmaster.co.in/assets/apple-touch-icon.png"
+              }
+            },
+            "featureList": [
+              "Automatic Document Page Edge Detection",
+              "Interactive 4-Corner & Edge Midpoint Manual Adjustment with 2.6x Zoom Loupe",
+              "Live Camera Scanner Viewfinder with Steady Auto-Capture",
+              "Perspective Homography Dewarping & Deskew",
+              "Illumination-Adaptive Shadow Removal & Paper Whitening",
+              "Doc Scanner Filters: Magic Color, Crisp Scan, Grayscale Pro, B&W Doc",
+              "Before/After Split Shadow Comparison Slider",
+              "Multi-Page Scan Queue, Reordering & IndexedDB Session Recovery",
+              "100% Client-Side Privacy (Zero Server Uploads)"
+            ],
+            "description": "Free browser-based Doc Scanner tool that turns smartphone or uploaded photos into perspective-corrected, shadow-free multi-page scanned PDFs with zero server uploads."
+          },
+          {
+            "@type": "HowTo",
+            "name": "How to Scan Documents to PDF Online Without Shadows",
+            "description": "Step-by-step instructions to photograph or upload documents, adjust detected page edges, remove shadows, and export a clean multi-page PDF.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Capture or Upload Document Photo",
+                "text": "Open the live camera scanner to snap pages with real-time edge tracking, or upload one or more photos from your gallery or computer."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Verify & Refine Page Corners",
+                "text": "PDFMaster automatically guesses the 4 page corners. Drag any corner or edge handle using the built-in zoom loupe to overwrite and align borders with single-pixel accuracy."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Remove Shadows & Choose Scanner Look",
+                "text": "Click Apply Crop & Enhance to flatten perspective distortion and eliminate shadows. Pick Magic Color, Crisp Scan, Grayscale Pro, or B&W Doc and fine-tune shadow removal or sharpness."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 4,
+                "name": "Download Refined Scan PDF",
+                "text": "Arrange multiple scanned pages in order and click Save & Download PDF to export a clean A4 multi-page PDF instantly on-device."
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How does PDFMaster automatically detect page edges?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "PDFMaster runs a multi-hypothesis computer vision detector directly in your browser using log-luminance gradients, morphological ink suppression, paper silhouette extraction, and oriented Hough line fitting to guess the 4 page corners in milliseconds."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I override the detected corners if the edge guess is slightly off?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Every uploaded or captured photo opens in our interactive edge editor where you can drag any of the 4 corner rings or 4 edge midpoint handles. While dragging, a 2.6x zoom magnifier loupe appears in the opposite corner so your finger or cursor never obscures the exact page edge."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does shadow removal work without washing out pen ink or stamps?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Instead of crude brightness boosting, PDFMaster estimates a dual-scale background illumination field across your document and divides out uneven shadows and yellow lamp casts per channel, followed by a gentle white-paper tone curve that keeps colored ink, highlighters, stamps, and photos crisp."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Are my scanned IDs, receipts, or contracts uploaded to a server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Never. Every edge calculation, perspective warp, shadow cleaning pass, and PDF build runs 100% locally in your browser memory. Zero bytes ever leave your phone or computer."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I scan multiple pages into a single PDF file?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. You can capture multiple photos continuously in the live camera scanner or upload several images at once, reorder pages in the filmstrip rail, customize filters per page or across all pages, and export one clean multi-page PDF."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What if my browser blocks live camera access?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "If live camera permission is denied or unavailable on a desktop device, you can click Take Photo to trigger your phone's native camera app directly or drag and drop saved photos from your device."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript>
+      <iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-PCSVMC65"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"
+      ></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <!-- Cascading Falling Golden Sparkles Canvas Layer -->
+    <canvas id="festivalCanvas" class="festival-canvas" aria-hidden="true"></canvas>
+
+    <!-- ═══════════════ NAVBAR ═══════════════ -->
+    <header id="mainHeader">
+      <div class="diwali-toran-border" id="diwaliToranBorder" aria-hidden="true"></div>
+
+      <nav class="container">
+        <div class="nav-brand-wrap">
+          <div class="nav-diya-left" id="navDiyaLeft" aria-hidden="true" title="Happy Diwali"></div>
+
+          <a href="/" class="nav-logo" aria-label="PDFMaster Home">
+            <img
+              src="/assets/apple-touch-icon.png"
+              alt="PDFMaster Logo"
+              width="34"
+              height="34"
+            />
+            <span class="logo-text">PDF<span>Master</span></span>
+          </a>
+
+          <div class="nav-diwali-pill" id="navDiwaliPill" aria-label="Happy Diwali">
+            <span class="diwali-badge-diya">🪔</span>
+            <span class="diwali-badge-text"><span class="badge-prefix">Shubh </span>Deepawali</span>
+          </div>
+        </div>
+
+        <div class="nav-right">
+          <div class="nav-cracker-slot" id="navCrackerSlot" aria-hidden="true" title="Diwali Sparkler Fountain"></div>
+          <div class="nav-diya-slot" id="navDiyaSlot" aria-hidden="true" title="Happy Diwali"></div>
+
+          <button
+            type="button"
+            class="recovery-btn"
+            id="recoveryBtn"
+            aria-label="Recovery mode - restore saved scan session"
+            title="Recovery Mode — Restore unsaved scan pages &amp; edge marks"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l4 2" />
+            </svg>
+            <span class="recovery-badge" id="recoveryBadge" style="display: none"></span>
+          </button>
+
+          <a
+            href="/subscribe"
+            class="theme-toggle"
+            aria-label="Subscribe"
+            title="Subscribe"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="8" width="18" height="12" rx="2" ry="2" />
+              <line x1="4" y1="10" x2="12" y2="14" />
+              <line x1="20" y1="10" x2="12" y2="14" />
+            </svg>
+          </a>
+
+          <button
+            type="button"
+            class="theme-toggle"
+            id="themeBtn"
+            aria-label="Toggle dark/light mode"
+            title="Toggle theme"
+          >
+            <svg
+              aria-hidden="true"
+              id="sunIcon"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg
+              aria-hidden="true"
+              id="moonIcon"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              style="display: none"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+
+          <button
+            class="hamburger-btn"
+            id="hamburgerBtn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            type="button"
+          >
+            <span class="h-bar"></span>
+            <span class="h-bar"></span>
+            <span class="h-bar"></span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- ═══════════════ SIDE MENU ═══════════════ -->
+    <div class="side-overlay" id="sideOverlay"></div>
+    <div class="side-menu" id="sideMenu">
+      <div class="side-menu-head">
+        <span class="side-menu-title">Navigate</span>
+        <button class="close-btn" id="closeMenuBtn" type="button" aria-label="Close navigation menu">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <nav class="side-nav">
+        <a href="/">Home</a>
+        <a href="/#tools">All Tools</a>
+        <a href="/ocr-pdf">OCR PDF (Searchable Text)</a>
+        <a href="/photo-to-pdf">Photo to PDF</a>
+        <a href="/compress-pdf">Compress PDF</a>
+        <div class="side-nav-heading">On This Page</div>
+        <a href="#how-to-use">How to Use</a>
+        <a href="#filters">Scanner Filters</a>
+        <a href="#features">Features</a>
+        <a href="#comparison">PDFMaster vs Apps</a>
+        <a href="#faqs">FAQs</a>
+        <a href="#related-tools">Related Tools</a>
+      </nav>
+    </div>
+
+    <!-- ═══════════════ HERO SECTION ═══════════════ -->
+    <section class="hero">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="/">Home</a>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+          <span>Scan PDF</span>
+        </div>
+
+        <div class="hero-pill-row">
+          <span class="hero-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            100% On-Device Doc Scanner · Zero Server Uploads
+          </span>
+        </div>
+
+        <h1>Scan <span class="accent">Documents to PDF</span> Online</h1>
+        <p class="lead">
+          Snap with your camera or upload photos. PDFMaster automatically guesses page edges, lets you fine-tune every corner with a precision zoom loupe, removes uneven shadows, and creates crisp multi-page PDFs right in your browser.
+        </p>
+
+        <div class="hero-badges">
+          <span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12" /></svg>
+            Auto Edge Guess + Manual Corner Overwrite
+          </span>
+          <span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12" /></svg>
+            Perspective Deskew &amp; Shadow Removal
+          </span>
+          <span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12" /></svg>
+            Magic Color, Crisp &amp; Clean B&amp;W Modes
+          </span>
+          <span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12" /></svg>
+            Free &amp; Works Offline
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCANNER WORKSPACE ═══════════════ -->
+    <main class="scan-workspace" id="tool">
+      <div class="container">
+        <!-- Hidden File Inputs -->
+        <input
+          type="file"
+          id="fileInput"
+          class="hidden-file-input"
+          accept="image/*,.jpg,.jpeg,.png,.webp,.bmp,.gif,.avif"
+          multiple
+          aria-label="Upload document photos"
+        />
+        <input
+          type="file"
+          id="cameraInput"
+          class="hidden-file-input"
+          accept="image/*"
+          capture="environment"
+          aria-label="Capture photo with device camera"
+        />
+
+        <!-- Upload / Camera Launch Dropzone -->
+        <div
+          class="upload-zone"
+          id="uploadZone"
+          role="button"
+          tabindex="0"
+          aria-label="Scan or upload document photos"
+        >
+          <div class="upload-zone__icon" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7V4h3" />
+              <path d="M20 7V4h-3" />
+              <path d="M4 17v3h3" />
+              <path d="M20 17v3h-3" />
+              <rect x="7" y="7" width="10" height="10" rx="1.5" />
+              <line x1="9" y1="10" x2="15" y2="10" />
+              <line x1="9" y1="14" x2="13" y2="14" />
+            </svg>
+          </div>
+          <h2 class="upload-zone__title">Snap a Photo or Drop Document Images Here</h2>
+          <p class="upload-zone__sub">
+            Works just like a mobile Doc Scanner app — auto-detects page borders, lets you adjust corners accurately, removes shadows, and exports clean PDFs.
+          </p>
+
+          <div class="upload-cta-row">
+            <button type="button" class="btn-primary" id="openCameraBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              Open Live Camera Scanner
+            </button>
+
+            <label for="fileInput" class="btn-secondary" id="browseBtn" role="button" tabindex="0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              Upload Photo(s)
+            </label>
+
+            <label for="cameraInput" class="btn-secondary" id="nativeCamLabel" role="button" tabindex="0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="2" y="6" width="20" height="14" rx="2" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+              Device Camera
+            </label>
+          </div>
+
+          <p class="upload-zone__formats">
+            Supports JPG, PNG, WEBP, BMP, AVIF &amp; Clipboard Paste (Ctrl+V) · Multi-page batch ready · 100% Private
+          </p>
+        </div>
+
+        <!-- Active Doc Scanner Studio -->
+        <div class="scanner-studio" id="scannerStudio">
+          <!-- Studio Top Bar -->
+          <div class="studio-topbar">
+            <div class="studio-doc-meta">
+              <input
+                type="text"
+                id="pdfFileName"
+                class="doc-name-input"
+                value="Scanned_Document"
+                aria-label="Output PDF file name"
+                placeholder="Scanned_Document"
+              />
+              <span class="page-pill" id="studioPageCountPill">1 Page</span>
+            </div>
+
+            <div class="studio-topbar-actions">
+              <button type="button" class="btn-secondary btn-sm" id="addMoreCameraBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+                Snap More
+              </button>
+              <button type="button" class="btn-secondary btn-sm" id="addMoreUploadBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Add Photo(s)
+              </button>
+              <button type="button" class="btn-secondary btn-sm btn-ghost-danger" id="resetAllBtn">
+                Reset All
+              </button>
+            </div>
+          </div>
+
+          <!-- Main 3-Column Studio Grid -->
+          <div class="studio-grid">
+            <!-- Left: Multi-Page Filmstrip Rail -->
+            <aside class="pages-rail" id="pagesRail" aria-label="Scanned pages queue">
+              <div class="rail-header">Pages</div>
+              <div class="pages-rail-list" id="pagesRailList"></div>
+              <button type="button" class="rail-add-btn" id="railAddPageBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Add Page
+              </button>
+            </aside>
+
+            <!-- Center: Interactive Edge Crop & Refined Output Stage -->
+            <section class="editor-stage" aria-label="Document crop and enhancement stage">
+              <div class="stage-header">
+                <div class="stage-mode-tabs" role="tablist" aria-label="Scanner workspace view">
+                  <button type="button" class="mode-tab active" id="modeCropBtn" role="tab" aria-selected="true" aria-controls="cropStageWrap">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <path d="M6 2v14a2 2 0 0 0 2 2h14" />
+                      <path d="M18 22V8a2 2 0 0 0-2-2H2" />
+                    </svg>
+                    1. Mark Page Edges
+                  </button>
+                  <button type="button" class="mode-tab" id="modePreviewBtn" role="tab" aria-selected="false" aria-controls="previewStageWrap">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                    2. Refined Output
+                  </button>
+                </div>
+
+                <div class="stage-history-actions">
+                  <button type="button" class="btn-secondary btn-sm stage-history-btn" id="undoBtn" disabled title="Undo last change (Ctrl+Z)" aria-label="Undo last change">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <polyline points="9 14 4 9 9 4" />
+                      <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+                    </svg>
+                    Undo
+                  </button>
+                  <button type="button" class="btn-secondary btn-sm stage-history-btn" id="redoBtn" disabled title="Redo change (Ctrl+Y)" aria-label="Redo change">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <polyline points="15 14 20 9 15 4" />
+                      <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
+                    </svg>
+                    Redo
+                  </button>
+                </div>
+              </div>
+
+              <div class="crop-toolbar" id="cropToolbar">
+                <div class="crop-toolbar-left">
+                  <button type="button" class="btn-secondary btn-sm" id="autoDetectBtn" title="Re-run automatic page edge detection">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M4 7V4h3" />
+                      <path d="M20 7V4h-3" />
+                      <path d="M4 17v3h3" />
+                      <path d="M20 17v3h-3" />
+                    </svg>
+                    Auto-Detect Edges
+                  </button>
+                  <button type="button" class="btn-secondary btn-sm" id="fullPageBtn" title="Select full image bounds">
+                    Full Image
+                  </button>
+                  <button type="button" class="btn-secondary btn-sm" id="rotateLeftBtn" title="Rotate Left 90°" aria-label="Rotate Left 90 degrees">
+                    ↺ 90°
+                  </button>
+                  <button type="button" class="btn-secondary btn-sm" id="rotateRightBtn" title="Rotate Right 90°" aria-label="Rotate Right 90 degrees">
+                    ↻ 90°
+                  </button>
+                </div>
+
+                <button type="button" class="btn-primary btn-sm" id="applyCropBtn">
+                  Apply Crop &amp; Clean Shadows →
+                </button>
+              </div>
+
+              <!-- Crop / Edge Marking Canvas -->
+              <div class="crop-stage-wrap" id="cropStageWrap">
+                <canvas id="cropCanvas" aria-label="Interactive document edge marking canvas"></canvas>
+                <div class="magnifier-loupe pos-right" id="magnifierLoupe" aria-hidden="true">
+                  <canvas id="magnifierCanvas" width="120" height="120"></canvas>
+                </div>
+              </div>
+
+              <!-- Refined Preview Stage -->
+              <div class="preview-stage-wrap" id="previewStageWrap">
+                <div class="preview-toolbar">
+                  <div class="preview-toolbar-group">
+                    <button type="button" class="btn-secondary btn-sm" id="editCornersBtn">
+                      Adjust Corners
+                    </button>
+                    <button type="button" class="btn-secondary btn-sm" id="compareSplitBtn" title="Slide to compare raw vs shadow-cleaned scan">
+                      Compare Original
+                    </button>
+                  </div>
+
+                  <div class="preview-toolbar-group">
+                    <button type="button" class="btn-secondary btn-sm" id="prevPageBtn" aria-label="Previous Page">‹</button>
+                    <span class="page-nav-indicator" id="pageNavIndicator">Page 1 of 1</span>
+                    <button type="button" class="btn-secondary btn-sm" id="nextPageBtn" aria-label="Next Page">›</button>
+                  </div>
+
+                  <div class="preview-toolbar-group">
+                    <button type="button" class="btn-secondary btn-sm" id="previewRotateBtn" title="Rotate page 90°" aria-label="Rotate page 90 degrees">
+                      ↻ Rotate
+                    </button>
+                    <button type="button" class="btn-secondary btn-sm btn-ghost-danger" id="previewDeleteBtn" title="Delete active page" aria-label="Delete active page">
+                      Delete
+                    </button>
+                  </div>
+                </div>
+
+                <div class="preview-scroll-viewport">
+                  <div class="preview-canvas-wrap" id="previewCanvasWrap">
+                    <canvas id="previewCanvas" aria-label="Refined shadow-cleaned scanned page preview"></canvas>
+                    <canvas id="compareOriginalCanvas" aria-hidden="true"></canvas>
+                    <div class="compare-split-line" id="compareSplitLine">
+                      <span class="compare-label-left">Original</span>
+                      <div class="compare-split-handle" id="compareSplitHandle">⇄</div>
+                      <span class="compare-label-right">Cleaned</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Right: Shadow Removal Filters & PDF Export Controls -->
+            <aside class="controls-panel" aria-label="Scanner enhancement and PDF export controls">
+              <!-- Enhancement Card -->
+              <div class="panel-card">
+                <div class="panel-card__title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="5" />
+                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                  </svg>
+                  Look &amp; Shadow Clean
+                </div>
+
+                <div class="filter-chips-grid" id="filterChipsGrid">
+                  <button type="button" class="filter-chip active" data-filter="magic">
+                    <strong>Magic Color</strong>
+                  </button>
+                  <button type="button" class="filter-chip" data-filter="crisp">
+                    <strong>Crisp Scan</strong>
+                  </button>
+                  <button type="button" class="filter-chip" data-filter="grayscale">
+                    <strong>Grayscale Pro</strong>
+                  </button>
+                  <button type="button" class="filter-chip" data-filter="bw">
+                    <strong>B&amp;W Doc</strong>
+                  </button>
+                  <button type="button" class="filter-chip" data-filter="original" style="grid-column: span 2;">
+                    <strong>Original (No Filter)</strong>
+                  </button>
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="shadowSlider">Shadow &amp; Cast Removal</label>
+                    <span id="shadowVal">88%</span>
+                  </div>
+                  <input type="range" id="shadowSlider" min="0" max="100" value="88" />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="contrastSlider">Ink Contrast</label>
+                    <span id="contrastVal">+12</span>
+                  </div>
+                  <input type="range" id="contrastSlider" min="-40" max="40" value="12" />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="brightnessSlider">Paper Brightness</label>
+                    <span id="brightnessVal">+4</span>
+                  </div>
+                  <input type="range" id="brightnessSlider" min="-40" max="40" value="4" />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="sharpnessSlider">Text Sharpness</label>
+                    <span id="sharpnessVal">35%</span>
+                  </div>
+                  <input type="range" id="sharpnessSlider" min="0" max="100" value="35" />
+                </div>
+
+                <div class="panel-btn-row">
+                  <button type="button" class="btn-secondary btn-sm" id="applyAllFiltersBtn">
+                    <span class="btn-spinner" aria-hidden="true"></span>
+                    <span class="btn-label">Apply to All Pages</span>
+                  </button>
+                  <button type="button" class="btn-secondary btn-sm" id="resetFiltersBtn">
+                    Reset
+                  </button>
+                </div>
+              </div>
+
+              <!-- PDF Export Card -->
+              <div class="panel-card">
+                <div class="panel-card__title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="12" y1="18" x2="12" y2="12" />
+                    <polyline points="9 15 12 18 15 15" />
+                  </svg>
+                  Export Scanned PDF
+                </div>
+
+                <button type="button" class="btn-primary export-primary-btn" id="exportPdfBtn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span id="exportPdfBtnText">Save &amp; Download PDF</span>
+                </button>
+
+                <div class="direct-download-bar" id="directDownloadBar">
+                  <button type="button" class="btn-primary btn-sm" id="directDownloadBtn">
+                    Download Generated PDF Again
+                  </button>
+                  <button type="button" class="btn-secondary btn-sm" id="reopenPopupBtn">
+                    Show Summary Popup
+                  </button>
+                  <a href="/ocr-pdf" class="btn-secondary btn-sm" style="text-align: center;">
+                    Make Scanned PDF Searchable (OCR) →
+                  </a>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ═══════════════ LIVE CAMERA SCANNER MODAL ═══════════════ -->
+    <div class="camera-modal" id="cameraModal" role="dialog" aria-modal="true" aria-label="Live Document Camera Scanner">
+      <div class="camera-topbar">
+        <button type="button" class="cam-icon-btn" id="closeCameraBtn">
+          ✕ Close
+        </button>
+        <span class="camera-status-pill" id="cameraStatusPill" data-tone="neutral">
+          Point camera at document
+        </span>
+        <div class="camera-top-actions">
+          <button type="button" class="cam-icon-btn active" id="cameraGridBtn" title="Toggle grid">Grid</button>
+          <div class="cam-auto-control" id="cameraAutoControl">
+            <button type="button" class="cam-icon-btn" id="cameraAutoCaptureBtn" title="Auto-capture when steady" aria-pressed="false">Auto</button>
+            <div class="cam-delay-switch" id="cameraAutoDelaySwitch" role="group" aria-label="Auto-capture delay">
+              <button type="button" class="cam-delay-btn" data-delay="1000" aria-pressed="false" title="Capture 1s after steady">1s</button>
+              <button type="button" class="cam-delay-btn active" data-delay="2000" aria-pressed="true" title="Capture 2s after steady">2s</button>
+              <button type="button" class="cam-delay-btn" data-delay="3000" aria-pressed="false" title="Capture 3s after steady">3s</button>
+              <button type="button" class="cam-delay-btn" data-delay="5000" aria-pressed="false" title="Capture 5s after steady">5s</button>
+            </div>
+          </div>
+          <button type="button" class="cam-icon-btn" id="cameraTorchBtn" title="Toggle flash" style="display: none;">Flash</button>
+        </div>
+      </div>
+
+      <div class="camera-viewport">
+        <video id="cameraVideo" playsinline autoplay muted></video>
+        <canvas id="cameraEdgeOverlay"></canvas>
+        <div class="camera-guide-grid" id="cameraGuideGrid"></div>
+
+        <div class="camera-fallback-box" id="cameraFallbackBox">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#e8372a" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <line x1="2" y1="2" x2="22" y2="22" />
+          </svg>
+          <h3>Camera Viewfinder Unavailable</h3>
+          <p>Allow camera permission in your browser, or take/upload a photo directly.</p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+            <button type="button" class="btn-primary btn-sm" id="cameraFallbackNativeBtn">Use Device Camera</button>
+            <button type="button" class="btn-secondary btn-sm" id="cameraFallbackUploadBtn">Upload Photo(s)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="camera-bottombar">
+        <button type="button" class="cam-shutter-btn" id="cameraShutterBtn" aria-label="Capture document photo"></button>
+        <button type="button" class="btn-primary btn-sm cam-done-btn" id="cameraDoneBtn" style="display: none;">
+          Done <span class="cam-done-badge" id="cameraDoneBadge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+    <section class="content-section" id="how-to-use">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Step-by-Step Workflow</span>
+          <h2>How to Scan Photos into Clean PDFs Online</h2>
+          <p>Turn skewed, shadowed smartphone photos into crisp flatbed-style scanned PDF documents in seconds.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-number">01</span>
+            <h3>Snap or Upload Photos</h3>
+            <p>Launch our live browser camera scanner with real-time border tracking or upload multiple photos directly from your phone or computer.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-number">02</span>
+            <h3>Verify &amp; Adjust Corners</h3>
+            <p>Our computer vision engine guesses the 4 page corners immediately. Drag any corner or edge handle with the 2.6x magnifier loupe to refine placement accurately.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-number">03</span>
+            <h3>Remove Shadows &amp; Enhance</h3>
+            <p>Perspective distortion is flattened and uneven shadows are wiped away automatically. Choose Magic Color, Crisp Scan, Grayscale Pro, or B&amp;W Doc.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-number">04</span>
+            <h3>Order Pages &amp; Save PDF</h3>
+            <p>Drag page thumbnails or use arrow buttons to reorder pages, then download your clean A4 multi-page PDF with zero server uploads.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCANNER FILTERS ═══════════════ -->
+    <section class="content-section" id="filters">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Doc Scanner Filters</span>
+          <h2>Studio-Grade Enhancement Presets</h2>
+          <p>Every scan mode uses local multi-scale illumination normalization so shadows disappear while text, signatures, and stamps stay razor sharp.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5" /><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2" /></svg>
+            </div>
+            <h3>Magic Color (Shadow Clean)</h3>
+            <p>Removes dark shadows and warm yellow lighting casts while preserving colored pen ink, stamps, highlighter marks, and photos naturally on clean white paper.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+            </div>
+            <h3>Crisp Scan</h3>
+            <p>Aggressive paper whitening paired with rich ink contrast and micro-sharpening — ideal for contracts, forms, textbooks, and printed handouts.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg>
+            </div>
+            <h3>B&amp;W Doc (Adaptive Threshold)</h3>
+            <p>Uses local integral-image thresholding with smooth anti-aliased edges to turn faded pencil notes and low-light receipts into crisp black text on pure white paper.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ FEATURES GRID ═══════════════ -->
+    <section class="content-section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Built for Precision &amp; Privacy</span>
+          <h2>Why Scan PDFs with PDFMaster?</h2>
+          <p>Desktop-class document scanning technology running completely offline inside your browser — no mobile app installs, subscriptions, or cloud uploads.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3" /></svg>
+            </div>
+            <h3>Smart Edge Detection</h3>
+            <p>Log-luminance gradients and oriented line fitting detect paper edges reliably even across shadowed desks or low-contrast wood tables.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+            </div>
+            <h3>2.6x Corner Magnifier Loupe</h3>
+            <p>Drag any corner ring or edge bar with an auto-flipping zoom loupe so your finger or pointer never hides the exact corner alignment.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="12" y1="3" x2="12" y2="21" /></svg>
+            </div>
+            <h3>Before / After Split Slider</h3>
+            <p>Toggle Compare Original in the preview stage and drag the split handle to inspect shadow removal quality side by side.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+            </div>
+            <h3>Zero Uploads &amp; Local Recovery</h3>
+            <p>Sensitive IDs, bank slips, and legal documents never leave your device. Unsaved multi-page scans recover automatically via private IndexedDB.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ COMPARISON TABLE ═══════════════ -->
+    <section class="content-section" id="comparison">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Honest Comparison</span>
+          <h2>PDFMaster Scan PDF vs Mobile Scanner Apps</h2>
+          <p>Get Doc Scanner accuracy without app bloat, watermarks, or recurring subscriptions.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>PDFMaster Scan PDF</th>
+                <th>Paid Scanner Apps</th>
+                <th>Cloud Scan Websites</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Privacy &amp; Data Safety</strong></td>
+                <td class="highlight">100% On-Device (0 Uploads)</td>
+                <td>Often syncs scans to cloud</td>
+                <td>Uploaded to remote servers</td>
+              </tr>
+              <tr>
+                <td><strong>Watermarks &amp; Paywalls</strong></td>
+                <td class="highlight">Zero Watermarks · 100% Free</td>
+                <td>Watermarks or $5–$10/mo paywall</td>
+                <td>Page limits on free tier</td>
+              </tr>
+              <tr>
+                <td><strong>Manual Corner Overwrite + Loupe</strong></td>
+                <td class="highlight">4 Corners + 4 Edges + 2.6x Loupe</td>
+                <td>Available in app</td>
+                <td>Usually absent or static box crop</td>
+              </tr>
+              <tr>
+                <td><strong>Shadow Removal &amp; Perspective Warp</strong></td>
+                <td class="highlight">Adaptive Illumination + Homography</td>
+                <td>Available in app</td>
+                <td>Limited or server-queued</td>
+              </tr>
+              <tr>
+                <td><strong>App Installation Required</strong></td>
+                <td class="highlight">None (Works on any browser &amp; offline)</td>
+                <td>100MB+ Play/App Store install</td>
+                <td>Requires internet connection</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ FAQS ═══════════════ -->
+    <section class="content-section" id="faqs">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Frequently Asked Questions</span>
+          <h2>Everything About Document Scanning to PDF</h2>
+          <p>Answers to common questions about edge detection, shadow cleaning, camera access, and privacy.</p>
+        </div>
+
+        <div class="faq-grid">
+          <div class="faq-item open">
+            <div class="faq-q" role="button" tabindex="0" aria-expanded="true">
+              <span>How does PDFMaster automatically guess page edges?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
+            </div>
+            <div class="faq-a">
+              PDFMaster analyzes every captured or uploaded photo locally using illumination-invariant log-luminance gradients, morphological text suppression, paper silhouette hulls, and oriented Hough line intersection to locate the 4 page corners in milliseconds.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+              <span>Can I overwrite the guessed page corners if I want tighter alignment?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
+            </div>
+            <div class="faq-a">
+              Yes! Simply drag any of the 4 circular corner handles or 4 edge midpoint bars directly over the photo. While dragging, a 2.6x zoom magnifier loupe appears in the opposite corner so you can position every border with pinpoint accuracy.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+              <span>How does shadow removal work without erasing colored ink or stamps?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
+            </div>
+            <div class="faq-a">
+              Our engine models a smooth per-channel background illumination field across the straightened page and divides out phone shadows and warm lighting casts while preserving ink saturation, blue/red signatures, highlighters, and embedded ID photos.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+              <span>Are my scanned documents ever sent to any server?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
+            </div>
+            <div class="faq-a">
+              Never. Everything — camera capture, edge detection, perspective transformation, shadow removal, and PDF assembly — happens strictly on your device inside browser memory.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+              <span>Can I scan multiple pages into one PDF and make it searchable?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
+            </div>
+            <div class="faq-a">
+              Yes! Add as many photos or camera shots as you need, drag them to reorder, and export a single multi-page PDF. Need selectable Ctrl+F text afterwards? Pass your finished PDF into our <a href="/ocr-pdf" style="color: var(--accent); text-decoration: underline;">OCR PDF tool</a>.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+              <span>What if my browser blocks live camera access?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
+            </div>
+            <div class="faq-a">
+              If live camera permission is denied or unavailable on a desktop device, click Device Camera to launch your phone's native camera app directly, or drop and upload saved photos from your device.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ RELATED TOOLS ═══════════════ -->
+    <section class="content-section" id="related-tools">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Complete Your Workflow</span>
+          <h2>Related On-Device PDF Tools</h2>
+          <p>Enhance, compress, sign, or recognize text in your freshly scanned PDF documents.</p>
+        </div>
+
+        <div class="related-grid">
+          <a href="/ocr-pdf" class="related-card">
+            <div>
+              <div class="related-head">
+                <div class="related-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16" /></svg>
+                </div>
+                <h4>OCR PDF</h4>
+              </div>
+              <p>Turn your scanned PDF pages into searchable, copyable text documents with local WebAssembly OCR.</p>
+            </div>
+            <span class="related-link">Use Tool →</span>
+          </a>
+
+          <a href="/photo-to-pdf" class="related-card">
+            <div>
+              <div class="related-head">
+                <div class="related-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>
+                </div>
+                <h4>Photo to PDF</h4>
+              </div>
+              <p>Combine full-frame album photos or screenshots directly into a PDF without cropping.</p>
+            </div>
+            <span class="related-link">Use Tool →</span>
+          </a>
+
+          <a href="/compress-pdf" class="related-card">
+            <div>
+              <div class="related-head">
+                <div class="related-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20" /><polyline points="20 10 14 10 14 4" /><line x1="14" y1="10" x2="21" y2="3" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
+                </div>
+                <h4>Compress PDF</h4>
+              </div>
+              <p>Hit exact upload limits like 100KB or 200KB for portal and government document submissions.</p>
+            </div>
+            <span class="related-link">Use Tool →</span>
+          </a>
+
+          <a href="/sign-pdf" class="related-card">
+            <div>
+              <div class="related-head">
+                <div class="related-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                </div>
+                <h4>Sign PDF</h4>
+              </div>
+              <p>Place drawn, typed, or photo-extracted handwritten signatures onto any scanned form.</p>
+            </div>
+            <span class="related-link">Use Tool →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ CATEGORIZED FOOTER ═══════════════ -->
+    <footer class="site-footer" id="contact">
+      <div class="container">
+        <div class="footer__grid">
+          <div class="footer__brand">
+            <a href="/" class="nav-logo">
+              <img src="/assets/apple-touch-icon.png" alt="PDFMaster Logo" width="36" height="36" />
+              <span class="logo-text">PDF<span>Master</span></span>
+            </a>
+            <p>
+              Free, private, client-side PDF manipulation tools. No file size limits, no tracking, and zero server uploads.
+            </p>
+            <div class="footer__socials">
+              <a
+                href="https://github.com/happy2539/pdfmaster.co.in/"
+                target="_blank"
+                rel="noopener"
+                class="footer__social-link"
+                aria-label="GitHub repository"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="footer__col footer__col--tools">
+            <h4>Tools</h4>
+            <ul class="footer__tools-list">
+              <li class="footer__cat-group">
+                <span class="footer__cat-header">Organize PDF</span>
+                <ul class="footer__cat-items">
+                  <li><a href="/merge-pdf">PDF Compiler</a></li>
+                  <li><a href="/split-pdf">Split PDF</a></li>
+                  <li><a href="/pdf-reorder">PDF Reorder</a></li>
+                  <li><a href="/rotate-pdf">Rotate PDF</a></li>
+                  <li><a href="/delete-pdf-pages">Delete PDF Pages</a></li>
+                  <li><a href="/insert-blank-page-pdf">Insert Blank Page</a></li>
+                </ul>
+              </li>
+              <li class="footer__cat-group">
+                <span class="footer__cat-header">Edit &amp; View</span>
+                <ul class="footer__cat-items">
+                  <li><a href="/pdf-editor">PDF Editor</a></li>
+                  <li><a href="/compare-pdf">Compare PDF</a></li>
+                  <li><a href="/page-number-pdf">Page Number PDF</a></li>
+                  <li><a href="/watermark-pdf-add">Watermark PDF</a></li>
+                </ul>
+              </li>
+              <li class="footer__cat-group">
+                <span class="footer__cat-header">Convert &amp; Extract</span>
+                <ul class="footer__cat-items">
+                  <li><a href="/scan-pdf">Scan PDF</a></li>
+                  <li><a href="/photo-to-pdf">Photo to PDF</a></li>
+                  <li><a href="/pdf-to-photo">PDF to Photo</a></li>
+                  <li><a href="/ocr-pdf">OCR PDF</a></li>
+                  <li><a href="/extract-photos-from-pdf">Extract Photos</a></li>
+                </ul>
+              </li>
+              <li class="footer__cat-group">
+                <span class="footer__cat-header">Security &amp; Optimize</span>
+                <ul class="footer__cat-items">
+                  <li><a href="/sign-pdf">Sign PDF</a></li>
+                  <li><a href="/protect-pdf">Protect PDF</a></li>
+                  <li><a href="/unlock-pdf">Unlock PDF</a></li>
+                  <li><a href="/compress-pdf">Compress PDF</a></li>
+                  <li><a href="/pdf-metadata">Metadata Remover</a></li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <div class="footer__col">
+            <h4>Resources</h4>
+            <ul>
+              <li><a href="/blog">Blog</a></li>
+              <li><a href="/faq">FAQ</a></li>
+              <li><a href="/about">About Us</a></li>
+              <li><a href="/happy-gupta-founder-of-pdfmaster">About Happy Gupta</a></li>
+              <li><a href="/#tools">All Tools</a></li>
+            </ul>
+          </div>
+
+          <div class="footer__col">
+            <h4>Support</h4>
+            <ul>
+              <li><a href="/contact">Help Center</a></li>
+              <li><a href="/privacy">Privacy Policy</a></li>
+              <li><a href="/terms">Terms of Service</a></li>
+              <li><a href="/faq">FAQ</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer__bottom">
+          <p class="footer__copy">
+            &copy; 2026 <a href="/">PDFMaster All right reserved</a>
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Loading Progress Modal -->
+    <div class="loading-modal-overlay" id="loadingModalOverlay">
+      <div class="loading-modal-card">
+        <div class="loading-spinner"></div>
+        <div class="loading-modal-title" id="loadingModalTitle">Refining Scanned Pages</div>
+        <div class="loading-modal-sub" id="loadingModalSub">Processing document locally…</div>
+        <div class="loading-progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="loading-modal-pct" id="loadingPct">0%</div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Back to Top Button -->
+    <button class="b2t" id="b2t" aria-label="Back to top" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="18 15 12 9 6 15" />
+      </svg>
+    </button>
+
+    <!-- Core Scripts -->
+    <script src="/assets/vendor/pdf-lib.min.js"></script>
+    <script src="/js/sw-register.js" defer></script>
+    <script src="/js/universal-popup.js" defer></script>
+    <script src="/js/conversion-tracker.js" defer></script>
+
+    <!-- Scan PDF Modular Engine -->
+    <script src="/js/scan-pdf/state.js" defer></script>
+    <script src="/js/scan-pdf/edge-detector.js" defer></script>
+    <script src="/js/scan-pdf/image-processor.js" defer></script>
+    <script src="/js/scan-pdf/storage.js" defer></script>
+    <script src="/js/scan-pdf/crop-editor.js" defer></script>
+    <script src="/js/scan-pdf/camera.js" defer></script>
+    <script src="/js/scan-pdf/pdf-exporter.js" defer></script>
+    <script src="/js/scan-pdf/ui.js" defer></script>
+    <script src="/js/scan-pdf/main.js" defer></script>
+    <script src="/js/festival-theme.js" defer></script>
+  </body>
+</html>
