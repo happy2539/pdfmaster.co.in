@@ -298,21 +298,6 @@
     if (DOM.nextPageBtn) DOM.nextPageBtn.disabled = idx < 0 || idx >= count - 1;
   }
 
-  function updateEdgeConfidenceBadge(page) {
-    if (!DOM.edgeConfidenceBadge || !page) return;
-    if (page.edgeMethod === "manual") {
-      DOM.edgeConfidenceBadge.textContent = "Custom Marked Edges";
-      DOM.edgeConfidenceBadge.dataset.level = "manual";
-    } else if (page.edgeMethod === "inset-fallback") {
-      DOM.edgeConfidenceBadge.textContent = "Manual Edge Check Suggested";
-      DOM.edgeConfidenceBadge.dataset.level = "warn";
-    } else {
-      const pct = Math.round((page.edgeConfidence || 0.7) * 100);
-      DOM.edgeConfidenceBadge.textContent = `Auto-Detected Edges (${Math.max(50, pct)}%)`;
-      DOM.edgeConfidenceBadge.dataset.level = "auto";
-    }
-  }
-
   function invalidateExport() {
     state.isConversionComplete = false;
     state.lastPdfBlob = null;
@@ -337,7 +322,6 @@
     if (!page) return;
 
     updateStudioCounts();
-    updateEdgeConfidenceBadge(page);
     syncFilterControlsFromPage(page);
 
     const isCrop = state.stageMode === "crop";
@@ -374,8 +358,8 @@
       const availW = Math.max(220, Math.floor(stageRect.width - 40));
       const maxH = Math.max(320, Math.min(620, Math.floor(window.innerHeight * 0.62)));
       const baseScale = Math.min(availW / enhanced.width, maxH / enhanced.height, 1.4);
-      const cssW = Math.max(80, Math.round(enhanced.width * baseScale * state.zoomLevel));
-      const cssH = Math.max(80, Math.round(enhanced.height * baseScale * state.zoomLevel));
+      const cssW = Math.max(80, Math.round(enhanced.width * baseScale));
+      const cssH = Math.max(80, Math.round(enhanced.height * baseScale));
       const dpr = Math.min(2, window.devicePixelRatio || 1);
 
       const pCanvas = DOM.previewCanvas;
@@ -809,7 +793,6 @@
       page.edgeMethod = det.method;
       PDFScan.clearDerivedPageCache(page.id);
       invalidateExport();
-      updateEdgeConfidenceBadge(page);
       PDFScan.cropEditor.render();
       PDFScan.storage.scheduleDBSave();
       PDFScan.storage.showToast("Re-detected document edges!", "success", 2000);
@@ -822,7 +805,6 @@
       page.edgeMethod = "manual";
       PDFScan.clearDerivedPageCache(page.id);
       invalidateExport();
-      updateEdgeConfidenceBadge(page);
       PDFScan.cropEditor.render();
       PDFScan.storage.scheduleDBSave();
     });
@@ -836,7 +818,7 @@
       if (page) rotatePage(page.id, 90);
     });
 
-    // Page Navigation & Zoom
+    // Page Navigation
     DOM.prevPageBtn?.addEventListener("click", async () => {
       const idx = state.pages.findIndex((p) => p.id === state.activePageId);
       if (idx > 0) {
@@ -852,19 +834,6 @@
         renderPagesRail();
         await renderActivePageStage();
       }
-    });
-
-    DOM.zoomInBtn?.addEventListener("click", () => {
-      state.zoomLevel = Math.min(2.4, Number((state.zoomLevel + 0.2).toFixed(2)));
-      if (state.stageMode === "preview") renderActivePageStage();
-    });
-    DOM.zoomOutBtn?.addEventListener("click", () => {
-      state.zoomLevel = Math.max(0.5, Number((state.zoomLevel - 0.2).toFixed(2)));
-      if (state.stageMode === "preview") renderActivePageStage();
-    });
-    DOM.zoomResetBtn?.addEventListener("click", () => {
-      state.zoomLevel = 1.0;
-      if (state.stageMode === "preview") renderActivePageStage();
     });
 
     // Before/After Shadow Comparison Split Slider
@@ -1024,7 +993,6 @@
       state.pages = [];
       state.activePageId = null;
       state.compareSplitActive = false;
-      state.zoomLevel = 1.0;
       PDFScan.clearAllCaches();
       invalidateExport();
       showUploadScreen();
@@ -1049,7 +1017,6 @@
     renderPagesRail,
     renderActivePageStage,
     setStageMode,
-    updateEdgeConfidenceBadge,
     invalidateExport,
     restoreWorkspaceFromState,
   };

@@ -542,9 +542,6 @@
       if (page) {
         page.edgeMethod = "manual";
         PDFScan.clearDerivedPageCache(page.id);
-        if (PDFScan.ui && PDFScan.ui.updateEdgeConfidenceBadge) {
-          PDFScan.ui.updateEdgeConfidenceBadge(page);
-        }
         if (PDFScan.ui && PDFScan.ui.invalidateExport) {
           PDFScan.ui.invalidateExport();
         }
@@ -579,9 +576,6 @@
       page.quad = applyCornerMoveSafely(page.quad, k, page.quad[k].x + dx, page.quad[k].y + dy);
       page.edgeMethod = "manual";
       PDFScan.clearDerivedPageCache(page.id);
-      if (PDFScan.ui && PDFScan.ui.updateEdgeConfidenceBadge) {
-        PDFScan.ui.updateEdgeConfidenceBadge(page);
-      }
       PDFScan.storage.scheduleDBSave();
       render();
     });

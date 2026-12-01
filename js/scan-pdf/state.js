@@ -36,7 +36,6 @@
     stageMode: "crop", // "crop" (adjust corners) | "preview" (refined output)
     compareSplitActive: false,
     compareSplitPos: 0.5,
-    zoomLevel: 1.0,
     defaultFilter: CONSTANTS.DEFAULT_FILTER,
     defaultAdjustments: { ...CONSTANTS.DEFAULT_ADJUSTMENTS },
     exportOptions: {
@@ -194,7 +193,6 @@
       "modeCropBtn",
       "modePreviewBtn",
       "stageTitleBadge",
-      "edgeConfidenceBadge",
       "cropStageWrap",
       "cropCanvas",
       "magnifierLoupe",
@@ -217,9 +215,6 @@
       "prevPageBtn",
       "nextPageBtn",
       "pageNavIndicator",
-      "zoomOutBtn",
-      "zoomInBtn",
-      "zoomResetBtn",
       // Sidebar Controls
       "filterChipsGrid",
       "shadowSlider",

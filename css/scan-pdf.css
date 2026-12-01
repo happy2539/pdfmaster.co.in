@@ -834,25 +834,6 @@ header nav {
   font-weight: 600;
 }
 
-.edge-conf-badge {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  background: var(--shield-green-bg);
-  color: var(--shield-green);
-}
-
-.edge-conf-badge[data-level="warn"] {
-  background: var(--warn-bg);
-  color: var(--warn-amber);
-}
-
-.edge-conf-badge[data-level="manual"] {
-  background: var(--accent-light);
-  color: var(--accent);
-}
-
 /* Crop Canvas Stage */
 .crop-stage-wrap {
   position: relative;
