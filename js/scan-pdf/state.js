@@ -52,6 +52,8 @@
     lastPdfFileName: "Scanned_Document.pdf",
     lastConversionDurationMs: null,
     isConversionComplete: false,
+    history: [],
+    future: [],
   };
 
   // Bounded LRU cache for decoded rotated source canvases & refined preview canvases
@@ -192,6 +194,8 @@
       // Stage & Modes
       "modeCropBtn",
       "modePreviewBtn",
+      "undoBtn",
+      "redoBtn",
       "cropStageWrap",
       "cropCanvas",
       "magnifierLoupe",

@@ -115,7 +115,7 @@
 
     <!-- Stylesheets -->
     <link rel="stylesheet" href="/css/universal-popup.css" />
-    <link rel="stylesheet" href="/css/scan-pdf.css?v=1.9" />
+    <link rel="stylesheet" href="/css/scan-pdf.css?v=2.0" />
     <link rel="stylesheet" href="/css/festival-theme.css" />
     <link rel="stylesheet" href="/css/categorized-footer.css" />
 
@@ -656,6 +656,23 @@
                       <polyline points="14 2 14 8 20 8" />
                     </svg>
                     2. Refined Output
+                  </button>
+                </div>
+
+                <div class="stage-history-actions">
+                  <button type="button" class="btn-secondary btn-sm stage-history-btn" id="undoBtn" disabled title="Undo last change (Ctrl+Z)" aria-label="Undo last change">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <polyline points="9 14 4 9 9 4" />
+                      <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+                    </svg>
+                    Undo
+                  </button>
+                  <button type="button" class="btn-secondary btn-sm stage-history-btn" id="redoBtn" disabled title="Redo change (Ctrl+Y)" aria-label="Redo change">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <polyline points="15 14 20 9 15 4" />
+                      <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
+                    </svg>
+                    Redo
                   </button>
                 </div>
               </div>

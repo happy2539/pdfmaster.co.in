@@ -843,6 +843,18 @@ button.is-loading:disabled {
   box-shadow: var(--shadow-sm);
 }
 
+.stage-history-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.stage-history-btn {
+  gap: 5px;
+  padding: 6px 10px;
+}
+
 /* Crop Canvas Stage */
 .crop-stage-wrap {
   position: relative;
@@ -1855,6 +1867,16 @@ button.is-loading:disabled {
   .preview-toolbar,
   .stage-header {
     padding: 10px 12px;
+  }
+
+  .mode-tab {
+    padding: 6px 9px;
+    font-size: 0.76rem;
+  }
+
+  .stage-history-btn {
+    padding: 5px 9px;
+    font-size: 0.76rem;
   }
 
   .magnifier-loupe {

@@ -36,6 +36,8 @@
     selectedCorner: "tl",
     dragStartPointer: null,
     dragStartQuad: null,
+    dragStartSnapshot: null,
+    lastNudgeMeta: null,
     pointerCss: { x: 0, y: 0 },
   };
 
@@ -454,6 +456,7 @@
       if (hit.type === "corner") editor.selectedCorner = hit.key;
       editor.dragStartPointer = pos;
       editor.dragStartQuad = PDFScan.cloneQuad(page.quad);
+      editor.dragStartSnapshot = PDFScan.ui?.captureHistorySnapshot?.() || null;
       editor.pointerCss = pos;
       render();
     });
@@ -539,13 +542,24 @@
       } catch (_) {}
       editor.activeHandle = null;
       const page = PDFScan.getActivePage();
+      const startSnap = editor.dragStartSnapshot;
+      const startQuad = editor.dragStartQuad;
+      editor.dragStartSnapshot = null;
       if (page) {
-        page.edgeMethod = "manual";
-        PDFScan.clearDerivedPageCache(page.id);
-        if (PDFScan.ui && PDFScan.ui.invalidateExport) {
-          PDFScan.ui.invalidateExport();
+        const quadChanged =
+          startQuad &&
+          PDFScan.getQuadSignature(page.quad) !== PDFScan.getQuadSignature(startQuad);
+        if (quadChanged) {
+          if (startSnap && PDFScan.ui?.pushHistorySnapshot) {
+            PDFScan.ui.pushHistorySnapshot(startSnap);
+          }
+          page.edgeMethod = "manual";
+          PDFScan.clearDerivedPageCache(page.id);
+          if (PDFScan.ui && PDFScan.ui.invalidateExport) {
+            PDFScan.ui.invalidateExport();
+          }
+          PDFScan.storage.scheduleDBSave();
         }
-        PDFScan.storage.scheduleDBSave();
       }
       render();
     };
@@ -573,9 +587,22 @@
 
       e.preventDefault();
       const k = editor.selectedCorner;
-      page.quad = applyCornerMoveSafely(page.quad, k, page.quad[k].x + dx, page.quad[k].y + dy);
+      const now = Date.now();
+      const sameBurst =
+        editor.lastNudgeMeta &&
+        editor.lastNudgeMeta.pageId === page.id &&
+        editor.lastNudgeMeta.corner === k &&
+        now - editor.lastNudgeMeta.at < 600;
+      const nextQuad = applyCornerMoveSafely(page.quad, k, page.quad[k].x + dx, page.quad[k].y + dy);
+      if (PDFScan.getQuadSignature(nextQuad) === PDFScan.getQuadSignature(page.quad)) return;
+      if (!sameBurst && PDFScan.ui?.pushHistorySnapshot) {
+        PDFScan.ui.pushHistorySnapshot();
+      }
+      editor.lastNudgeMeta = { pageId: page.id, corner: k, at: now };
+      page.quad = nextQuad;
       page.edgeMethod = "manual";
       PDFScan.clearDerivedPageCache(page.id);
+      if (PDFScan.ui?.invalidateExport) PDFScan.ui.invalidateExport();
       PDFScan.storage.scheduleDBSave();
       render();
     });

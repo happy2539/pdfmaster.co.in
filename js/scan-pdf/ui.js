@@ -14,10 +14,12 @@
   const cache = PDFScan.cache;
   const DOM = PDFScan.DOM;
 
+  const MAX_HISTORY = 30;
   let sliderDebounceTimer = null;
   let dragSrcPageId = null;
   let pageSwitchSeq = 0;
   let bgCropQueue = Promise.resolve();
+  let isApplyingHistory = false;
 
   /* ==========================================================================
      THEME & NAVIGATION
@@ -246,6 +248,113 @@
   }
 
   /* ==========================================================================
+     UNDO / REDO HISTORY
+     ========================================================================== */
+  function updateHistoryButtons() {
+    if (DOM.undoBtn) DOM.undoBtn.disabled = !state.history.length;
+    if (DOM.redoBtn) DOM.redoBtn.disabled = !state.future.length;
+  }
+
+  function captureHistorySnapshot() {
+    return {
+      activePageId: state.activePageId,
+      stageMode: state.stageMode,
+      defaultFilter: state.defaultFilter,
+      defaultAdjustments: { ...state.defaultAdjustments },
+      pages: state.pages.map((p) => ({
+        id: p.id,
+        name: p.name,
+        size: p.size,
+        mimeType: p.mimeType,
+        rawBlob: p.rawBlob,
+        width: p.width,
+        height: p.height,
+        rotation: p.rotation || 0,
+        quad: PDFScan.cloneQuad(p.quad),
+        autoQuad: p.autoQuad ? PDFScan.cloneQuad(p.autoQuad) : PDFScan.cloneQuad(p.quad),
+        edgeConfidence: p.edgeConfidence || 0,
+        edgeMethod: p.edgeMethod || "auto",
+        filter: p.filter || CONSTANTS.DEFAULT_FILTER,
+        adjustments: { ...(p.adjustments || CONSTANTS.DEFAULT_ADJUSTMENTS) },
+        thumbUrl: p.thumbUrl || null,
+        appliedSig: p.appliedSig || "",
+        createdAt: p.createdAt || Date.now(),
+      })),
+    };
+  }
+
+  function pushHistorySnapshot(snapshot = null) {
+    const snap = snapshot || captureHistorySnapshot();
+    state.history.push(snap);
+    if (state.history.length > MAX_HISTORY) {
+      state.history.shift();
+    }
+    state.future.length = 0;
+    updateHistoryButtons();
+  }
+
+  function clearHistory() {
+    state.history.length = 0;
+    state.future.length = 0;
+    updateHistoryButtons();
+  }
+
+  async function restoreHistorySnapshot(snap) {
+    if (!snap || !Array.isArray(snap.pages)) return;
+    state.pages = snap.pages.map((p) => ({
+      ...p,
+      quad: PDFScan.cloneQuad(p.quad),
+      autoQuad: p.autoQuad ? PDFScan.cloneQuad(p.autoQuad) : PDFScan.cloneQuad(p.quad),
+      adjustments: { ...(p.adjustments || CONSTANTS.DEFAULT_ADJUSTMENTS) },
+    }));
+    state.activePageId = snap.activePageId;
+    state.stageMode = snap.stageMode === "preview" ? "preview" : "crop";
+    state.defaultFilter = snap.defaultFilter || CONSTANTS.DEFAULT_FILTER;
+    state.defaultAdjustments = { ...(snap.defaultAdjustments || CONSTANTS.DEFAULT_ADJUSTMENTS) };
+
+    for (const p of state.pages) {
+      if (p.appliedSig !== PDFScan.getFilterSignature(p) || !p.thumbUrl) {
+        try {
+          const src = await getRotatedSourceCanvas(p);
+          updateThumbnailFromSource(p, src, 360);
+        } catch (_) {}
+      }
+    }
+
+    invalidateExport();
+    updateHistoryButtons();
+    renderPagesRail();
+    await renderActivePageStage();
+    PDFScan.storage.scheduleDBSave();
+  }
+
+  async function undo() {
+    if (isApplyingHistory || !state.history.length) return;
+    isApplyingHistory = true;
+    try {
+      const prev = state.history.pop();
+      state.future.push(captureHistorySnapshot());
+      await restoreHistorySnapshot(prev);
+    } finally {
+      isApplyingHistory = false;
+      updateHistoryButtons();
+    }
+  }
+
+  async function redo() {
+    if (isApplyingHistory || !state.future.length) return;
+    isApplyingHistory = true;
+    try {
+      const next = state.future.pop();
+      state.history.push(captureHistorySnapshot());
+      await restoreHistorySnapshot(next);
+    } finally {
+      isApplyingHistory = false;
+      updateHistoryButtons();
+    }
+  }
+
+  /* ==========================================================================
      PAGE INGESTION & AUTO EDGE GUESSING
      ========================================================================== */
   const IMAGE_EXT_RE = /\.(jpe?g|png|webp|bmp|gif|avif|tiff?)$/i;
@@ -265,6 +374,8 @@
       return;
     }
 
+    const hadPagesBefore = state.pages.length > 0;
+    const preIngestSnap = hadPagesBefore ? captureHistorySnapshot() : null;
     const total = validFiles.length;
     if (total > 1 && DOM.loadingModalOverlay) {
       DOM.loadingModalOverlay.classList.add("active");
@@ -323,6 +434,12 @@
     }
 
     if (!addedIds.length) return;
+
+    if (hadPagesBefore && preIngestSnap) {
+      pushHistorySnapshot(preIngestSnap);
+    } else {
+      clearHistory();
+    }
 
     state.activePageId = addedIds[0];
     if (!opts.keepCurrentStage) {
@@ -622,6 +739,7 @@
     const fromIdx = state.pages.findIndex((p) => p.id === srcId);
     const toIdx = state.pages.findIndex((p) => p.id === targetId);
     if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+    pushHistorySnapshot();
     const [moved] = state.pages.splice(fromIdx, 1);
     state.pages.splice(toIdx, 0, moved);
     invalidateExport();
@@ -634,6 +752,7 @@
     const idx = state.pages.findIndex((p) => p.id === pageId);
     const next = idx + delta;
     if (idx < 0 || next < 0 || next >= state.pages.length) return;
+    pushHistorySnapshot();
     const [moved] = state.pages.splice(idx, 1);
     state.pages.splice(next, 0, moved);
     invalidateExport();
@@ -645,6 +764,7 @@
   async function rotatePage(pageId, deltaDeg) {
     const page = state.pages.find((p) => p.id === pageId);
     if (!page) return;
+    pushHistorySnapshot();
     page.rotation = ((page.rotation + deltaDeg) % 360 + 360) % 360;
     page.quad = PDFScan.imageProcessor.rotateNormalizedQuad(page.quad, deltaDeg);
     if (page.autoQuad) {
@@ -669,6 +789,11 @@
   async function deletePage(pageId) {
     const idx = state.pages.findIndex((p) => p.id === pageId);
     if (idx < 0) return;
+    if (state.pages.length > 1) {
+      pushHistorySnapshot();
+    } else {
+      clearHistory();
+    }
     state.pages.splice(idx, 1);
     PDFScan.clearPageCache(pageId);
     invalidateExport();
@@ -752,6 +877,7 @@
         updateThumbnailFromSource(page, src, 400);
       } catch (_) {}
     }
+    clearHistory();
     showStudio();
     renderPagesRail();
     await renderActivePageStage();
@@ -838,17 +964,44 @@
       if (files.length) ingestFiles(files);
     });
 
-    // Mode Tabs & Crop Quick Actions
+    // Mode Tabs, History & Crop Quick Actions
     DOM.modeCropBtn?.addEventListener("click", () => setStageMode("crop"));
     DOM.modePreviewBtn?.addEventListener("click", () => setStageMode("preview"));
     DOM.editCornersBtn?.addEventListener("click", () => setStageMode("crop"));
     DOM.applyCropBtn?.addEventListener("click", () => setStageMode("preview"));
+    DOM.undoBtn?.addEventListener("click", undo);
+    DOM.redoBtn?.addEventListener("click", redo);
+
+    document.addEventListener("keydown", (e) => {
+      if (!DOM.scannerStudio?.classList.contains("active")) return;
+      if (DOM.cameraModal?.classList.contains("active")) return;
+      if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+        return;
+      }
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod) return;
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) {
+        if (DOM.undoBtn && !DOM.undoBtn.disabled) {
+          e.preventDefault();
+          undo();
+        }
+      } else if (k === "y" || (k === "z" && e.shiftKey)) {
+        if (DOM.redoBtn && !DOM.redoBtn.disabled) {
+          e.preventDefault();
+          redo();
+        }
+      }
+    });
 
     DOM.autoDetectBtn?.addEventListener("click", async () => {
       const page = PDFScan.getActivePage();
       if (!page) return;
       const src = await getRotatedSourceCanvas(page);
       const det = PDFScan.edgeDetector.detectDocumentQuad(src, 420);
+      if (PDFScan.getQuadSignature(det.quad) !== PDFScan.getQuadSignature(page.quad)) {
+        pushHistorySnapshot();
+      }
       page.quad = PDFScan.cloneQuad(det.quad);
       page.autoQuad = PDFScan.cloneQuad(det.quad);
       page.edgeConfidence = det.confidence;
@@ -863,7 +1016,11 @@
     DOM.fullPageBtn?.addEventListener("click", () => {
       const page = PDFScan.getActivePage();
       if (!page) return;
-      page.quad = PDFScan.edgeDetector.defaultInsetQuad(0.0);
+      const nextQuad = PDFScan.edgeDetector.defaultInsetQuad(0.0);
+      if (PDFScan.getQuadSignature(nextQuad) !== PDFScan.getQuadSignature(page.quad)) {
+        pushHistorySnapshot();
+      }
+      page.quad = nextQuad;
       page.edgeMethod = "manual";
       PDFScan.clearDerivedPageCache(page.id);
       invalidateExport();
@@ -945,10 +1102,16 @@
       const page = PDFScan.getActivePage();
       if (!page || !FILTER_PRESETS[filterName]) return;
 
+      const preset = FILTER_PRESETS[filterName];
+      const changed =
+        page.filter !== filterName ||
+        JSON.stringify(page.adjustments) !== JSON.stringify(preset);
+      if (changed) pushHistorySnapshot();
+
       page.filter = filterName;
-      page.adjustments = { ...FILTER_PRESETS[filterName] };
+      page.adjustments = { ...preset };
       state.defaultFilter = filterName;
-      state.defaultAdjustments = { ...FILTER_PRESETS[filterName] };
+      state.defaultAdjustments = { ...preset };
 
       syncFilterControlsFromPage(page);
       invalidateExport();
@@ -958,14 +1121,37 @@
     });
 
     // Fine-Tune Sliders
+    let sliderStartSnapshot = null;
+    let sliderStartSig = "";
+    const commitSliderHistory = () => {
+      if (!sliderStartSnapshot) return;
+      const page = PDFScan.getActivePage();
+      if (page && PDFScan.getFilterSignature(page) !== sliderStartSig) {
+        pushHistorySnapshot(sliderStartSnapshot);
+      }
+      sliderStartSnapshot = null;
+      sliderStartSig = "";
+    };
     const bindSlider = (el, key) => {
-      el?.addEventListener("input", () => {
+      if (!el) return;
+      const captureStart = () => {
+        if (sliderStartSnapshot) return;
+        const page = PDFScan.getActivePage();
+        if (!page) return;
+        sliderStartSnapshot = captureHistorySnapshot();
+        sliderStartSig = PDFScan.getFilterSignature(page);
+      };
+      el.addEventListener("pointerdown", captureStart);
+      el.addEventListener("keydown", captureStart);
+      el.addEventListener("input", () => {
+        captureStart();
         const page = PDFScan.getActivePage();
         if (!page) return;
         page.adjustments[key] = parseInt(el.value, 10) || 0;
         syncFilterControlsFromPage(page);
         schedulePreviewRefresh();
       });
+      el.addEventListener("change", commitSliderHistory);
     };
     bindSlider(DOM.shadowSlider, "shadowRemoval");
     bindSlider(DOM.contrastSlider, "contrast");
@@ -976,6 +1162,7 @@
       const btn = DOM.applyAllFiltersBtn;
       const active = PDFScan.getActivePage();
       if (!active || !btn || btn.disabled) return;
+      pushHistorySnapshot();
 
       const labelEl = btn.querySelector(".btn-label");
       const defaultLabel = labelEl ? labelEl.textContent : "Apply to All Pages";
@@ -1029,6 +1216,10 @@
     DOM.resetFiltersBtn?.addEventListener("click", async () => {
       const page = PDFScan.getActivePage();
       if (!page) return;
+      const changed =
+        page.filter !== CONSTANTS.DEFAULT_FILTER ||
+        JSON.stringify(page.adjustments) !== JSON.stringify(CONSTANTS.DEFAULT_ADJUSTMENTS);
+      if (changed) pushHistorySnapshot();
       page.filter = CONSTANTS.DEFAULT_FILTER;
       page.adjustments = { ...CONSTANTS.DEFAULT_ADJUSTMENTS };
       syncFilterControlsFromPage(page);
@@ -1073,6 +1264,7 @@
       state.pages = [];
       state.activePageId = null;
       state.compareSplitActive = false;
+      clearHistory();
       PDFScan.clearAllCaches();
       invalidateExport();
       showUploadScreen();
@@ -1099,5 +1291,9 @@
     setStageMode,
     invalidateExport,
     restoreWorkspaceFromState,
+    captureHistorySnapshot,
+    pushHistorySnapshot,
+    undo,
+    redo,
   };
 })();
