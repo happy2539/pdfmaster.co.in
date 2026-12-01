@@ -33,7 +33,7 @@
 
   function stopStream() {
     if (cam.detectTimer) {
-      clearInterval(cam.detectTimer);
+      clearTimeout(cam.detectTimer);
       cam.detectTimer = null;
     }
     if (cam.stream) {
@@ -235,15 +235,24 @@
   }
 
   function startDetectionLoop() {
-    if (cam.detectTimer) clearInterval(cam.detectTimer);
-    cam.detectTimer = setInterval(() => {
-      if (!cam.isOpen || cam.isCapturing || !DOM.cameraVideo) return;
-      if (DOM.cameraVideo.readyState < 2) return;
-      try {
-        const res = PDFScan.edgeDetector.detectDocumentQuad(DOM.cameraVideo, 260);
-        drawLiveOverlay(res);
-      } catch (_) {}
-    }, 150);
+    if (cam.detectTimer) {
+      clearTimeout(cam.detectTimer);
+      cam.detectTimer = null;
+    }
+    const tick = () => {
+      cam.detectTimer = null;
+      if (!cam.isOpen) return;
+      if (!cam.isCapturing && DOM.cameraVideo && DOM.cameraVideo.readyState >= 2) {
+        try {
+          const res = PDFScan.edgeDetector.detectDocumentQuad(DOM.cameraVideo, 260);
+          drawLiveOverlay(res);
+        } catch (_) {}
+      }
+      if (cam.isOpen) {
+        cam.detectTimer = setTimeout(tick, 150);
+      }
+    };
+    cam.detectTimer = setTimeout(tick, 150);
   }
 
   async function startCameraStream() {

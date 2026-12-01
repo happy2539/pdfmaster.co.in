@@ -73,6 +73,9 @@
   let saveTimer = null;
   const persistedBlobIds = new Set();
   let hasCleanedOrphanBlobs = false;
+  let saveInFlight = null;
+  let saveDirtyWhileInFlight = false;
+  let sessionEpoch = 0;
 
   function openDB() {
     if (dbPromise) return dbPromise;
@@ -107,8 +110,9 @@
     }, 450);
   }
 
-  async function saveSessionToDB() {
+  async function saveSessionToDBImpl() {
     if (!state.pages || !state.pages.length) return false;
+    const startEpoch = sessionEpoch;
     try {
       // Read ONLY newly added image buffers BEFORE opening transaction (prevents Safari/Firefox auto-commit)
       const activeIds = new Set();
@@ -120,12 +124,15 @@
           let bytes = p._cachedBytes;
           if (!bytes && p.rawBlob) {
             bytes = await p.rawBlob.arrayBuffer();
+            if (sessionEpoch !== startEpoch) return false;
           }
           if (bytes) {
             pendingBlobs.push({ id: p.id, bytes, page: p });
           }
         }
       }
+
+      if (sessionEpoch !== startEpoch || !state.pages || !state.pages.length) return false;
 
       const staleBlobIds = [];
       persistedBlobIds.forEach((id) => {
@@ -158,6 +165,8 @@
       };
 
       const db = await openDB();
+      if (sessionEpoch !== startEpoch) return false;
+
       const tx = db.transaction(["settings", "scan_pages"], "readwrite");
       tx.objectStore("settings").put(sessionMeta, "session");
       const pageStore = tx.objectStore("scan_pages");
@@ -192,6 +201,8 @@
         tx.onabort = () => rej(tx.error);
       });
 
+      if (sessionEpoch !== startEpoch) return false;
+
       hasCleanedOrphanBlobs = true;
       for (let i = 0; i < pendingBlobs.length; i++) {
         persistedBlobIds.add(pendingBlobs[i].id);
@@ -209,10 +220,39 @@
     }
   }
 
+  async function saveSessionToDB() {
+    if (saveInFlight) {
+      saveDirtyWhileInFlight = true;
+      return saveInFlight;
+    }
+    const runner = (async () => {
+      let ok = false;
+      do {
+        saveDirtyWhileInFlight = false;
+        ok = await saveSessionToDBImpl();
+      } while (saveDirtyWhileInFlight && state.pages && state.pages.length);
+      return ok;
+    })();
+    saveInFlight = runner;
+    try {
+      return await runner;
+    } finally {
+      if (saveInFlight === runner) {
+        saveInFlight = null;
+      }
+    }
+  }
+
   async function markConversionCompleteInDB() {
     if (saveTimer) {
       clearTimeout(saveTimer);
       saveTimer = null;
+    }
+    saveDirtyWhileInFlight = false;
+    if (saveInFlight) {
+      try {
+        await saveInFlight;
+      } catch (_) {}
     }
     try {
       const db = await openDB();
@@ -236,6 +276,13 @@
     if (saveTimer) {
       clearTimeout(saveTimer);
       saveTimer = null;
+    }
+    saveDirtyWhileInFlight = false;
+    sessionEpoch++;
+    if (saveInFlight) {
+      try {
+        await saveInFlight;
+      } catch (_) {}
     }
     persistedBlobIds.clear();
     hasCleanedOrphanBlobs = true;
@@ -312,6 +359,12 @@
         await Promise.all(blobPromises);
       }
 
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
+      saveDirtyWhileInFlight = false;
+      sessionEpoch++;
       persistedBlobIds.clear();
       hasCleanedOrphanBlobs = false;
       PDFScan.clearAllCaches();

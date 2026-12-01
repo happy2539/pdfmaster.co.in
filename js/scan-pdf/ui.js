@@ -14,12 +14,14 @@
   const cache = PDFScan.cache;
   const DOM = PDFScan.DOM;
 
-  const MAX_HISTORY = 30;
+  const MAX_HISTORY = 20;
   let sliderDebounceTimer = null;
   let dragSrcPageId = null;
   let pageSwitchSeq = 0;
   let bgCropQueue = Promise.resolve();
-  let isApplyingHistory = false;
+  let bgCropEpoch = 0;
+  const pendingBgCropIds = new Set();
+  let historyChain = Promise.resolve();
 
   /* ==========================================================================
      THEME & NAVIGATION
@@ -175,17 +177,55 @@
     return enhanced;
   }
 
+  function applyPageThumbResult(page, thumbUrl, sig) {
+    if (!page || !thumbUrl) return;
+    page.thumbUrl = thumbUrl;
+    page.appliedSig = sig;
+    const thumbImg = DOM.pagesRailList?.querySelector(`.rail-item[data-id="${page.id}"] img`);
+    if (thumbImg) {
+      thumbImg.src = thumbUrl;
+      thumbImg.dataset.thumbSig = sig || "";
+    }
+  }
+
+  function updateThumbnailFromWarped(page, warpedCanvas, maxDim = 260) {
+    if (!warpedCanvas || !warpedCanvas.width || !warpedCanvas.height) return;
+    let thumbInput = warpedCanvas;
+    let scaledCanvas = null;
+    const maxSide = Math.max(warpedCanvas.width, warpedCanvas.height);
+    if (maxDim && maxSide > maxDim) {
+      const s = maxDim / maxSide;
+      scaledCanvas = document.createElement("canvas");
+      scaledCanvas.width = Math.max(16, Math.round(warpedCanvas.width * s));
+      scaledCanvas.height = Math.max(16, Math.round(warpedCanvas.height * s));
+      const sCtx = scaledCanvas.getContext("2d", { willReadFrequently: true });
+      sCtx.imageSmoothingEnabled = true;
+      sCtx.imageSmoothingQuality = "low";
+      sCtx.drawImage(warpedCanvas, 0, 0, scaledCanvas.width, scaledCanvas.height);
+      thumbInput = scaledCanvas;
+    }
+    const enh = PDFScan.imageProcessor.enhanceScannedCanvas(thumbInput, page.filter, page.adjustments);
+    const thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enh, 220);
+    if (scaledCanvas) PDFScan.releaseCanvas(scaledCanvas);
+    PDFScan.releaseCanvas(enh);
+    if (thumbUrl) {
+      applyPageThumbResult(page, thumbUrl, PDFScan.getFilterSignature(page));
+    }
+  }
+
   /** Compute and store a refined thumbnail + signature from a rotated source canvas. */
   function updateThumbnailFromSource(page, srcCanvas, maxDim = 260) {
     const warped = PDFScan.imageProcessor.warpPerspective(srcCanvas, page.quad, maxDim);
-    const enh = PDFScan.imageProcessor.enhanceScannedCanvas(warped, page.filter, page.adjustments);
-    const thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enh, 220);
-    PDFScan.releaseCanvas(warped);
-    PDFScan.releaseCanvas(enh);
-    if (thumbUrl) {
-      page.thumbUrl = thumbUrl;
-      page.appliedSig = PDFScan.getFilterSignature(page);
+    try {
+      updateThumbnailFromWarped(page, warped, maxDim);
+    } finally {
+      PDFScan.releaseCanvas(warped);
     }
+  }
+
+  function resetBackgroundCropQueue() {
+    bgCropEpoch++;
+    pendingBgCropIds.clear();
   }
 
   /** Apply current crop/filter edits on `page` into preview cache & rail thumbnail. */
@@ -199,10 +239,7 @@
       if (PDFScan.getFilterSignature(page) !== sig) return;
       const thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enhanced, 220);
       if (thumbUrl) {
-        page.thumbUrl = thumbUrl;
-        page.appliedSig = sig;
-        const thumbImg = document.querySelector(`.rail-item[data-id="${page.id}"] img`);
-        if (thumbImg) thumbImg.src = thumbUrl;
+        applyPageThumbResult(page, thumbUrl, sig);
       }
     } catch (err) {
       console.warn("[PDFScan] Failed to apply crop on page switch:", err);
@@ -211,31 +248,66 @@
 
   /** Queue background crop/shadow processing after the newly selected page paints. */
   function enqueueBackgroundCropApply(page) {
-    if (!page) return;
-    const sig = PDFScan.getFilterSignature(page);
-    if (page.appliedSig === sig && page.thumbUrl) return;
+    if (!page || pendingBgCropIds.has(page.id)) return;
+    const enqueuedSig = PDFScan.getFilterSignature(page);
+    if (page.appliedSig === enqueuedSig && page.thumbUrl) return;
 
-    const scheduleAfterPaint =
-      typeof requestAnimationFrame === "function"
-        ? (fn) => requestAnimationFrame(() => setTimeout(fn, 0))
-        : (fn) => setTimeout(fn, 0);
+    const enqueuedEpoch = bgCropEpoch;
+    pendingBgCropIds.add(page.id);
+
+    const scheduleAfterPaint = (fn) => {
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(() => {
+          if (typeof requestIdleCallback === "function") {
+            requestIdleCallback(() => fn(), { timeout: 220 });
+          } else {
+            setTimeout(fn, 0);
+          }
+        });
+      } else {
+        setTimeout(fn, 0);
+      }
+    };
 
     bgCropQueue = bgCropQueue
       .then(
         () =>
           new Promise((resolve) => {
-            scheduleAfterPaint(async () => {
+            let deferCount = 0;
+            const runTask = async () => {
+              if (
+                bgCropEpoch !== enqueuedEpoch ||
+                !state.pages.some((p) => p.id === page.id) ||
+                PDFScan.getFilterSignature(page) !== enqueuedSig
+              ) {
+                pendingBgCropIds.delete(page.id);
+                resolve();
+                return;
+              }
+              if (
+                (PDFScan.cropEditor && typeof PDFScan.cropEditor.isDragging === "function" && PDFScan.cropEditor.isDragging()) &&
+                deferCount < 6
+              ) {
+                deferCount++;
+                setTimeout(runTask, 80);
+                return;
+              }
               try {
-                if (!state.pages.some((p) => p.id === page.id)) return;
-                await applyCropAndUpdateThumbnail(page);
-                PDFScan.storage.scheduleDBSave();
+                if (!state.isExporting) {
+                  await applyCropAndUpdateThumbnail(page);
+                  PDFScan.storage.scheduleDBSave();
+                }
               } finally {
+                pendingBgCropIds.delete(page.id);
                 resolve();
               }
-            });
+            };
+            scheduleAfterPaint(runTask);
           }),
       )
-      .catch(() => {});
+      .catch(() => {
+        pendingBgCropIds.delete(page.id);
+      });
   }
 
   function syncRailActiveCard() {
@@ -318,13 +390,26 @@
   }
 
   function clearHistory() {
+    resetBackgroundCropQueue();
     state.history.length = 0;
     state.future.length = 0;
     updateHistoryButtons();
   }
 
+  async function refreshPageThumbnailFast(page) {
+    const warpKey = `${page.id}:${page.rotation || 0}:${PDFScan.getQuadSignature(page.quad)}`;
+    const cachedWarp = lruGetCanvas(cache.warpedMap, warpKey);
+    if (cachedWarp) {
+      updateThumbnailFromWarped(page, cachedWarp, 260);
+      return;
+    }
+    const src = await getRotatedSourceCanvas(page);
+    updateThumbnailFromSource(page, src, 260);
+  }
+
   async function restoreHistorySnapshot(snap) {
     if (!snap || !Array.isArray(snap.pages)) return;
+    resetBackgroundCropQueue();
     state.pages = snap.pages.map((p) => ({
       ...p,
       quad: PDFScan.cloneQuad(p.quad),
@@ -339,8 +424,7 @@
     for (const p of state.pages) {
       if (p.appliedSig !== PDFScan.getFilterSignature(p) || !p.thumbUrl) {
         try {
-          const src = await getRotatedSourceCanvas(p);
-          updateThumbnailFromSource(p, src, 260);
+          await refreshPageThumbnailFast(p);
         } catch (_) {}
       }
     }
@@ -352,30 +436,32 @@
     PDFScan.storage.scheduleDBSave();
   }
 
-  async function undo() {
-    if (isApplyingHistory || !state.history.length) return;
-    isApplyingHistory = true;
-    try {
-      const prev = state.history.pop();
-      state.future.push(captureHistorySnapshot());
-      await restoreHistorySnapshot(prev);
-    } finally {
-      isApplyingHistory = false;
-      updateHistoryButtons();
-    }
+  function runHistoryOp(isRedo) {
+    historyChain = historyChain
+      .then(async () => {
+        const srcArr = isRedo ? state.future : state.history;
+        const dstArr = isRedo ? state.history : state.future;
+        if (!srcArr.length) return;
+        const target = srcArr.pop();
+        dstArr.push(captureHistorySnapshot());
+        updateHistoryButtons();
+        await restoreHistorySnapshot(target);
+      })
+      .catch((err) => {
+        console.warn("[PDFScan] History op failed:", err);
+      })
+      .finally(() => {
+        updateHistoryButtons();
+      });
+    return historyChain;
   }
 
-  async function redo() {
-    if (isApplyingHistory || !state.future.length) return;
-    isApplyingHistory = true;
-    try {
-      const next = state.future.pop();
-      state.history.push(captureHistorySnapshot());
-      await restoreHistorySnapshot(next);
-    } finally {
-      isApplyingHistory = false;
-      updateHistoryButtons();
-    }
+  function undo() {
+    return runHistoryOp(false);
+  }
+
+  function redo() {
+    return runHistoryOp(true);
   }
 
   /* ==========================================================================
@@ -550,8 +636,13 @@
     if (DOM.previewStageWrap) DOM.previewStageWrap.style.display = isCrop ? "none" : "flex";
 
     if (isCrop) {
+      PDFScan.releaseCanvas(DOM.previewCanvas);
+      PDFScan.releaseCanvas(DOM.compareOriginalCanvas);
       await PDFScan.cropEditor.loadPageIntoCropEditor(page);
     } else {
+      if (PDFScan.cropEditor && typeof PDFScan.cropEditor.releaseDisplayCache === "function") {
+        PDFScan.cropEditor.releaseDisplayCache();
+      }
       await renderPreviewStage(page);
     }
   }
@@ -589,13 +680,13 @@
         wrap.style.height = cssH + "px";
       }
 
-      // Update active page rail thumbnail from refined output
-      const thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enhanced, 220);
-      if (thumbUrl) {
-        page.thumbUrl = thumbUrl;
-        page.appliedSig = PDFScan.getFilterSignature(page);
-        const thumbImg = document.querySelector(`.rail-item[data-id="${page.id}"] img`);
-        if (thumbImg) thumbImg.src = thumbUrl;
+      // Update active page rail thumbnail only if signature changed or thumbnail is missing
+      const currentSig = PDFScan.getFilterSignature(page);
+      if (page.appliedSig !== currentSig || !page.thumbUrl) {
+        const thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enhanced, 220);
+        if (thumbUrl) {
+          applyPageThumbResult(page, thumbUrl, currentSig);
+        }
       }
 
       // Render Before/After original comparison overlay if toggled on
@@ -618,7 +709,11 @@
     btn?.classList.toggle("active", active);
     origCanvas.style.display = active ? "block" : "none";
     line.style.display = active ? "flex" : "none";
-    if (!active) return;
+    if (!active) {
+      PDFScan.releaseCanvas(origCanvas);
+      origCanvas.style.clipPath = "";
+      return;
+    }
 
     const warped = await getWarpedPreviewCanvas(page);
     origCanvas.style.width = cssW + "px";
@@ -648,6 +743,39 @@
   function renderPagesRail() {
     const list = DOM.pagesRailList;
     if (!list) return;
+
+    const existing = list.children;
+    if (existing.length === state.pages.length && state.pages.length > 0) {
+      let sameOrder = true;
+      for (let i = 0; i < state.pages.length; i++) {
+        if (existing[i].dataset.id !== state.pages[i].id) {
+          sameOrder = false;
+          break;
+        }
+      }
+      if (sameOrder) {
+        const lastIdx = state.pages.length - 1;
+        for (let i = 0; i < state.pages.length; i++) {
+          const page = state.pages[i];
+          const card = existing[i];
+          card.classList.toggle("active", page.id === state.activePageId);
+          const numEl = card.querySelector(".rail-num");
+          if (numEl) numEl.textContent = String(i + 1);
+          const upBtn = card.querySelector(".move-up");
+          if (upBtn) upBtn.disabled = i === 0;
+          const dnBtn = card.querySelector(".move-down");
+          if (dnBtn) dnBtn.disabled = i === lastIdx;
+          const img = card.querySelector("img");
+          const sigKey = page.appliedSig || page.thumbUrl || "";
+          if (img && page.thumbUrl && img.dataset.thumbSig !== sigKey) {
+            img.src = page.thumbUrl;
+            img.dataset.thumbSig = sigKey;
+          }
+        }
+        return;
+      }
+    }
+
     list.innerHTML = "";
 
     state.pages.forEach((page, idx) => {
@@ -661,7 +789,10 @@
       const img = document.createElement("img");
       img.alt = `Scanned Page ${idx + 1}`;
       img.loading = "lazy";
-      if (page.thumbUrl) img.src = page.thumbUrl;
+      if (page.thumbUrl) {
+        img.src = page.thumbUrl;
+        img.dataset.thumbSig = page.appliedSig || page.thumbUrl;
+      }
       imgWrap.appendChild(img);
 
       const badge = document.createElement("span");
@@ -794,7 +925,8 @@
     const nextRot = ((prevRot + deltaDeg) % 360 + 360) % 360;
     const prevKey = `${page.id}:${prevRot}`;
     const nextKey = `${page.id}:${nextRot}`;
-    const prevCanvas = cache.sourceMap.get(prevKey);
+    const prevCanvas = lruGetCanvas(cache.sourceMap, prevKey);
+    const existingNext = lruGetCanvas(cache.sourceMap, nextKey);
 
     page.rotation = nextRot;
     page.quad = PDFScan.imageProcessor.rotateNormalizedQuad(page.quad, deltaDeg);
@@ -802,12 +934,18 @@
       page.autoQuad = PDFScan.imageProcessor.rotateNormalizedQuad(page.autoQuad, deltaDeg);
     }
 
-    const existingNext = lruGetCanvas(cache.sourceMap, nextKey);
     if (existingNext) {
+      // Drop stale rotations so each page occupies at most one slot in sourceMap
       PDFScan.clearDerivedPageCache(page.id);
-    } else if (prevCanvas && prevCanvas.width && prevCanvas.height) {
+      for (const [k, v] of Array.from(cache.sourceMap.entries())) {
+        if (k.startsWith(page.id + ":") && k !== nextKey) {
+          cache.sourceMap.delete(k);
+          PDFScan.releaseCanvas(v);
+        }
+      }
+    } else if (prevCanvas) {
       const rotated = PDFScan.imageProcessor.rotateCanvas(prevCanvas, deltaDeg);
-      PDFScan.clearDerivedPageCache(page.id);
+      PDFScan.clearPageCache(page.id);
       PDFScan.lruSet(cache.sourceMap, nextKey, rotated);
     } else {
       PDFScan.clearPageCache(page.id);
@@ -815,18 +953,13 @@
 
     invalidateExport();
 
-    // Update thumbnail cleanly (and refresh card image in-place without rebuilding rail DOM)
+    // Update thumbnail cleanly (and refresh rail in-place without rebuilding DOM)
     try {
       const src = await getRotatedSourceCanvas(page);
       updateThumbnailFromSource(page, src, 260);
     } catch (_) {}
 
-    const thumbImg = DOM.pagesRailList?.querySelector(`.rail-item[data-id="${page.id}"] img`);
-    if (thumbImg && page.thumbUrl) {
-      thumbImg.src = page.thumbUrl;
-    } else {
-      renderPagesRail();
-    }
+    renderPagesRail();
     if (state.activePageId === page.id) {
       await renderActivePageStage();
     }
@@ -841,12 +974,17 @@
     } else {
       clearHistory();
     }
+    pendingBgCropIds.delete(pageId);
     state.pages.splice(idx, 1);
     PDFScan.clearPageCache(pageId);
     invalidateExport();
 
     if (!state.pages.length) {
       state.activePageId = null;
+      resetBackgroundCropQueue();
+      PDFScan.clearAllCaches();
+      PDFScan.releaseCanvas(DOM.previewCanvas);
+      PDFScan.releaseCanvas(DOM.compareOriginalCanvas);
       showUploadScreen();
       await PDFScan.storage.clearSessionFromDB();
       PDFScan.storage.showToast("All pages cleared.", "info");
@@ -1114,10 +1252,13 @@
 
     if (DOM.compareSplitLine) {
       let draggingSplit = false;
-      const updateFromClientX = (clientX) => {
-        const wrap = DOM.previewCanvasWrap;
-        if (!wrap) return;
-        const rect = wrap.getBoundingClientRect();
+      let splitWrapRect = null;
+      let splitRafId = 0;
+      let pendingClientX = 0;
+
+      const applyClientX = (clientX) => {
+        const rect = splitWrapRect && splitWrapRect.width > 0 ? splitWrapRect : DOM.previewCanvasWrap?.getBoundingClientRect();
+        if (!rect) return;
         state.compareSplitPos = Math.max(
           0.05,
           Math.min(0.95, (clientX - rect.left) / Math.max(1, rect.width)),
@@ -1127,15 +1268,26 @@
 
       DOM.compareSplitLine.addEventListener("pointerdown", (e) => {
         draggingSplit = true;
+        splitWrapRect = DOM.previewCanvasWrap ? DOM.previewCanvasWrap.getBoundingClientRect() : null;
         DOM.compareSplitLine.setPointerCapture(e.pointerId);
         e.preventDefault();
       });
       DOM.compareSplitLine.addEventListener("pointermove", (e) => {
         if (!draggingSplit) return;
-        updateFromClientX(e.clientX);
+        pendingClientX = e.clientX;
+        if (splitRafId) return;
+        splitRafId = requestAnimationFrame(() => {
+          splitRafId = 0;
+          if (draggingSplit) applyClientX(pendingClientX);
+        });
       });
       const stopSplit = () => {
         draggingSplit = false;
+        splitWrapRect = null;
+        if (splitRafId) {
+          cancelAnimationFrame(splitRafId);
+          splitRafId = 0;
+        }
       };
       DOM.compareSplitLine.addEventListener("pointerup", stopSplit);
       DOM.compareSplitLine.addEventListener("pointercancel", stopSplit);
@@ -1233,20 +1385,24 @@
       try {
         await yieldToPaint();
         const total = state.pages.length;
+        const validPreviewKeys = new Set();
         for (let i = 0; i < total; i++) {
           const p = state.pages[i];
           if (total > 1) setLabel(`Applying ${i + 1}/${total}…`);
           p.filter = active.filter;
           p.adjustments = { ...active.adjustments };
-          // Update thumbnails for all pages
+          validPreviewKeys.add(`${p.id}:${PDFScan.getFilterSignature(p)}`);
           try {
-            const src = await getRotatedSourceCanvas(p);
-            updateThumbnailFromSource(p, src, 260);
+            await refreshPageThumbnailFast(p);
           } catch (_) {}
           if (i < total - 1) await yieldToPaint();
         }
-        for (const v of cache.previewMap.values()) PDFScan.releaseCanvas(v);
-        cache.previewMap.clear();
+        for (const [k, v] of Array.from(cache.previewMap.entries())) {
+          if (!validPreviewKeys.has(k)) {
+            cache.previewMap.delete(k);
+            PDFScan.releaseCanvas(v);
+          }
+        }
         invalidateExport();
         renderPagesRail();
         if (state.stageMode === "preview") await renderActivePageStage();
@@ -1313,6 +1469,8 @@
       state.compareSplitActive = false;
       clearHistory();
       PDFScan.clearAllCaches();
+      PDFScan.releaseCanvas(DOM.previewCanvas);
+      PDFScan.releaseCanvas(DOM.compareOriginalCanvas);
       invalidateExport();
       showUploadScreen();
       await PDFScan.storage.clearSessionFromDB();

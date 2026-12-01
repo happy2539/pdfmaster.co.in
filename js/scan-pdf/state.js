@@ -108,6 +108,9 @@
 
   function clearAllCaches() {
     clearPageCache(null);
+    if (PDFScan.cropEditor && typeof PDFScan.cropEditor.reset === "function") {
+      PDFScan.cropEditor.reset();
+    }
   }
 
   function getActivePage() {

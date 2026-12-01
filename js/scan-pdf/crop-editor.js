@@ -647,6 +647,33 @@
     });
   }
 
+  function releaseDisplayCache() {
+    if (editor.displayCanvas) {
+      PDFScan.releaseCanvas(editor.displayCanvas);
+    }
+    editor.displayCanvas = null;
+    editor.displaySrc = null;
+    editor.displayW = 0;
+    editor.displayH = 0;
+  }
+
+  function reset() {
+    releaseDisplayCache();
+    editor.sourceCanvas = null;
+    editor.activeHandle = null;
+    editor.dragStartPointer = null;
+    editor.dragStartQuad = null;
+    editor.dragStartSnapshot = null;
+    editor.lastNudgeMeta = null;
+    editor.cssW = 0;
+    editor.cssH = 0;
+    editor.imgW = 0;
+    editor.imgH = 0;
+    if (DOM.cropCanvas) {
+      PDFScan.releaseCanvas(DOM.cropCanvas);
+    }
+  }
+
   async function loadPageIntoCropEditor(page) {
     if (!page) return;
     const srcCanvas = await PDFScan.ui.getRotatedSourceCanvas(page);
@@ -661,5 +688,8 @@
     resizeCanvasToStage,
     render,
     toNormalized,
+    releaseDisplayCache,
+    reset,
+    isDragging: () => Boolean(editor.activeHandle),
   };
 })();

@@ -61,17 +61,33 @@
 
   async function renderPageForExport(page, maxDim) {
     const { decodeBlobToCanvas, warpPerspective, enhanceScannedCanvas } = PDFScan.imageProcessor;
-    const { canvas: srcCanvas } = await decodeBlobToCanvas(page.rawBlob, page.rotation || 0, maxDim);
+    const cacheKey = `${page.id}:${page.rotation || 0}`;
+    const cachedSrc = PDFScan.cache && PDFScan.cache.sourceMap ? PDFScan.cache.sourceMap.get(cacheKey) : null;
+    const rawMaxDim = Math.max(page.width || 0, page.height || 0);
+    const hasUsableCached = Boolean(
+      cachedSrc &&
+        cachedSrc.width > 0 &&
+        cachedSrc.height > 0 &&
+        Math.max(cachedSrc.width, cachedSrc.height) >= Math.min(maxDim, rawMaxDim),
+    );
+
+    let srcCanvas = hasUsableCached ? cachedSrc : null;
+    const borrowedFromCache = Boolean(srcCanvas);
+    if (!srcCanvas) {
+      const decoded = await decodeBlobToCanvas(page.rawBlob, page.rotation || 0, maxDim);
+      srcCanvas = decoded.canvas;
+    }
+
     let warped = null;
     let enhanced = null;
     try {
       warped = warpPerspective(srcCanvas, page.quad, maxDim);
-      PDFScan.releaseCanvas(srcCanvas);
+      if (!borrowedFromCache) PDFScan.releaseCanvas(srcCanvas);
       enhanced = enhanceScannedCanvas(warped, page.filter, page.adjustments);
       PDFScan.releaseCanvas(warped);
       return enhanced;
     } catch (err) {
-      PDFScan.releaseCanvas(srcCanvas);
+      if (!borrowedFromCache) PDFScan.releaseCanvas(srcCanvas);
       PDFScan.releaseCanvas(warped);
       PDFScan.releaseCanvas(enhanced);
       throw err;
