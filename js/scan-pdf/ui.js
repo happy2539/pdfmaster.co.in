@@ -22,6 +22,7 @@
   let bgCropEpoch = 0;
   const pendingBgCropIds = new Set();
   let historyChain = Promise.resolve();
+  let rotateChain = Promise.resolve();
 
   /* ==========================================================================
      THEME & NAVIGATION
@@ -165,7 +166,10 @@
     const key = `${page.id}:${page.rotation || 0}:${quadSig}`;
     const hit = lruGetCanvas(cache.warpedMap, key);
     if (hit) return hit;
-    const srcCanvas = await getRotatedSourceCanvas(page);
+    let srcCanvas = await getRotatedSourceCanvas(page);
+    if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) {
+      srcCanvas = await getRotatedSourceCanvas(page);
+    }
     const warped = PDFScan.imageProcessor.warpPerspective(
       srcCanvas,
       page.quad,
@@ -248,7 +252,9 @@
     if (page.appliedSig === sig && page.thumbUrl) return;
     try {
       const enhanced = await getEnhancedPreviewCanvas(page);
-      if (!state.pages.some((p) => p.id === page.id)) return;
+      if (!state.pages.some((p) => p.id === page.id) || !enhanced || !enhanced.width || !enhanced.height) {
+        return;
+      }
       if (PDFScan.getFilterSignature(page) !== sig) return;
       const thumbUrl = PDFScan.imageProcessor.generateThumbnailDataUrl(enhanced, 220);
       if (thumbUrl) {
@@ -667,6 +673,9 @@
     state.isProcessingPage = true;
     try {
       const enhanced = await getEnhancedPreviewCanvas(page);
+      if (!state.pages.some((p) => p.id === page.id) || !enhanced || !enhanced.width || !enhanced.height) {
+        return;
+      }
       const wrap = DOM.previewCanvasWrap;
       const stageRect = DOM.previewStageWrap
         ? DOM.previewStageWrap.getBoundingClientRect()
@@ -934,54 +943,61 @@
     PDFScan.storage.scheduleDBSave();
   }
 
-  async function rotatePage(pageId, deltaDeg) {
-    const page = state.pages.find((p) => p.id === pageId);
-    if (!page) return;
-    pushHistorySnapshot();
+  function rotatePage(pageId, deltaDeg) {
+    rotateChain = rotateChain
+      .then(async () => {
+        const page = state.pages.find((p) => p.id === pageId);
+        if (!page) return;
+        pushHistorySnapshot();
 
-    const prevRot = page.rotation || 0;
-    const nextRot = ((prevRot + deltaDeg) % 360 + 360) % 360;
-    const prevKey = `${page.id}:${prevRot}`;
-    const nextKey = `${page.id}:${nextRot}`;
-    const prevCanvas = lruGetCanvas(cache.sourceMap, prevKey);
-    const existingNext = lruGetCanvas(cache.sourceMap, nextKey);
+        const prevRot = page.rotation || 0;
+        const nextRot = ((prevRot + deltaDeg) % 360 + 360) % 360;
+        const prevKey = `${page.id}:${prevRot}`;
+        const nextKey = `${page.id}:${nextRot}`;
+        const prevCanvas = lruGetCanvas(cache.sourceMap, prevKey);
+        const existingNext = lruGetCanvas(cache.sourceMap, nextKey);
 
-    page.rotation = nextRot;
-    page.quad = PDFScan.imageProcessor.rotateNormalizedQuad(page.quad, deltaDeg);
-    if (page.autoQuad) {
-      page.autoQuad = PDFScan.imageProcessor.rotateNormalizedQuad(page.autoQuad, deltaDeg);
-    }
-
-    if (existingNext) {
-      // Drop stale rotations so each page occupies at most one slot in sourceMap
-      PDFScan.clearDerivedPageCache(page.id);
-      for (const [k, v] of Array.from(cache.sourceMap.entries())) {
-        if (k.startsWith(page.id + ":") && k !== nextKey) {
-          cache.sourceMap.delete(k);
-          PDFScan.releaseCanvas(v);
+        page.rotation = nextRot;
+        page.quad = PDFScan.imageProcessor.rotateNormalizedQuad(page.quad, deltaDeg);
+        if (page.autoQuad) {
+          page.autoQuad = PDFScan.imageProcessor.rotateNormalizedQuad(page.autoQuad, deltaDeg);
         }
-      }
-    } else if (prevCanvas) {
-      const rotated = PDFScan.imageProcessor.rotateCanvas(prevCanvas, deltaDeg);
-      PDFScan.clearPageCache(page.id);
-      PDFScan.lruSet(cache.sourceMap, nextKey, rotated);
-    } else {
-      PDFScan.clearPageCache(page.id);
-    }
 
-    invalidateExport();
+        if (existingNext) {
+          // Drop stale rotations so each page occupies at most one slot in sourceMap
+          PDFScan.clearDerivedPageCache(page.id);
+          for (const [k, v] of Array.from(cache.sourceMap.entries())) {
+            if (k.startsWith(page.id + ":") && k !== nextKey) {
+              cache.sourceMap.delete(k);
+              PDFScan.releaseCanvas(v);
+            }
+          }
+        } else if (prevCanvas) {
+          const rotated = PDFScan.imageProcessor.rotateCanvas(prevCanvas, deltaDeg);
+          PDFScan.clearPageCache(page.id);
+          PDFScan.lruSet(cache.sourceMap, nextKey, rotated);
+        } else {
+          PDFScan.clearPageCache(page.id);
+        }
 
-    // Update thumbnail cleanly (and refresh rail in-place without rebuilding DOM)
-    try {
-      const src = await getRotatedSourceCanvas(page);
-      updateThumbnailFromSource(page, src, 260);
-    } catch (_) {}
+        invalidateExport();
 
-    renderPagesRail();
-    if (state.activePageId === page.id) {
-      await renderActivePageStage();
-    }
-    PDFScan.storage.scheduleDBSave();
+        // Update thumbnail cleanly (and refresh rail in-place without rebuilding DOM)
+        try {
+          const src = await getRotatedSourceCanvas(page);
+          updateThumbnailFromSource(page, src, 260);
+        } catch (_) {}
+
+        renderPagesRail();
+        if (state.activePageId === page.id) {
+          await renderActivePageStage();
+        }
+        PDFScan.storage.scheduleDBSave();
+      })
+      .catch((err) => {
+        console.warn("[PDFScan] Rotate op failed:", err);
+      });
+    return rotateChain;
   }
 
   async function deletePage(pageId) {
