@@ -1465,6 +1465,10 @@ header nav {
   pointer-events: none;
 }
 
+.camera-modal.active ~ .toast-container {
+  bottom: 122px;
+}
+
 .toast {
   background: var(--surface);
   color: var(--text);
@@ -1846,5 +1850,9 @@ header nav {
     left: 14px;
     right: 14px;
     bottom: 14px;
+  }
+
+  .camera-modal.active ~ .toast-container {
+    bottom: 114px;
   }
 }
