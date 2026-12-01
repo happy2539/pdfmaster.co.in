@@ -102,13 +102,26 @@
       });
     }
 
-    // FAQ accordion
+    // FAQ accordion (accessible click + keyboard toggle)
+    const toggleFaqItem = (q) => {
+      const item = q.parentElement;
+      const wasOpen = item.classList.contains("open");
+      document.querySelectorAll(".faq-item.open").forEach((el) => {
+        el.classList.remove("open");
+        el.querySelector(".faq-q")?.setAttribute("aria-expanded", "false");
+      });
+      if (!wasOpen) {
+        item.classList.add("open");
+        q.setAttribute("aria-expanded", "true");
+      }
+    };
     document.querySelectorAll(".faq-q").forEach((q) => {
-      q.addEventListener("click", () => {
-        const item = q.parentElement;
-        const wasOpen = item.classList.contains("open");
-        document.querySelectorAll(".faq-item.open").forEach((el) => el.classList.remove("open"));
-        if (!wasOpen) item.classList.add("open");
+      q.addEventListener("click", () => toggleFaqItem(q));
+      q.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleFaqItem(q);
+        }
       });
     });
 
@@ -630,6 +643,8 @@
     const isCrop = state.stageMode === "crop";
     DOM.modeCropBtn?.classList.toggle("active", isCrop);
     DOM.modePreviewBtn?.classList.toggle("active", !isCrop);
+    DOM.modeCropBtn?.setAttribute("aria-selected", String(isCrop));
+    DOM.modePreviewBtn?.setAttribute("aria-selected", String(!isCrop));
 
     if (DOM.cropStageWrap) DOM.cropStageWrap.style.display = isCrop ? "flex" : "none";
     if (DOM.cropToolbar) DOM.cropToolbar.style.display = isCrop ? "flex" : "none";
@@ -1603,10 +1618,16 @@
       PDFScan.storage.showToast("Scanner workspace reset.", "info");
     });
 
+    let resizePreviewTimer = null;
     window.addEventListener("resize", () => {
-      if (state.stageMode === "preview" && state.pages.length) {
-        renderActivePageStage();
-      }
+      if (state.stageMode !== "preview" || !state.pages.length) return;
+      if (resizePreviewTimer) clearTimeout(resizePreviewTimer);
+      resizePreviewTimer = setTimeout(() => {
+        resizePreviewTimer = null;
+        if (state.stageMode === "preview" && state.pages.length) {
+          renderActivePageStage();
+        }
+      }, 120);
     });
   }
 

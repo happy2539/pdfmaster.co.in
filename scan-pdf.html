@@ -70,10 +70,10 @@
     </script>
     <!-- End Google Tag Manager -->
 
-    <title>Scan PDF Online Free – Document Scanner, Edge Crop &amp; Shadow Remover | PDFMaster</title>
+    <title>Scan PDF Free – Doc Scanner &amp; Shadow Remover | PDFMaster</title>
     <meta
       name="description"
-      content="Scan documents to PDF online free like a pro Doc Scanner app. Auto-detect page edges, fine-tune 4-corner crop with zoom loupe, remove shadows, and export multi-page PDF privately."
+      content="Scan documents to PDF free in your browser. Auto-detect page edges, refine corners with a zoom loupe, remove shadows, and export multi-page A4 PDFs privately."
     />
     <meta
       name="keywords"
@@ -92,21 +92,23 @@
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Scan PDF Online Free – Document Scanner &amp; Shadow Remover | PDFMaster" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Scan PDF Free – Doc Scanner &amp; Shadow Remover | PDFMaster" />
     <meta
       property="og:description"
-      content="Snap or upload document photos, auto-detect &amp; refine page corners, strip shadows, and generate crisp multi-page scanned PDFs 100% locally in your browser."
+      content="Snap or upload document photos, auto-detect &amp; refine page corners, strip shadows, and generate crisp multi-page A4 PDFs locally."
     />
     <meta property="og:url" content="https://pdfmaster.co.in/scan-pdf" />
     <meta property="og:site_name" content="PDFMaster" />
     <meta property="og:image" content="https://pdfmaster.co.in/assets/og-image/photo-to-pdf.jpg" />
+    <meta property="og:image:alt" content="PDFMaster Scan PDF document scanner and shadow removal studio" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Scan PDF Online Free – Doc Scanner &amp; Shadow Remover | PDFMaster" />
+    <meta name="twitter:title" content="Scan PDF Free – Doc Scanner &amp; Shadow Remover | PDFMaster" />
     <meta
       name="twitter:description"
-      content="Turn camera photos into clean, perspective-corrected, shadow-free scanned PDFs directly in your browser. Zero server uploads."
+      content="Turn camera photos into clean, perspective-corrected, shadow-free A4 PDFs directly in your browser. Zero server uploads."
     />
     <meta name="twitter:image" content="https://pdfmaster.co.in/assets/og-image/photo-to-pdf.jpg" />
 
@@ -115,7 +117,7 @@
 
     <!-- Stylesheets -->
     <link rel="stylesheet" href="/css/universal-popup.css" />
-    <link rel="stylesheet" href="/css/scan-pdf.css?v=2.0" />
+    <link rel="stylesheet" href="/css/scan-pdf.css?v=2.1" />
     <link rel="stylesheet" href="/css/festival-theme.css" />
     <link rel="stylesheet" href="/css/categorized-footer.css" />
 
@@ -222,7 +224,7 @@
                 "@type": "HowToStep",
                 "position": 4,
                 "name": "Download Refined Scan PDF",
-                "text": "Arrange multiple scanned pages in order, choose A4, Letter, or Auto Fit, and click Save & Download PDF to export instantly on-device."
+                "text": "Arrange multiple scanned pages in order and click Save & Download PDF to export a clean A4 multi-page PDF instantly on-device."
               }
             ]
           },
@@ -642,15 +644,15 @@
             <!-- Center: Interactive Edge Crop & Refined Output Stage -->
             <section class="editor-stage" aria-label="Document crop and enhancement stage">
               <div class="stage-header">
-                <div class="stage-mode-tabs" role="tablist">
-                  <button type="button" class="mode-tab active" id="modeCropBtn" role="tab">
+                <div class="stage-mode-tabs" role="tablist" aria-label="Scanner workspace view">
+                  <button type="button" class="mode-tab active" id="modeCropBtn" role="tab" aria-selected="true" aria-controls="cropStageWrap">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                       <path d="M6 2v14a2 2 0 0 0 2 2h14" />
                       <path d="M18 22V8a2 2 0 0 0-2-2H2" />
                     </svg>
                     1. Mark Page Edges
                   </button>
-                  <button type="button" class="mode-tab" id="modePreviewBtn" role="tab">
+                  <button type="button" class="mode-tab" id="modePreviewBtn" role="tab" aria-selected="false" aria-controls="previewStageWrap">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                       <polyline points="14 2 14 8 20 8" />
@@ -945,7 +947,7 @@
           <div class="step-card">
             <span class="step-number">04</span>
             <h3>Order Pages &amp; Save PDF</h3>
-            <p>Drag page thumbnails into order, choose A4, Letter, or Auto Fit, and download your multi-page scanned PDF with zero server uploads.</p>
+            <p>Drag page thumbnails or use arrow buttons to reorder pages, then download your clean A4 multi-page PDF with zero server uploads.</p>
           </div>
         </div>
       </div>
@@ -1095,7 +1097,7 @@
 
         <div class="faq-grid">
           <div class="faq-item open">
-            <div class="faq-q">
+            <div class="faq-q" role="button" tabindex="0" aria-expanded="true">
               <span>How does PDFMaster automatically guess page edges?</span>
               <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
             </div>
@@ -1105,7 +1107,7 @@
           </div>
 
           <div class="faq-item">
-            <div class="faq-q">
+            <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
               <span>Can I overwrite the guessed page corners if I want tighter alignment?</span>
               <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
             </div>
@@ -1115,7 +1117,7 @@
           </div>
 
           <div class="faq-item">
-            <div class="faq-q">
+            <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
               <span>How does shadow removal work without erasing colored ink or stamps?</span>
               <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
             </div>
@@ -1125,7 +1127,7 @@
           </div>
 
           <div class="faq-item">
-            <div class="faq-q">
+            <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
               <span>Are my scanned documents ever sent to any server?</span>
               <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
             </div>
@@ -1135,12 +1137,22 @@
           </div>
 
           <div class="faq-item">
-            <div class="faq-q">
+            <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
               <span>Can I scan multiple pages into one PDF and make it searchable?</span>
               <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
             </div>
             <div class="faq-a">
               Yes! Add as many photos or camera shots as you need, drag them to reorder, and export a single multi-page PDF. Need selectable Ctrl+F text afterwards? Pass your finished PDF into our <a href="/ocr-pdf" style="color: var(--accent); text-decoration: underline;">OCR PDF tool</a>.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+              <span>What if my browser blocks live camera access?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
+            </div>
+            <div class="faq-a">
+              If live camera permission is denied or unavailable on a desktop device, click Device Camera to launch your phone's native camera app directly, or drop and upload saved photos from your device.
             </div>
           </div>
         </div>
@@ -1354,7 +1366,6 @@
     <script src="/js/scan-pdf/pdf-exporter.js" defer></script>
     <script src="/js/scan-pdf/ui.js" defer></script>
     <script src="/js/scan-pdf/main.js" defer></script>
-    <script src="/js/scan-pdf.js" defer></script>
     <script src="/js/festival-theme.js" defer></script>
   </body>
 </html>
