@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v85";
+const CACHE_VERSION = "v86";
 const CACHE_PREFIX = "pdfmaster-";
 
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
@@ -80,12 +80,14 @@ const PRECACHE_URLS = [
   "/blog/css/convert-handwritten-notes.css",
   "/blog/css/how-to-add-watermark-to-pdf-online-free.css",
   "/blog/css/how-to-convert-pdf-to-image-online-free.css",
+  "/blog/css/on-device-pdf-tools-vs-cloud-pdf-sites.css",
   "/blog/css/pdf-metadata-guide.css",
   "/blog/css/pdf-to-image-quality-guide.css",
   "/blog/css/photo-to-pdf-mobile-guide.css",
   "/blog/js/convert-handwritten-notes.js",
   "/blog/js/how-to-add-watermark-to-pdf-online-free.js",
   "/blog/js/how-to-convert-pdf-to-image-online-free.js",
+  "/blog/js/on-device-pdf-tools-vs-cloud-pdf-sites.js",
   "/blog/js/pdf-metadata-guide.js",
   "/blog/js/pdf-to-image-quality-guide.js",
   "/blog/js/photo-to-pdf-mobile-guide.js",
