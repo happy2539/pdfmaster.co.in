@@ -56,15 +56,24 @@
 
     <meta name="google-adsense-account" content="ca-pub-9223989888558332" />
 
-    <!-- Scrub ?verify= token from URL before third-party analytics load -->
+    <!-- Scrub ?verify= and ?unsub= tokens from URL before third-party analytics load -->
     <script>
       (function () {
         try {
           var params = new URLSearchParams(window.location.search);
-          var token = params.get("verify");
-          if (token) {
-            window.__pdfmasterVerifyToken = token;
-            params.delete("verify");
+          var changed = false;
+          [
+            ["verify", "__pdfmasterVerifyToken"],
+            ["unsub", "__pdfmasterUnsubToken"],
+          ].forEach(function (pair) {
+            var token = params.get(pair[0]);
+            if (token) {
+              window[pair[1]] = token;
+              params.delete(pair[0]);
+              changed = true;
+            }
+          });
+          if (changed) {
             var qs = params.toString();
             var clean =
               window.location.pathname +
@@ -712,6 +721,22 @@
             <div class="status-icon-wrap" id="verifyIconWrap" aria-hidden="true">
               <div class="status-spinner" id="verifySpinner"></div>
               <svg
+                id="verifyOkIcon"
+                hidden
+                xmlns="http://www.w3.org/2000/svg"
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+              <svg
                 id="verifyErrIcon"
                 hidden
                 xmlns="http://www.w3.org/2000/svg"
@@ -737,9 +762,18 @@
               Please wait a moment while we verify your link and activate your
               subscription.
             </p>
+            <div class="status-note" id="verifyStatusNote" hidden></div>
             <div class="status-actions" id="verifyStatusActions" hidden>
+              <a
+                href="/"
+                class="submit-btn"
+                id="exploreToolsBtn"
+                hidden
+              >
+                <span class="btn-text">Explore Free PDF Tools</span>
+              </a>
               <button type="button" class="submit-btn" id="retryVerifyBtn">
-                <span class="btn-text">Try Verification Again</span>
+                <span class="btn-text" id="retryVerifyBtnText">Try Verification Again</span>
               </button>
               <button
                 type="button"
@@ -1065,7 +1099,7 @@
       </svg>
     </button>
 
-    <script src="js/subscribe.js?v=34"></script>
+    <script src="js/subscribe.js?v=35"></script>
       <script src=/js/festival-theme.js defer></script>
   </body>
 </html>

@@ -548,6 +548,10 @@ input.error {
   padding: 12px 4px 4px;
 }
 .status-panel[hidden],
+.status-actions[hidden],
+.status-note[hidden],
+.submit-btn[hidden],
+.btn-secondary-outline[hidden],
 #subscribeFormPanel[hidden] {
   display: none;
 }
@@ -566,6 +570,16 @@ input.error {
 .status-icon-wrap.is-error {
   background: rgba(232, 55, 42, 0.1);
 }
+.status-icon-wrap.is-success {
+  background: rgba(46, 125, 50, 0.12);
+  border-color: rgba(46, 125, 50, 0.28);
+  color: #2e7d32;
+}
+[data-theme="dark"] .status-icon-wrap.is-success {
+  background: rgba(102, 187, 106, 0.14);
+  border-color: rgba(102, 187, 106, 0.3);
+  color: #66bb6a;
+}
 .status-badge {
   display: inline-block;
   background: var(--pill-bg);
@@ -579,6 +593,19 @@ input.error {
   border-radius: 50px;
   border: 1px solid rgba(232, 55, 42, 0.18);
   margin-bottom: 14px;
+}
+.status-badge.is-success {
+  background: rgba(46, 125, 50, 0.12);
+  border-color: rgba(46, 125, 50, 0.28);
+  color: #2e7d32;
+}
+[data-theme="dark"] .status-badge.is-success {
+  background: rgba(102, 187, 106, 0.14);
+  border-color: rgba(102, 187, 106, 0.3);
+  color: #66bb6a;
+}
+a.submit-btn {
+  text-decoration: none;
 }
 .status-title {
   font-family: var(--font-head);

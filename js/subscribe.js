@@ -54,6 +54,7 @@ btt.addEventListener("click", () =>
 const WORKER_BASE_URL = "https://email-collector.gamingwithhappy39.workers.dev";
 const SUBSCRIBE_ENDPOINT = `${WORKER_BASE_URL}/subscribe`;
 const VERIFY_ENDPOINT = `${WORKER_BASE_URL}/verify`;
+const UNSUBSCRIBE_ENDPOINT = `${WORKER_BASE_URL}/unsubscribe`;
 
 const formPanel = document.getElementById("subscribeFormPanel");
 const pendingPanel = document.getElementById("pendingVerifyPanel");
@@ -179,76 +180,105 @@ window.addEventListener("pageshow", () => {
   if (hpEl) hpEl.value = "";
 });
 
-// ===== EMAIL VERIFICATION HANDLER (WHEN CLICKING EMAIL BUTTON) =====
-let inMemoryVerifyToken = "";
+// ===== VERIFICATION & UNSUBSCRIBE HANDLER (WHEN CLICKING EMAIL LINKS) =====
+const tokenMemory = { verify: "", unsub: "" };
+let activeRetryFlow = "";
 
-function extractVerifyTokenFromPage() {
-  if (window.__pdfmasterVerifyToken) {
-    inMemoryVerifyToken = String(window.__pdfmasterVerifyToken).trim();
+function extractTokenFromPage(paramName, globalKey, memKey) {
+  if (window[globalKey]) {
+    tokenMemory[memKey] = String(window[globalKey]).trim();
     try {
-      delete window.__pdfmasterVerifyToken;
+      delete window[globalKey];
     } catch (_) {
-      window.__pdfmasterVerifyToken = "";
+      window[globalKey] = "";
     }
-    return inMemoryVerifyToken;
+    return tokenMemory[memKey];
   }
   try {
     const params = new URLSearchParams(window.location.search);
-    const token = (params.get("verify") || "").trim();
+    const token = (params.get(paramName) || "").trim();
     if (token) {
-      inMemoryVerifyToken = token;
-      params.delete("verify");
+      tokenMemory[memKey] = token;
+      params.delete(paramName);
       const qs = params.toString();
       const cleanUrl =
         window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
       window.history.replaceState(null, "", cleanUrl);
     }
   } catch (_) {}
-  return inMemoryVerifyToken;
+  return tokenMemory[memKey];
 }
 
 function setVerifyPanelState({
-  loading = false,
+  state = "loading",
   badge = "",
   title = "",
   desc = "",
+  note = "",
   showActions = false,
   canRetry = false,
+  retryLabel = "Try Again",
+  showExplore = false,
+  backLabel = "Back to Subscribe Form",
 }) {
   const iconWrap = document.getElementById("verifyIconWrap");
   const spinner = document.getElementById("verifySpinner");
+  const okIcon = document.getElementById("verifyOkIcon");
   const errIcon = document.getElementById("verifyErrIcon");
   const badgeEl = document.getElementById("verifyStatusBadge");
   const titleEl = document.getElementById("verifyStatusTitle");
   const descEl = document.getElementById("verifyStatusDesc");
+  const noteEl = document.getElementById("verifyStatusNote");
   const actionsEl = document.getElementById("verifyStatusActions");
   const retryBtn = document.getElementById("retryVerifyBtn");
+  const retryText = document.getElementById("retryVerifyBtnText");
+  const exploreBtn = document.getElementById("exploreToolsBtn");
+  const backBtn = document.getElementById("backToSubscribeBtn");
 
-  if (iconWrap) iconWrap.classList.toggle("is-error", !loading);
-  if (spinner) spinner.hidden = !loading;
-  if (errIcon) errIcon.hidden = loading;
-  if (badgeEl) badgeEl.textContent = badge;
+  const isLoading = state === "loading";
+  const isSuccess = state === "success";
+  const isError = state === "error";
+
+  if (iconWrap) {
+    iconWrap.classList.toggle("is-error", isError);
+    iconWrap.classList.toggle("is-success", isSuccess);
+  }
+  if (spinner) spinner.hidden = !isLoading;
+  if (okIcon) okIcon.hidden = !isSuccess;
+  if (errIcon) errIcon.hidden = !isError;
+  if (badgeEl) {
+    badgeEl.textContent = badge;
+    badgeEl.classList.toggle("is-success", isSuccess);
+  }
   if (titleEl) titleEl.textContent = title;
   if (descEl) descEl.textContent = desc;
+  if (noteEl) {
+    noteEl.textContent = note;
+    noteEl.hidden = !note;
+  }
   if (actionsEl) actionsEl.hidden = !showActions;
   if (retryBtn) retryBtn.hidden = !canRetry;
+  if (retryText) retryText.textContent = retryLabel;
+  if (exploreBtn) exploreBtn.hidden = !showExplore;
+  if (backBtn) backBtn.textContent = backLabel;
 }
 
-async function runEmailVerification(token) {
+async function runTokenFlow(token, config) {
   if (!token) return;
+  activeRetryFlow = config.memKey;
   showPanel("verify");
-  prefetchThankYouPage();
+  if (config.onBeforeStart) config.onBeforeStart();
 
   setVerifyPanelState({
-    loading: true,
-    badge: "Verifying Email",
-    title: "Confirming Your Subscription…",
-    desc: "Please wait a moment while we verify your link and activate your subscription.",
+    state: "loading",
+    badge: config.loadingBadge,
+    title: config.loadingTitle,
+    desc: config.loadingDesc,
     showActions: false,
   });
 
   try {
-    const res = await fetch(VERIFY_ENDPOINT, {
+    const res = await fetch(config.endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token }),
@@ -260,51 +290,120 @@ async function runEmailVerification(token) {
       if (parsed && typeof parsed === "object") data = parsed;
     } catch (_) {}
 
-    if (res.ok && data.success && data.verified) {
-      inMemoryVerifyToken = "";
-      const thankYouTarget = window.location.pathname.endsWith(".html")
-        ? "/thank-you.html"
-        : "/thank-you";
-      window.location.href = thankYouTarget;
+    if (config.isSuccess(res, data)) {
+      tokenMemory[config.memKey] = "";
+      config.onSuccess(data);
       return;
     }
 
     const canRetry = res.status >= 500;
     if (!canRetry) {
-      inMemoryVerifyToken = "";
+      tokenMemory[config.memKey] = "";
     }
     setVerifyPanelState({
-      loading: false,
-      badge: "Verification Failed",
-      title: "Unable to Verify Link",
-      desc:
-        data.message ||
-        "This verification link is invalid or has expired. Please subscribe again.",
+      state: "error",
+      badge: config.failBadge,
+      title: config.failTitle,
+      desc: data.message || config.defaultFailDesc,
+      note: !canRetry && config.invalidNote ? config.invalidNote : "",
       showActions: true,
       canRetry,
+      retryLabel: config.retryLabel,
+      backLabel: "Back to Subscribe Form",
     });
   } catch (_) {
     setVerifyPanelState({
-      loading: false,
+      state: "error",
       badge: "Connection Issue",
-      title: "Verification Interrupted",
-      desc: "A network error occurred while verifying your email. Please try again.",
+      title: config.netErrTitle,
+      desc: config.netErrDesc,
       showActions: true,
       canRetry: true,
+      retryLabel: config.retryLabel,
+      backLabel: "Back to Subscribe Form",
     });
   }
 }
 
+function runEmailVerification(token) {
+  return runTokenFlow(token, {
+    memKey: "verify",
+    endpoint: VERIFY_ENDPOINT,
+    onBeforeStart: prefetchThankYouPage,
+    loadingBadge: "Verifying Email",
+    loadingTitle: "Confirming Your Subscription…",
+    loadingDesc:
+      "Please wait a moment while we verify your link and activate your subscription.",
+    isSuccess: (res, data) => Boolean(res.ok && data.success && data.verified),
+    onSuccess: () => {
+      const thankYouTarget = window.location.pathname.endsWith(".html")
+        ? "/thank-you.html"
+        : "/thank-you";
+      window.location.href = thankYouTarget;
+    },
+    failBadge: "Verification Failed",
+    failTitle: "Unable to Verify Link",
+    defaultFailDesc:
+      "This verification link is invalid or has expired. Please subscribe again.",
+    retryLabel: "Try Verification Again",
+    netErrTitle: "Verification Interrupted",
+    netErrDesc:
+      "A network error occurred while verifying your email. Please try again.",
+  });
+}
+
+function runEmailUnsubscribe(token) {
+  return runTokenFlow(token, {
+    memKey: "unsub",
+    endpoint: UNSUBSCRIBE_ENDPOINT,
+    loadingBadge: "Processing Request",
+    loadingTitle: "Unsubscribing Your Email…",
+    loadingDesc:
+      "Please wait a moment while we remove your email and erase your subscriber details.",
+    isSuccess: (res, data) =>
+      Boolean(res.ok && data.success && data.unsubscribed),
+    onSuccess: (data) => {
+      setVerifyPanelState({
+        state: "success",
+        badge: "Unsubscribed",
+        title: "You Have Been Unsubscribed",
+        desc:
+          data.message ||
+          "You have been unsubscribed. Your details have been removed from our mailing list.",
+        note: "Privacy notice: Your email address and subscriber profile have been erased from our active list. You will not receive future newsletters.",
+        showActions: true,
+        canRetry: false,
+        showExplore: true,
+        backLabel: "Subscribe Again",
+      });
+    },
+    failBadge: "Unsubscribe Failed",
+    failTitle: "Unable to Process Link",
+    defaultFailDesc:
+      "This unsubscribe link is invalid or has already been used.",
+    invalidNote:
+      'Already unsubscribed earlier or still receiving emails? Email support@pdfmaster.co.in with the subject "Unsubscribe".',
+    retryLabel: "Try Unsubscribe Again",
+    netErrTitle: "Unsubscribe Interrupted",
+    netErrDesc:
+      "A network error occurred while processing your opt-out request. Please try again.",
+  });
+}
+
 document.getElementById("retryVerifyBtn")?.addEventListener("click", () => {
-  if (inMemoryVerifyToken) {
-    runEmailVerification(inMemoryVerifyToken);
+  if (activeRetryFlow === "unsub" && tokenMemory.unsub) {
+    runEmailUnsubscribe(tokenMemory.unsub);
+  } else if (tokenMemory.verify) {
+    runEmailVerification(tokenMemory.verify);
   } else {
     showPanel("form");
   }
 });
 
 document.getElementById("backToSubscribeBtn")?.addEventListener("click", () => {
-  inMemoryVerifyToken = "";
+  tokenMemory.verify = "";
+  tokenMemory.unsub = "";
+  activeRetryFlow = "";
   resetFormInputs();
   showPanel("form");
 });
@@ -543,8 +642,19 @@ if (formCard) {
   });
 });
 
-// Check if arrived via email verification button (?verify=...)
-const initialVerifyToken = extractVerifyTokenFromPage();
-if (initialVerifyToken) {
+// Check if arrived via unsubscribe (?unsub=...) or verification (?verify=...) link
+const initialUnsubToken = extractTokenFromPage(
+  "unsub",
+  "__pdfmasterUnsubToken",
+  "unsub",
+);
+const initialVerifyToken = extractTokenFromPage(
+  "verify",
+  "__pdfmasterVerifyToken",
+  "verify",
+);
+if (initialUnsubToken) {
+  runEmailUnsubscribe(initialUnsubToken);
+} else if (initialVerifyToken) {
   runEmailVerification(initialVerifyToken);
 }
