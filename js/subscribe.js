@@ -156,7 +156,7 @@ function validateMobileClient(v) {
 }
 
 function resetFormInputs() {
-  ["firstName", "lastName", "email", "mobile", "websiteUrl"].forEach((id) => {
+  ["firstName", "lastName", "email", "mobile", "hpCheckField"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });
@@ -173,6 +173,11 @@ function resetFormInputs() {
   }
   turnstileToken = "";
 }
+
+window.addEventListener("pageshow", () => {
+  const hpEl = document.getElementById("hpCheckField");
+  if (hpEl) hpEl.value = "";
+});
 
 // ===== EMAIL VERIFICATION HANDLER (WHEN CLICKING EMAIL BUTTON) =====
 let inMemoryVerifyToken = "";
@@ -318,7 +323,7 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
   const email = document.getElementById("email").value.trim();
   const mobile = document.getElementById("mobile").value.trim();
   const useCase = document.getElementById("useCase").value;
-  const website = (document.getElementById("websiteUrl")?.value || "").trim();
+  const hpCheck = (document.getElementById("hpCheckField")?.value || "").trim();
 
   let valid = true;
 
@@ -356,7 +361,7 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
       email,
       mobile,
       useCase,
-      website,
+      hpCheck,
       formRenderedAt,
     };
     if (turnstileToken) {
