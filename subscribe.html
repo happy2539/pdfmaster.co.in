@@ -721,22 +721,6 @@
             <div class="status-icon-wrap" id="verifyIconWrap" aria-hidden="true">
               <div class="status-spinner" id="verifySpinner"></div>
               <svg
-                id="verifyOkIcon"
-                hidden
-                xmlns="http://www.w3.org/2000/svg"
-                width="26"
-                height="26"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <polyline points="22 4 12 14.01 9 11.01" />
-              </svg>
-              <svg
                 id="verifyErrIcon"
                 hidden
                 xmlns="http://www.w3.org/2000/svg"
@@ -762,18 +746,9 @@
               Please wait a moment while we verify your link and activate your
               subscription.
             </p>
-            <div class="status-note" id="verifyStatusNote" hidden></div>
             <div class="status-actions" id="verifyStatusActions" hidden>
-              <a
-                href="/"
-                class="submit-btn"
-                id="exploreToolsBtn"
-                hidden
-              >
-                <span class="btn-text">Explore Free PDF Tools</span>
-              </a>
               <button type="button" class="submit-btn" id="retryVerifyBtn">
-                <span class="btn-text" id="retryVerifyBtnText">Try Verification Again</span>
+                <span class="btn-text">Try Verification Again</span>
               </button>
               <button
                 type="button"
@@ -1099,7 +1074,153 @@
       </svg>
     </button>
 
-    <script src="js/subscribe.js?v=35"></script>
+    <!-- Unsubscribe Confirmation Pop-up Modal -->
+    <div
+      id="unsubModalBackdrop"
+      class="unsub-modal-backdrop"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="unsubModalTitle"
+      aria-describedby="unsubModalDesc"
+    >
+      <div class="unsub-modal" id="unsubModal" tabindex="-1">
+        <button
+          type="button"
+          class="unsub-modal-close"
+          id="closeUnsubModalBtn"
+          aria-label="Close unsubscribe confirmation dialog"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+
+        <div class="status-icon-wrap" id="unsubModalIconWrap" aria-hidden="true">
+          <div class="status-spinner" id="unsubModalSpinner"></div>
+          <svg
+            id="unsubConfirmIcon"
+            hidden
+            xmlns="http://www.w3.org/2000/svg"
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+            />
+            <polyline points="22,6 12,13 2,6" />
+          </svg>
+          <svg
+            id="unsubOkIcon"
+            hidden
+            xmlns="http://www.w3.org/2000/svg"
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+          <svg
+            id="unsubErrIcon"
+            hidden
+            xmlns="http://www.w3.org/2000/svg"
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+        </div>
+
+        <div class="status-badge" id="unsubModalBadge">Unsubscribe Request</div>
+        <h2 class="status-title" id="unsubModalTitle">
+          Loading Your Preferences…
+        </h2>
+        <p class="status-desc" id="unsubModalDesc">
+          Please wait a moment while we verify your unsubscribe link.
+        </p>
+
+        <div class="unsub-email-pill" id="unsubEmailPill" hidden>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+            />
+            <polyline points="22,6 12,13 2,6" />
+          </svg>
+          <span id="unsubMaskedEmail" class="unsub-masked-email"></span>
+        </div>
+
+        <div class="status-note" id="unsubModalNote" hidden></div>
+
+        <div class="status-actions" id="unsubModalActions" hidden>
+          <button type="button" class="submit-btn" id="confirmUnsubBtn" hidden>
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-text" id="confirmUnsubBtnText">Yes, Unsubscribe</span>
+          </button>
+          <a href="/" class="submit-btn" id="unsubExploreBtn" hidden>
+            <span class="btn-text">Explore Free PDF Tools</span>
+          </a>
+          <button
+            type="button"
+            class="submit-btn"
+            id="retryUnsubModalBtn"
+            hidden
+          >
+            <span class="btn-text" id="retryUnsubModalBtnText">Try Again</span>
+          </button>
+          <button
+            type="button"
+            class="btn-secondary-outline"
+            id="cancelUnsubBtn"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/subscribe.js?v=36"></script>
       <script src=/js/festival-theme.js defer></script>
   </body>
 </html>
