@@ -116,7 +116,15 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
       }),
     });
 
-    const data = await res.json();
+    let data = {};
+    try {
+      const parsed = await res.json();
+      if (parsed && typeof parsed === "object") {
+        data = parsed;
+      }
+    } catch (_) {
+      data = {};
+    }
 
     if (res.ok && data.success) {
       const thankYouTarget = window.location.pathname.endsWith(".html")
@@ -128,7 +136,9 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
         data.message || "Too many submissions. Please try again later.",
       );
     } else if (res.status === 409) {
-      showAlert("This email is already subscribed. Thank you!");
+      showAlert(
+        data.message || "This email is already subscribed. Thank you!",
+      );
     } else {
       showAlert(data.message || "Something went wrong. Please try again.");
     }
