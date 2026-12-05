@@ -56,6 +56,26 @@
 
     <meta name="google-adsense-account" content="ca-pub-9223989888558332" />
 
+    <!-- Scrub ?verify= token from URL before third-party analytics load -->
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var token = params.get("verify");
+          if (token) {
+            window.__pdfmasterVerifyToken = token;
+            params.delete("verify");
+            var qs = params.toString();
+            var clean =
+              window.location.pathname +
+              (qs ? "?" + qs : "") +
+              window.location.hash;
+            window.history.replaceState(null, "", clean);
+          }
+        } catch (_) {}
+      })();
+    </script>
+
     <!-- GTM deferred: loads on first user interaction to eliminate TBT impact -->
     <script>
       (function () {
@@ -459,165 +479,272 @@
       <!-- FORM CARD -->
       <div class="hero-right rv" style="transition-delay: 0.1s">
         <div class="form-card" role="main" aria-labelledby="form-title">
-          <h2 class="form-card-title" id="form-title">Join the Community</h2>
-          <p class="form-card-sub">
-            Already <span>2,400+</span> subscribers. Free forever.
-          </p>
+          <div id="subscribeFormPanel">
+            <h2 class="form-card-title" id="form-title">Join the Community</h2>
+            <p class="form-card-sub">
+              Already <span>2,400+</span> subscribers. Free forever.
+            </p>
 
-          <div
-            class="alert alert-error"
-            id="formAlert"
-            role="alert"
-            aria-live="polite"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+            <div
+              class="alert alert-error"
+              id="formAlert"
+              role="alert"
+              aria-live="polite"
             >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            <span id="formAlertMsg"></span>
-          </div>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <span id="formAlertMsg"></span>
+            </div>
 
-          <div class="form-row">
+            <div class="hp-field" aria-hidden="true">
+              <label for="websiteUrl">Website</label>
+              <input
+                type="text"
+                id="websiteUrl"
+                name="website"
+                tabindex="-1"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="firstName"
+                  >First Name
+                  <span class="req" aria-label="required">*</span></label
+                >
+                <input
+                  type="text"
+                  id="firstName"
+                  name="firstName"
+                  placeholder="Happy"
+                  autocomplete="given-name"
+                  maxlength="60"
+                  required
+                  aria-required="true"
+                />
+                <span class="field-error" id="firstNameErr" role="alert"
+                  >Please enter a valid first name.</span
+                >
+              </div>
+              <div class="form-group">
+                <label for="lastName"
+                  >Last Name <span class="opt">(optional)</span></label
+                >
+                <input
+                  type="text"
+                  id="lastName"
+                  name="lastName"
+                  placeholder="Singh"
+                  autocomplete="family-name"
+                  maxlength="60"
+                />
+              </div>
+            </div>
+
             <div class="form-group">
-              <label for="firstName"
-                >First Name
+              <label for="email"
+                >Email Address
                 <span class="req" aria-label="required">*</span></label
               >
               <input
-                type="text"
-                id="firstName"
-                name="firstName"
-                placeholder="Happy"
-                autocomplete="given-name"
+                type="email"
+                id="email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                maxlength="254"
                 required
                 aria-required="true"
               />
-              <span class="field-error" id="firstNameErr" role="alert"
-                >Please enter your first name.</span
+              <span class="field-error" id="emailErr" role="alert"
+                >Please enter a valid email address.</span
               >
             </div>
-            <div class="form-group">
-              <label for="lastName"
-                >Last Name <span class="opt">(optional)</span></label
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="mobile"
+                  >Mobile No. <span class="opt">(optional)</span></label
+                >
+                <input
+                  type="tel"
+                  id="mobile"
+                  name="mobile"
+                  placeholder="+91 98765 43210"
+                  autocomplete="tel"
+                  maxlength="20"
+                />
+                <span class="field-error" id="mobileErr" role="alert"
+                  >Please enter a valid mobile number.</span
+                >
+              </div>
+              <div class="form-group">
+                <label for="useCase"
+                  >How do you use PDFs? <span class="opt">(optional)</span></label
+                >
+                <select
+                  id="useCase"
+                  name="useCase"
+                  aria-label="How do you use PDFs"
+                >
+                  <option value="">Select one…</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Work / Business">Work / Business</option>
+                  <option value="School / College">School / College</option>
+                  <option value="Developer">Developer</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="turnstileContainer" class="turnstile-wrap" hidden></div>
+
+            <div
+              class="privacy-note"
+              role="note"
+              aria-label="Privacy information"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
               >
-              <input
-                type="text"
-                id="lastName"
-                name="lastName"
-                placeholder="Singh"
-                autocomplete="family-name"
-              />
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              We'll send a one-click verification link valid for 24 hours. Your
+              details are only saved after you verify. Unsubscribe anytime.
+            </div>
+
+            <button
+              class="submit-btn"
+              id="submitBtn"
+              type="button"
+              aria-label="Subscribe to PDFMaster newsletter"
+            >
+              <div class="btn-spinner" aria-hidden="true"></div>
+              <span class="btn-text">Subscribe — It's Free</span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          </div>
+
+          <div id="pendingVerifyPanel" class="status-panel" hidden>
+            <div class="status-icon-wrap" aria-hidden="true">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                />
+                <polyline points="22,6 12,13 2,6" />
+              </svg>
+            </div>
+            <div class="status-badge">Verification Required</div>
+            <h2 class="status-title">Check Your Inbox</h2>
+            <p class="status-desc" id="pendingVerifyMsg">
+              If this email is eligible, we sent a verification link valid for
+              <strong>24 hours</strong>. Click the button inside that email to
+              confirm your subscription.
+            </p>
+            <div class="status-note">
+              Can't find it? Check your <strong>Spam</strong> or
+              <strong>Promotions</strong> folder. For your privacy, no details
+              are finalized until you click the verification button.
+            </div>
+            <div class="status-actions">
+              <button
+                type="button"
+                class="btn-secondary-outline"
+                id="resetFormBtn"
+              >
+                Subscribe Another Email
+              </button>
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="email"
-              >Email Address
-              <span class="req" aria-label="required">*</span></label
-            >
-            <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="you@example.com"
-              autocomplete="email"
-              required
-              aria-required="true"
-            />
-            <span class="field-error" id="emailErr" role="alert"
-              >Please enter a valid email address.</span
-            >
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="mobile"
-                >Mobile No. <span class="opt">(optional)</span></label
+          <div id="verifyStatusPanel" class="status-panel" hidden>
+            <div class="status-icon-wrap" id="verifyIconWrap" aria-hidden="true">
+              <div class="status-spinner" id="verifySpinner"></div>
+              <svg
+                id="verifyErrIcon"
+                hidden
+                xmlns="http://www.w3.org/2000/svg"
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
               >
-              <input
-                type="tel"
-                id="mobile"
-                name="mobile"
-                placeholder="+91 98765 43210"
-                autocomplete="tel"
-              />
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
             </div>
-            <div class="form-group">
-              <label for="useCase"
-                >How do you use PDFs? <span class="opt">(optional)</span></label
+            <div class="status-badge" id="verifyStatusBadge">Verifying Email</div>
+            <h2 class="status-title" id="verifyStatusTitle">
+              Confirming Your Subscription…
+            </h2>
+            <p class="status-desc" id="verifyStatusDesc">
+              Please wait a moment while we verify your link and activate your
+              subscription.
+            </p>
+            <div class="status-actions" id="verifyStatusActions" hidden>
+              <button type="button" class="submit-btn" id="retryVerifyBtn">
+                <span class="btn-text">Try Verification Again</span>
+              </button>
+              <button
+                type="button"
+                class="btn-secondary-outline"
+                id="backToSubscribeBtn"
               >
-              <select
-                id="useCase"
-                name="useCase"
-                aria-label="How do you use PDFs"
-              >
-                <option value="">Select one…</option>
-                <option value="Personal">Personal</option>
-                <option value="Work / Business">Work / Business</option>
-                <option value="School / College">School / College</option>
-                <option value="Developer">Developer</option>
-                <option value="Other">Other</option>
-              </select>
+                Back to Subscribe Form
+              </button>
             </div>
           </div>
-
-          <div
-            class="privacy-note"
-            role="note"
-            aria-label="Privacy information"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-            </svg>
-            Your data is used only to send you PDFMaster updates. We never sell
-            or share your information. Unsubscribe anytime.
-          </div>
-
-          <button
-            class="submit-btn"
-            id="submitBtn"
-            type="button"
-            aria-label="Subscribe to PDFMaster newsletter"
-          >
-            <div class="btn-spinner" aria-hidden="true"></div>
-            <span class="btn-text">Subscribe — It's Free</span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="12 5 19 12 12 19" />
-            </svg>
-          </button>
         </div>
       </div>
     </section>
@@ -933,7 +1060,7 @@
       </svg>
     </button>
 
-    <script src="js/subscribe.js?v=32"></script>
+    <script src="js/subscribe.js?v=33"></script>
       <script src=/js/festival-theme.js defer></script>
   </body>
 </html>

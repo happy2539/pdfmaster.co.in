@@ -1,7 +1,6 @@
 // ===== THEME =====
 const root = document.documentElement;
 const themeBtn = document.getElementById("themeToggle");
-const themeIcon = document.getElementById("themeIcon");
 const THEME_KEY = "pdfmaster-theme";
 
 const sunSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`;
@@ -51,28 +50,266 @@ btt.addEventListener("click", () =>
   window.scrollTo({ top: 0, behavior: "smooth" }),
 );
 
-// ===== FORM SUBMISSION =====
-const WORKER_URL =
-  "https://email-collector.gamingwithhappy39.workers.dev/subscribe";
+// ===== WORKER ENDPOINTS & PANELS =====
+const WORKER_BASE_URL = "https://email-collector.gamingwithhappy39.workers.dev";
+const SUBSCRIBE_ENDPOINT = `${WORKER_BASE_URL}/subscribe`;
+const VERIFY_ENDPOINT = `${WORKER_BASE_URL}/verify`;
+
+const formPanel = document.getElementById("subscribeFormPanel");
+const pendingPanel = document.getElementById("pendingVerifyPanel");
+const verifyPanel = document.getElementById("verifyStatusPanel");
+
+const formRenderedAt = Date.now();
+let turnstileWidgetId = null;
+let turnstileToken = "";
+
+// ===== OPTIONAL TURNSTILE INTEGRATION (if data-sitekey configured) =====
+function initOptionalTurnstile() {
+  const container = document.getElementById("turnstileContainer");
+  if (!container) return;
+  const siteKey =
+    (container.getAttribute("data-sitekey") || "").trim() ||
+    (window.PDFMASTER_TURNSTILE_SITEKEY || "").trim();
+  if (!siteKey) return;
+
+  container.hidden = false;
+
+  function renderWidget() {
+    if (typeof window.turnstile === "undefined") {
+      setTimeout(renderWidget, 200);
+      return;
+    }
+    if (turnstileWidgetId !== null) return;
+    try {
+      turnstileWidgetId = window.turnstile.render("#turnstileContainer", {
+        sitekey: siteKey,
+        theme: "auto",
+        callback: (tok) => {
+          turnstileToken = tok || "";
+        },
+        "expired-callback": () => {
+          turnstileToken = "";
+        },
+        "error-callback": () => {
+          turnstileToken = "";
+        },
+      });
+    } catch (_) {}
+  }
+
+  if (typeof window.turnstile === "undefined") {
+    const script = document.createElement("script");
+    script.src =
+      "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.defer = true;
+    script.onload = renderWidget;
+    document.head.appendChild(script);
+  } else {
+    renderWidget();
+  }
+}
+
+initOptionalTurnstile();
+
+// ===== UI HELPERS =====
+function showPanel(panelName) {
+  if (formPanel) formPanel.hidden = panelName !== "form";
+  if (pendingPanel) pendingPanel.hidden = panelName !== "pending";
+  if (verifyPanel) verifyPanel.hidden = panelName !== "verify";
+}
 
 function showAlert(msg) {
   const el = document.getElementById("formAlert");
   document.getElementById("formAlertMsg").textContent = msg;
   el.classList.add("show");
 }
+
 function hideAlert() {
   document.getElementById("formAlert").classList.remove("show");
 }
 
 function setError(fieldId, errId, show) {
-  document.getElementById(fieldId).classList.toggle("error", show);
-  document.getElementById(errId).classList.toggle("show", show);
+  const fieldEl = document.getElementById(fieldId);
+  const errEl = document.getElementById(errId);
+  if (fieldEl) fieldEl.classList.toggle("error", show);
+  if (errEl) errEl.classList.toggle("show", show);
+}
+
+function isValidNameClient(v) {
+  if (!v || v.length > 60) return false;
+  return !/[<>]|https?:\/\/|www\./i.test(v);
 }
 
 function validateEmail(v) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  if (!v || v.length > 254 || v.includes("..")) return false;
+  return /^[^\s@<>()[\]\\,;:\"]+@[^\s@<>()[\]\\,;:\"]+\.[^\s@<>()[\]\\,;:\"]{2,}$/.test(
+    v,
+  );
 }
 
+function validateMobileClient(v) {
+  if (!v) return true;
+  if (v.length > 20 || !/^[+\d\s().-]+$/.test(v)) return false;
+  const digits = v.replace(/\D/g, "");
+  return digits.length >= 7 && digits.length <= 15;
+}
+
+function resetFormInputs() {
+  ["firstName", "lastName", "email", "mobile", "websiteUrl"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  const useCaseEl = document.getElementById("useCase");
+  if (useCaseEl) useCaseEl.value = "";
+  setError("firstName", "firstNameErr", false);
+  setError("email", "emailErr", false);
+  setError("mobile", "mobileErr", false);
+  hideAlert();
+  if (turnstileWidgetId !== null && typeof window.turnstile !== "undefined") {
+    try {
+      window.turnstile.reset(turnstileWidgetId);
+    } catch (_) {}
+  }
+  turnstileToken = "";
+}
+
+// ===== EMAIL VERIFICATION HANDLER (WHEN CLICKING EMAIL BUTTON) =====
+let inMemoryVerifyToken = "";
+
+function extractVerifyTokenFromPage() {
+  if (window.__pdfmasterVerifyToken) {
+    inMemoryVerifyToken = String(window.__pdfmasterVerifyToken).trim();
+    try {
+      delete window.__pdfmasterVerifyToken;
+    } catch (_) {
+      window.__pdfmasterVerifyToken = "";
+    }
+    return inMemoryVerifyToken;
+  }
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const token = (params.get("verify") || "").trim();
+    if (token) {
+      inMemoryVerifyToken = token;
+      params.delete("verify");
+      const qs = params.toString();
+      const cleanUrl =
+        window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+      window.history.replaceState(null, "", cleanUrl);
+    }
+  } catch (_) {}
+  return inMemoryVerifyToken;
+}
+
+function setVerifyPanelState({
+  loading = false,
+  badge = "",
+  title = "",
+  desc = "",
+  showActions = false,
+  canRetry = false,
+}) {
+  const iconWrap = document.getElementById("verifyIconWrap");
+  const spinner = document.getElementById("verifySpinner");
+  const errIcon = document.getElementById("verifyErrIcon");
+  const badgeEl = document.getElementById("verifyStatusBadge");
+  const titleEl = document.getElementById("verifyStatusTitle");
+  const descEl = document.getElementById("verifyStatusDesc");
+  const actionsEl = document.getElementById("verifyStatusActions");
+  const retryBtn = document.getElementById("retryVerifyBtn");
+
+  if (iconWrap) iconWrap.classList.toggle("is-error", !loading);
+  if (spinner) spinner.hidden = !loading;
+  if (errIcon) errIcon.hidden = loading;
+  if (badgeEl) badgeEl.textContent = badge;
+  if (titleEl) titleEl.textContent = title;
+  if (descEl) descEl.textContent = desc;
+  if (actionsEl) actionsEl.hidden = !showActions;
+  if (retryBtn) retryBtn.hidden = !canRetry;
+}
+
+async function runEmailVerification(token) {
+  if (!token) return;
+  showPanel("verify");
+  prefetchThankYouPage();
+
+  setVerifyPanelState({
+    loading: true,
+    badge: "Verifying Email",
+    title: "Confirming Your Subscription…",
+    desc: "Please wait a moment while we verify your link and activate your subscription.",
+    showActions: false,
+  });
+
+  try {
+    const res = await fetch(VERIFY_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    });
+
+    let data = {};
+    try {
+      const parsed = await res.json();
+      if (parsed && typeof parsed === "object") data = parsed;
+    } catch (_) {}
+
+    if (res.ok && data.success && data.verified) {
+      inMemoryVerifyToken = "";
+      const thankYouTarget = window.location.pathname.endsWith(".html")
+        ? "/thank-you.html"
+        : "/thank-you";
+      window.location.href = thankYouTarget;
+      return;
+    }
+
+    const canRetry = res.status >= 500;
+    if (!canRetry) {
+      inMemoryVerifyToken = "";
+    }
+    setVerifyPanelState({
+      loading: false,
+      badge: "Verification Failed",
+      title: "Unable to Verify Link",
+      desc:
+        data.message ||
+        "This verification link is invalid or has expired. Please subscribe again.",
+      showActions: true,
+      canRetry,
+    });
+  } catch (_) {
+    setVerifyPanelState({
+      loading: false,
+      badge: "Connection Issue",
+      title: "Verification Interrupted",
+      desc: "A network error occurred while verifying your email. Please try again.",
+      showActions: true,
+      canRetry: true,
+    });
+  }
+}
+
+document.getElementById("retryVerifyBtn")?.addEventListener("click", () => {
+  if (inMemoryVerifyToken) {
+    runEmailVerification(inMemoryVerifyToken);
+  } else {
+    showPanel("form");
+  }
+});
+
+document.getElementById("backToSubscribeBtn")?.addEventListener("click", () => {
+  inMemoryVerifyToken = "";
+  resetFormInputs();
+  showPanel("form");
+});
+
+document.getElementById("resetFormBtn")?.addEventListener("click", () => {
+  resetFormInputs();
+  showPanel("form");
+});
+
+// ===== FORM SUBMISSION (PHASE 1: SEND VERIFICATION EMAIL) =====
 document.getElementById("submitBtn").addEventListener("click", async () => {
   hideAlert();
 
@@ -81,20 +318,29 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
   const email = document.getElementById("email").value.trim();
   const mobile = document.getElementById("mobile").value.trim();
   const useCase = document.getElementById("useCase").value;
+  const website = (document.getElementById("websiteUrl")?.value || "").trim();
 
   let valid = true;
 
-  if (!firstName) {
+  if (!isValidNameClient(firstName)) {
     setError("firstName", "firstNameErr", true);
     valid = false;
   } else {
     setError("firstName", "firstNameErr", false);
   }
-  if (!email || !validateEmail(email)) {
+
+  if (!validateEmail(email)) {
     setError("email", "emailErr", true);
     valid = false;
   } else {
     setError("email", "emailErr", false);
+  }
+
+  if (!validateMobileClient(mobile)) {
+    setError("mobile", "mobileErr", true);
+    valid = false;
+  } else {
+    setError("mobile", "mobileErr", false);
   }
 
   if (!valid) return;
@@ -104,16 +350,23 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
   btn.disabled = true;
 
   try {
-    const res = await fetch(WORKER_URL, {
+    const payload = {
+      firstName,
+      lastName,
+      email,
+      mobile,
+      useCase,
+      website,
+      formRenderedAt,
+    };
+    if (turnstileToken) {
+      payload.turnstileToken = turnstileToken;
+    }
+
+    const res = await fetch(SUBSCRIBE_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        firstName,
-        lastName,
-        email,
-        mobile,
-        useCase,
-      }),
+      body: JSON.stringify(payload),
     });
 
     let data = {};
@@ -127,30 +380,34 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
     }
 
     if (res.ok && data.success) {
-      const thankYouTarget = window.location.pathname.endsWith(".html")
-        ? "/thank-you.html"
-        : "/thank-you";
-      window.location.href = thankYouTarget;
+      resetFormInputs();
+      if (data.message) {
+        const msgEl = document.getElementById("pendingVerifyMsg");
+        if (msgEl) msgEl.textContent = data.message;
+      }
+      showPanel("pending");
     } else if (res.status === 429) {
       showAlert(
         data.message || "Too many submissions. Please try again later.",
       );
-    } else if (res.status === 409) {
-      showAlert(
-        data.message || "This email is already subscribed. Thank you!",
-      );
     } else {
       showAlert(data.message || "Something went wrong. Please try again.");
     }
-  } catch (err) {
+  } catch (_) {
     showAlert("Network error. Please check your connection and try again.");
   } finally {
     btn.classList.remove("loading");
     btn.disabled = false;
+    if (turnstileWidgetId !== null && typeof window.turnstile !== "undefined") {
+      try {
+        window.turnstile.reset(turnstileWidgetId);
+      } catch (_) {}
+    }
+    turnstileToken = "";
   }
 });
 
-// ===== PRE-DOWNLOAD THANK-YOU PAGE ON FORM INTERACTION =====
+// ===== PRE-DOWNLOAD THANK-YOU PAGE =====
 let thankYouPrefetched = false;
 
 function prefetchThankYouPage() {
@@ -160,7 +417,6 @@ function prefetchThankYouPage() {
   const targetUrls = ["/thank-you", "/thank-you.html"];
   const assetUrls = ["/css/thank-you.css", "/js/thank-you.js"];
 
-  // 1. Speculation Rules API (Prerender) for instant 0ms transition in modern browsers
   if (
     typeof HTMLScriptElement !== "undefined" &&
     HTMLScriptElement.supports &&
@@ -182,7 +438,6 @@ function prefetchThankYouPage() {
     } catch (_) {}
   }
 
-  // 2. Declarative prefetch link tags for document and core assets
   [
     { url: "/thank-you", as: "document" },
     { url: "/thank-you.html", as: "document" },
@@ -198,7 +453,6 @@ function prefetchThankYouPage() {
     } catch (_) {}
   });
 
-  // Legacy prerender hint
   try {
     const prerenderLink = document.createElement("link");
     prerenderLink.rel = "prerender";
@@ -206,14 +460,12 @@ function prefetchThankYouPage() {
     document.head.appendChild(prerenderLink);
   } catch (_) {}
 
-  // 3. Background fetch() to warm the browser HTTP disk/memory cache
   [...targetUrls, ...assetUrls].forEach((url) => {
     try {
       fetch(url, { priority: "low" }).catch(() => {});
     } catch (_) {}
   });
 
-  // 4. Populate Service Worker Cache (PAGES_CACHE) if available
   if ("caches" in window) {
     caches
       .keys()
@@ -228,7 +480,6 @@ function prefetchThankYouPage() {
       .catch(() => {});
   }
 
-  // 5. Notify active Service Worker controller
   if (navigator.serviceWorker && navigator.serviceWorker.controller) {
     targetUrls.forEach((url) => {
       try {
@@ -241,7 +492,6 @@ function prefetchThankYouPage() {
   }
 }
 
-// Trigger pre-download as soon as user starts interacting with or filling any form element
 const formFieldIds = ["firstName", "lastName", "email", "mobile", "useCase"];
 formFieldIds.forEach((id) => {
   const el = document.getElementById(id);
@@ -252,7 +502,6 @@ formFieldIds.forEach((id) => {
       passive: true,
     });
   });
-  // Submit on Enter key inside text/email/tel inputs
   if (id !== "useCase") {
     el.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -274,11 +523,23 @@ if (formCard) {
 }
 
 // Clear errors on input
-["firstName", "email"].forEach((id) => {
-  document.getElementById(id).addEventListener("input", () => {
-    document.getElementById(id).classList.remove("error");
-    const errId = id === "firstName" ? "firstNameErr" : "emailErr";
-    document.getElementById(errId).classList.remove("show");
+[
+  ["firstName", "firstNameErr"],
+  ["email", "emailErr"],
+  ["mobile", "mobileErr"],
+].forEach(([id, errId]) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener("input", () => {
+    el.classList.remove("error");
+    const errEl = document.getElementById(errId);
+    if (errEl) errEl.classList.remove("show");
     hideAlert();
   });
 });
+
+// Check if arrived via email verification button (?verify=...)
+const initialVerifyToken = extractVerifyTokenFromPage();
+if (initialVerifyToken) {
+  runEmailVerification(initialVerifyToken);
+}
