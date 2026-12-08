@@ -1,6 +1,798 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/pdf-compare.html",
+      "destination": "/compare-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-compare",
+      "destination": "/compare-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/compare-pdf-online.html",
+      "destination": "/compare-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/compare-pdf-online",
+      "destination": "/compare-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-diff.html",
+      "destination": "/compare-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-diff",
+      "destination": "/compare-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/doc-scanner.html",
+      "destination": "/scan-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/doc-scanner",
+      "destination": "/scan-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/document-scanner",
+      "destination": "/scan-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/scan-to-pdf",
+      "destination": "/scan-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/camera-to-pdf",
+      "destination": "/scan-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-split",
+      "destination": "/split-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-split.html",
+      "destination": "/split-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/reorder-pdf",
+      "destination": "/pdf-reorder",
+      "permanent": true
+    },
+    {
+      "source": "/reorganize-pdf",
+      "destination": "/pdf-reorder",
+      "permanent": true
+    },
+    {
+      "source": "/watermark-pdf.html",
+      "destination": "/watermark-pdf-add",
+      "permanent": true
+    },
+    {
+      "source": "/watermark-pdf",
+      "destination": "/watermark-pdf-add",
+      "permanent": true
+    },
+    {
+      "source": "/add-watermark-pdf",
+      "destination": "/watermark-pdf-add",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-watermark",
+      "destination": "/watermark-pdf-add",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-delete-pages.html",
+      "destination": "/delete-pdf-pages",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-delete-pages",
+      "destination": "/delete-pdf-pages",
+      "permanent": true
+    },
+    {
+      "source": "/delete-pages-from-pdf",
+      "destination": "/delete-pdf-pages",
+      "permanent": true
+    },
+    {
+      "source": "/remove-pdf-pages",
+      "destination": "/delete-pdf-pages",
+      "permanent": true
+    },
+    {
+      "source": "/remove-pages-from-pdf",
+      "destination": "/delete-pdf-pages",
+      "permanent": true
+    },
+    {
+      "source": "/delete-pdf-page",
+      "destination": "/delete-pdf-pages",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-rotate.html",
+      "destination": "/rotate-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-rotate",
+      "destination": "/rotate-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/rotate-pdf-pages.html",
+      "destination": "/rotate-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/rotate-pdf-pages",
+      "destination": "/rotate-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/rotate-pages-from-pdf",
+      "destination": "/rotate-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-rotator",
+      "destination": "/rotate-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/rotate-pdf-online",
+      "destination": "/rotate-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-compress.html",
+      "destination": "/compress-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-compress",
+      "destination": "/compress-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-compressor.html",
+      "destination": "/compress-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-compressor",
+      "destination": "/compress-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/compress-pdf-online",
+      "destination": "/compress-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/reduce-pdf-size",
+      "destination": "/compress-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/shrink-pdf",
+      "destination": "/compress-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-page-number.html",
+      "destination": "/page-number-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-page-number",
+      "destination": "/page-number-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-page-numbering",
+      "destination": "/page-number-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/add-page-numbers-to-pdf.html",
+      "destination": "/page-number-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/add-page-numbers-to-pdf",
+      "destination": "/page-number-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/add-page-numbers",
+      "destination": "/page-number-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/number-pdf.html",
+      "destination": "/page-number-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/number-pdf",
+      "destination": "/page-number-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/number-pdf-pages",
+      "destination": "/page-number-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-number-pages",
+      "destination": "/page-number-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/insert-blank-page.html",
+      "destination": "/insert-blank-page-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/insert-blank-page",
+      "destination": "/insert-blank-page-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/add-blank-page-pdf.html",
+      "destination": "/insert-blank-page-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/add-blank-page-pdf",
+      "destination": "/insert-blank-page-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/add-blank-page-to-pdf.html",
+      "destination": "/insert-blank-page-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/add-blank-page-to-pdf",
+      "destination": "/insert-blank-page-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/add-blank-page",
+      "destination": "/insert-blank-page-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/insert-blank-pages-into-pdf",
+      "destination": "/insert-blank-page-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-blank-page-inserter",
+      "destination": "/insert-blank-page-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/lock-pdf.html",
+      "destination": "/protect-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/lock-pdf",
+      "destination": "/protect-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-locker.html",
+      "destination": "/protect-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-locker",
+      "destination": "/protect-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/password-protect-pdf.html",
+      "destination": "/protect-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/password-protect-pdf",
+      "destination": "/protect-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/encrypt-pdf.html",
+      "destination": "/protect-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/encrypt-pdf",
+      "destination": "/protect-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-protect",
+      "destination": "/protect-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/lock-pdf-with-password",
+      "destination": "/protect-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/extract-images-from-pdf.html",
+      "destination": "/extract-photos-from-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/extract-images-from-pdf",
+      "destination": "/extract-photos-from-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/extract-pdf-images",
+      "destination": "/extract-photos-from-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/extract-photo-from-pdf",
+      "destination": "/extract-photos-from-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-photo-extractor",
+      "destination": "/extract-photos-from-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-image-extractor",
+      "destination": "/extract-photos-from-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/photo-from-pdf-extractor",
+      "destination": "/extract-photos-from-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/extract-photos",
+      "destination": "/extract-photos-from-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/extract-images",
+      "destination": "/extract-photos-from-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/sign-document.html",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/sign-document",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/add-signature-to-pdf.html",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/add-signature-to-pdf",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/signature-pdf.html",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/signature-pdf",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-signer.html",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-signer",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/sign-pdf-online",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/esign-pdf.html",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/esign-pdf",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/e-sign-pdf.html",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/e-sign-pdf",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/esign",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/e-sign",
+      "destination": "/sign-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-unlock.html",
+      "destination": "/unlock-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-unlock",
+      "destination": "/unlock-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/unlock-pdf-online.html",
+      "destination": "/unlock-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/unlock-pdf-online",
+      "destination": "/unlock-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/remove-pdf-password.html",
+      "destination": "/unlock-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/remove-pdf-password",
+      "destination": "/unlock-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-password-remover.html",
+      "destination": "/unlock-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-password-remover",
+      "destination": "/unlock-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/decrypt-pdf.html",
+      "destination": "/unlock-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/decrypt-pdf",
+      "destination": "/unlock-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/unprotect-pdf.html",
+      "destination": "/unlock-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/unprotect-pdf",
+      "destination": "/unlock-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-ocr.html",
+      "destination": "/ocr-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-ocr",
+      "destination": "/ocr-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/ocr-pdf-online.html",
+      "destination": "/ocr-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/ocr-pdf-online",
+      "destination": "/ocr-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-ocr-online.html",
+      "destination": "/ocr-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-ocr-online",
+      "destination": "/ocr-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/searchable-pdf.html",
+      "destination": "/ocr-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/searchable-pdf",
+      "destination": "/ocr-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/extract-text-from-pdf.html",
+      "destination": "/ocr-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/extract-text-from-pdf",
+      "destination": "/ocr-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf/index.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/pdf-to-photo/index.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/pdf-metadata/index.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/pdf-to-photo",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/pdf-metadata",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf/convert-handwritten-notes-to-pdf-for-submission.html",
+      "destination": "/blog/convert-handwritten-notes-to-pdf-for-submission",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf/convert-handwritten-notes-to-pdf-for-submission",
+      "destination": "/blog/convert-handwritten-notes-to-pdf-for-submission",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf/photo-to-pdf-mobile-guide.html",
+      "destination": "/blog/photo-to-pdf-mobile-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf/photo-to-pdf-mobile-guide",
+      "destination": "/blog/photo-to-pdf-mobile-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/pdf-metadata/pdf-metadata-guide.html",
+      "destination": "/blog/pdf-metadata-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/pdf-metadata/pdf-metadata-guide",
+      "destination": "/blog/pdf-metadata-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/pdf-to-photo/pdf-to-image-quality-guide.html",
+      "destination": "/blog/pdf-to-image-quality-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/pdf-to-photo/pdf-to-image-quality-guide",
+      "destination": "/blog/pdf-to-image-quality-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf/fastest-jpg-to-pdf-converter.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf/png-to-pdf-converter.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf/photo-to-pdf-offline-converter.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf/secure-image-to-pdf-converter-no-upload.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf/jpg-vs-png-which-is-better-for-pdf.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf/best-photo-to-pdf-converter-free.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf/convert-images-to-pdf-on-mobile-without-app.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/photo-to-pdf/convert-multiple-photos-into-one-pdf-online.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/pdf-to-photo/best-free-pdf-to-photo-converter-mobile-desktop-no-internet.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/pdf-to-photo/how-to-convert-pdf-to-jpg-offline-without-uploading.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-compiler",
+      "destination": "/merge-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/compile-pdf",
+      "destination": "/merge-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-metadata-viewer",
+      "destination": "/pdf-metadata",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-metadata-viewer-and-remover",
+      "destination": "/pdf-metadata",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-metadata-reader",
+      "destination": "/pdf-metadata",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-to-jpg",
+      "destination": "/pdf-to-photo",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-to-jpg-converter",
+      "destination": "/pdf-to-photo",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-to-photo-converter",
+      "destination": "/pdf-to-photo",
+      "permanent": true
+    },
+    {
+      "source": "/jpg-to-pdf",
+      "destination": "/photo-to-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/jpg-to-pdf-converter",
+      "destination": "/photo-to-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/photo-to-pdf-converter",
+      "destination": "/photo-to-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/terms-and-condition",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/terms-of-service",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/terms-of-policy",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/terms-of-policies",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/terms-of-services",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/founder",
+      "destination": "/happy-gupta-founder-of-pdfmaster",
+      "permanent": true
+    },
+    {
+      "source": "/happy-gupta",
+      "destination": "/happy-gupta-founder-of-pdfmaster",
+      "permanent": true
+    },
+    {
+      "source": "/about-happy-gupta",
+      "destination": "/happy-gupta-founder-of-pdfmaster",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -60,7 +852,12 @@
     },
     {
       "source": "/sw.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     }
   ]
 }
