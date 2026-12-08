@@ -17,6 +17,7 @@
   const cam = {
     isOpen: false,
     stream: null,
+    streamToken: 0,
     torchOn: false,
     torchSupported: false,
     gridOn: true,
@@ -31,7 +32,19 @@
     lastCaptureAt: 0,
   };
 
+  function clearEdgeOverlay() {
+    const overlay = DOM.cameraEdgeOverlay;
+    if (!overlay) return;
+    try {
+      const ctx = overlay.getContext("2d");
+      if (ctx && overlay.width && overlay.height) {
+        ctx.clearRect(0, 0, overlay.width, overlay.height);
+      }
+    } catch (_) {}
+  }
+
   function stopStream() {
+    cam.streamToken++;
     if (cam.detectTimer) {
       clearTimeout(cam.detectTimer);
       cam.detectTimer = null;
@@ -45,9 +58,13 @@
     if (DOM.cameraVideo) {
       DOM.cameraVideo.srcObject = null;
     }
+    clearEdgeOverlay();
     cam.torchOn = false;
     cam.torchSupported = false;
-    if (DOM.cameraTorchBtn) DOM.cameraTorchBtn.classList.remove("active");
+    if (DOM.cameraTorchBtn) {
+      DOM.cameraTorchBtn.classList.remove("active");
+      DOM.cameraTorchBtn.style.display = "none";
+    }
   }
 
   function updateCameraBadges() {
@@ -234,29 +251,43 @@
     ctx.restore();
   }
 
-  function startDetectionLoop() {
+  function startDetectionLoop(token = cam.streamToken) {
     if (cam.detectTimer) {
       clearTimeout(cam.detectTimer);
       cam.detectTimer = null;
     }
     const tick = () => {
       cam.detectTimer = null;
-      if (!cam.isOpen) return;
+      if (!cam.isOpen || token !== cam.streamToken) return;
       if (!cam.isCapturing && DOM.cameraVideo && DOM.cameraVideo.readyState >= 2) {
         try {
           const res = PDFScan.edgeDetector.detectDocumentQuad(DOM.cameraVideo, 260);
+          if (!cam.isOpen || token !== cam.streamToken) return;
           drawLiveOverlay(res);
         } catch (_) {}
       }
-      if (cam.isOpen) {
+      if (cam.isOpen && token === cam.streamToken) {
         cam.detectTimer = setTimeout(tick, 150);
       }
     };
     cam.detectTimer = setTimeout(tick, 150);
   }
 
+  function releaseUnusedStream(stream) {
+    if (!stream) return;
+    try {
+      stream.getTracks().forEach((t) => t.stop());
+    } catch (_) {}
+    if (cam.stream === stream) {
+      cam.stream = null;
+    }
+  }
+
   async function startCameraStream() {
     stopStream();
+    const token = cam.streamToken;
+    if (!cam.isOpen) return;
+
     if (DOM.cameraFallbackBox) DOM.cameraFallbackBox.style.display = "none";
     if (DOM.cameraVideo) DOM.cameraVideo.style.display = "block";
     syncGuideGridRect();
@@ -280,8 +311,8 @@
         },
       };
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
-      if (!cam.isOpen) {
-        stream.getTracks().forEach((t) => t.stop());
+      if (!cam.isOpen || token !== cam.streamToken) {
+        releaseUnusedStream(stream);
         return;
       }
 
@@ -289,8 +320,8 @@
       if (DOM.cameraVideo) {
         DOM.cameraVideo.srcObject = stream;
         await DOM.cameraVideo.play().catch(() => {});
-        if (!cam.isOpen) {
-          stopStream();
+        if (!cam.isOpen || token !== cam.streamToken) {
+          releaseUnusedStream(stream);
           return;
         }
         syncGuideGridRect();
@@ -307,11 +338,12 @@
       }
 
       setStatusPill("Point camera at document", "neutral");
-      startDetectionLoop();
+      startDetectionLoop(token);
     } catch (err) {
+      if (!cam.isOpen || token !== cam.streamToken) return;
       console.warn("[PDFScan] Camera error:", err);
       const msg =
-        err && err.name === "NotAllowedError"
+        err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError")
           ? "Camera permission was denied. Allow camera access in your browser, or take/upload a photo below."
           : "No active camera detected or permission blocked. You can still use your device camera or upload photos.";
       showCameraFallback(msg);
@@ -378,11 +410,14 @@
     if (!cam.stream || !cam.torchSupported) return;
     const track = cam.stream.getVideoTracks()[0];
     if (!track) return;
+    const token = cam.streamToken;
     try {
       cam.torchOn = !cam.torchOn;
       await track.applyConstraints({ advanced: [{ torch: cam.torchOn }] });
+      if (!cam.isOpen || token !== cam.streamToken) return;
       if (DOM.cameraTorchBtn) DOM.cameraTorchBtn.classList.toggle("active", cam.torchOn);
     } catch (_) {
+      if (!cam.isOpen || token !== cam.streamToken) return;
       cam.torchOn = false;
       PDFScan.storage.showToast("Flash toggle not supported on this device.", "info");
     }
@@ -405,7 +440,10 @@
   function closeCameraModal() {
     cam.isOpen = false;
     stopStream();
-    if (DOM.cameraModal) DOM.cameraModal.classList.remove("active");
+    if (DOM.cameraModal) {
+      DOM.cameraModal.classList.remove("active");
+      DOM.cameraModal.classList.remove("shutter-flash");
+    }
     document.body.style.overflow = "";
   }
 
