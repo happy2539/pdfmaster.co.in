@@ -5,3 +5,4 @@ tests/
 testing-bot/
 .vscode/
 blog/sample
+dist/

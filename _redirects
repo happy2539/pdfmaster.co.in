@@ -1,554 +1,162 @@
-# -----------------------------
-# REMOVE INDEX.HTML     (ROOT PAGE -- HOMEPAGE)
-# -----------------------------
-
-/index.html          /               301!
-
-# -----------------------------
-# ROOT PAGES REDIRECTS
-# -----------------------------
-
-# -----------------------------
-# ROOT PAGES REDIRECTS      (UTILITY PAGES)
-# -----------------------------
-
-/about.html             /about              301!
-/contact.html           /contact            301!
-/faq.html               /faq                301!
-/privacy.html           /privacy            301!
-/terms.html             /terms              301!
-/subscribe.html         /subscribe          301!
-/thank-you.html         /thank-you          301!
-/happy-gupta-founder-of-pdfmaster.html              /happy-gupta-founder-of-pdfmaster              301!
-/offline.html           /offline            301!
-
-
-
-# -----------------------------
-# ROOT PAGES REDIRECTS      (TOOL PAGES)
-# -----------------------------
-
-/pdf-editor.html     /pdf-editor     301!
-
-
-/compare-pdf.html    /compare-pdf    301!
-
-
-/pdf-compare.html    /compare-pdf    301!
-
-
-/pdf-compare         /compare-pdf    301!
-
-
-/compare-pdf-online.html /compare-pdf 301!
-
-
-/compare-pdf-online  /compare-pdf    301!
-
-
-/pdf-diff.html       /compare-pdf    301!
-
-
-/pdf-diff            /compare-pdf    301!
-
-
-/merge-pdf.html      /merge-pdf      301!
-
-
-/pdf-metadata.html   /pdf-metadata   301!
-
-
-/pdf-to-photo.html   /pdf-to-photo   301!
-
-
-/photo-to-pdf.html   /photo-to-pdf   301!
-
-
-/scan-pdf.html       /scan-pdf       301!
-
-
-/doc-scanner.html    /scan-pdf       301!
-
-
-/doc-scanner         /scan-pdf       301!
-
-
-/document-scanner    /scan-pdf       301!
-
-
-/scan-to-pdf         /scan-pdf       301!
-
-
-/camera-to-pdf       /scan-pdf       301!
-
-
-/split-pdf.html      /split-pdf      301!
-
-
-/pdf-split      /split-pdf      301!
-
-
-/pdf-split.html      /split-pdf      301!
-
-
-/pdf-reorder.html    /pdf-reorder    301!
-
-
-/reorder-pdf         /pdf-reorder    301!
-
-
-/reorganize-pdf      /pdf-reorder    301!
-
-
-/watermark-pdf-add.html /watermark-pdf-add 301!
-
-
-/watermark-pdf.html     /watermark-pdf-add 301!
-
-
-/watermark-pdf         /watermark-pdf-add 301!
-
-
-/add-watermark-pdf     /watermark-pdf-add 301!
-
-
-/pdf-watermark         /watermark-pdf-add 301!
-
-
-/delete-pdf-pages.html /delete-pdf-pages 301!
-
-
-/pdf-delete-pages.html /delete-pdf-pages 301!
-
-
-/pdf-delete-pages      /delete-pdf-pages 301!
-
-
-/delete-pages-from-pdf /delete-pdf-pages 301!
-
-
-/remove-pdf-pages      /delete-pdf-pages 301!
-
-
-/remove-pages-from-pdf /delete-pdf-pages 301!
-
-
-/delete-pdf-page       /delete-pdf-pages 301!
-
-
-/rotate-pdf.html       /rotate-pdf       301!
-
-
-/pdf-rotate.html       /rotate-pdf       301!
-
-
-/pdf-rotate            /rotate-pdf       301!
-
-
-/rotate-pdf-pages.html /rotate-pdf       301!
-
-
-/rotate-pdf-pages      /rotate-pdf       301!
-
-
-/rotate-pages-from-pdf /rotate-pdf       301!
-
-
-/pdf-rotator           /rotate-pdf       301!
-
-
-/rotate-pdf-online     /rotate-pdf       301!
-
-
-/compress-pdf.html     /compress-pdf     301!
-
-
-/pdf-compress.html     /compress-pdf     301!
-
-
-/pdf-compress          /compress-pdf     301!
-
-
-/pdf-compressor.html   /compress-pdf     301!
-
-
-/pdf-compressor        /compress-pdf     301!
-
-
-/compress-pdf-online   /compress-pdf     301!
-
-
-/reduce-pdf-size       /compress-pdf     301!
-
-
-/shrink-pdf            /compress-pdf     301!
-
-
-/page-number-pdf.html     /page-number-pdf     301!
-
-
-/pdf-page-number.html     /page-number-pdf     301!
-
-
-/pdf-page-number          /page-number-pdf     301!
-
-
-/pdf-page-numbering       /page-number-pdf     301!
-
-
-/add-page-numbers-to-pdf.html /page-number-pdf 301!
-
-
-/add-page-numbers-to-pdf  /page-number-pdf     301!
-
-
-/add-page-numbers         /page-number-pdf     301!
-
-
-/number-pdf.html          /page-number-pdf     301!
-
-
-/number-pdf               /page-number-pdf     301!
-
-
-/number-pdf-pages         /page-number-pdf     301!
-
-
-/pdf-number-pages         /page-number-pdf     301!
-
-
-/insert-blank-page-pdf.html   /insert-blank-page-pdf   301!
-
-
-/insert-blank-page.html       /insert-blank-page-pdf   301!
-
-
-/insert-blank-page            /insert-blank-page-pdf   301!
-
-
-/add-blank-page-pdf.html      /insert-blank-page-pdf   301!
-
-
-/add-blank-page-pdf           /insert-blank-page-pdf   301!
-
-
-/add-blank-page-to-pdf.html   /insert-blank-page-pdf   301!
-
-
-/add-blank-page-to-pdf        /insert-blank-page-pdf   301!
-
-
-/add-blank-page               /insert-blank-page-pdf   301!
-
-
-/insert-blank-pages-into-pdf  /insert-blank-page-pdf   301!
-
-
-/pdf-blank-page-inserter      /insert-blank-page-pdf   301!
-
-
-/protect-pdf.html             /protect-pdf             301!
-
-
-/lock-pdf.html                /protect-pdf             301!
-
-
-/lock-pdf                     /protect-pdf             301!
-
-
-/pdf-locker.html              /protect-pdf             301!
-
-
-/pdf-locker                   /protect-pdf             301!
-
-
-/password-protect-pdf.html    /protect-pdf             301!
-
-
-/password-protect-pdf         /protect-pdf             301!
-
-
-/encrypt-pdf.html             /protect-pdf             301!
-
-
-/encrypt-pdf                  /protect-pdf             301!
-
-
-/pdf-protect                  /protect-pdf             301!
-
-
-/lock-pdf-with-password       /protect-pdf             301!
-
-
-/extract-photos-from-pdf.html   /extract-photos-from-pdf   301!
-
-
-/extract-images-from-pdf.html   /extract-photos-from-pdf   301!
-
-
-/extract-images-from-pdf        /extract-photos-from-pdf   301!
-
-
-/extract-pdf-images             /extract-photos-from-pdf   301!
-
-
-/extract-photo-from-pdf         /extract-photos-from-pdf   301!
-
-
-/pdf-photo-extractor            /extract-photos-from-pdf   301!
-
-
-/pdf-image-extractor            /extract-photos-from-pdf   301!
-
-
-/photo-from-pdf-extractor       /extract-photos-from-pdf   301!
-
-
-/extract-photos                 /extract-photos-from-pdf   301!
-
-
-/extract-images                 /extract-photos-from-pdf   301!
-
-
-/sign-pdf.html                  /sign-pdf                  301!
-
-
-/sign-document.html             /sign-pdf                  301!
-
-
-/sign-document                  /sign-pdf                  301!
-
-
-/add-signature-to-pdf.html      /sign-pdf                  301!
-
-
-/add-signature-to-pdf           /sign-pdf                  301!
-
-
-/signature-pdf.html             /sign-pdf                  301!
-
-
-/signature-pdf                  /sign-pdf                  301!
-
-
-/pdf-signer.html                /sign-pdf                  301!
-
-
-/pdf-signer                     /sign-pdf                  301!
-
-
-/sign-pdf-online                /sign-pdf                  301!
-/esign-pdf.html                 /sign-pdf                  301!
-/esign-pdf                      /sign-pdf                  301!
-/e-sign-pdf.html                /sign-pdf                  301!
-/e-sign-pdf                     /sign-pdf                  301!
-/esign                          /sign-pdf                  301!
-/e-sign                         /sign-pdf                  301!
-
-
-/unlock-pdf.html                  /unlock-pdf                  301!
-
-
-/pdf-unlock.html                  /unlock-pdf                  301!
-
-
-/pdf-unlock                       /unlock-pdf                  301!
-
-
-/unlock-pdf-online.html           /unlock-pdf                  301!
-
-
-/unlock-pdf-online                /unlock-pdf                  301!
-
-
-/remove-pdf-password.html         /unlock-pdf                  301!
-
-
-/remove-pdf-password              /unlock-pdf                  301!
-
-
-/pdf-password-remover.html        /unlock-pdf                  301!
-
-
-/pdf-password-remover             /unlock-pdf                  301!
-
-
-/decrypt-pdf.html                 /unlock-pdf                  301!
-
-
-/decrypt-pdf                      /unlock-pdf                  301!
-
-
-/unprotect-pdf.html               /unlock-pdf                  301!
-
-
-/unprotect-pdf                    /unlock-pdf                  301!
-
-
-/ocr-pdf.html                     /ocr-pdf                     301!
-
-
-/pdf-ocr.html                     /ocr-pdf                     301!
-
-
-/pdf-ocr                          /ocr-pdf                     301!
-
-
-/ocr-pdf-online.html              /ocr-pdf                     301!
-
-
-/ocr-pdf-online                   /ocr-pdf                     301!
-
-
-/pdf-ocr-online.html              /ocr-pdf                     301!
-
-
-/pdf-ocr-online                   /ocr-pdf                     301!
-
-
-/searchable-pdf.html              /ocr-pdf                     301!
-
-
-/searchable-pdf                   /ocr-pdf                     301!
-
-
-/extract-text-from-pdf.html       /ocr-pdf                     301!
-
-
-/extract-text-from-pdf            /ocr-pdf                     301!
-
-
-
-
-
-
-
-# -----------------------------
-# BLOG FOLDER REDIRECTS (CENTRALIZED)
-# -----------------------------
-
-/blog/photo-to-pdf/index.html                             /blog                                                 301!
-/blog/pdf-to-photo/index.html                             /blog                                                 301!
-/blog/pdf-metadata/index.html                             /blog                                                 301!
-/blog/photo-to-pdf                                        /blog                                                 301!
-/blog/pdf-to-photo                                        /blog                                                 301!
-/blog/pdf-metadata                                        /blog                                                 301!
-
-# -----------------------------
-# CENTRALIZED BLOG HTML REDIRECTS
-# -----------------------------
-
-/blog/on-device-pdf-tools-vs-cloud-pdf-sites.html             /blog/on-device-pdf-tools-vs-cloud-pdf-sites             301!
-/blog/how-to-convert-pdf-to-image-online-free.html             /blog/how-to-convert-pdf-to-image-online-free             301!
-/blog/how-to-add-watermark-to-pdf-online-free.html             /blog/how-to-add-watermark-to-pdf-online-free             301!
-/blog/convert-handwritten-notes-to-pdf-for-submission.html    /blog/convert-handwritten-notes-to-pdf-for-submission    301!
-/blog/photo-to-pdf-mobile-guide.html                          /blog/photo-to-pdf-mobile-guide                          301!
-/blog/pdf-metadata-guide.html                                 /blog/pdf-metadata-guide                                 301!
-/blog/pdf-to-image-quality-guide.html                         /blog/pdf-to-image-quality-guide                         301!
-
-# -----------------------------
-# LEGACY NESTED BLOG PAGES REDIRECTS -> NEW CENTRALIZED PATHS
-# -----------------------------
-
-/blog/photo-to-pdf/convert-handwritten-notes-to-pdf-for-submission.html    /blog/convert-handwritten-notes-to-pdf-for-submission    301!
-/blog/photo-to-pdf/convert-handwritten-notes-to-pdf-for-submission         /blog/convert-handwritten-notes-to-pdf-for-submission    301!
-/blog/photo-to-pdf/photo-to-pdf-mobile-guide.html                          /blog/photo-to-pdf-mobile-guide                          301!
-/blog/photo-to-pdf/photo-to-pdf-mobile-guide                              /blog/photo-to-pdf-mobile-guide                          301!
-/blog/pdf-metadata/pdf-metadata-guide.html                                 /blog/pdf-metadata-guide                                 301!
-/blog/pdf-metadata/pdf-metadata-guide                                      /blog/pdf-metadata-guide                                 301!
-/blog/pdf-to-photo/pdf-to-image-quality-guide.html                         /blog/pdf-to-image-quality-guide                         301!
-/blog/pdf-to-photo/pdf-to-image-quality-guide                              /blog/pdf-to-image-quality-guide                         301!
-
-/blog/photo-to-pdf/fastest-jpg-to-pdf-converter.html                      /blog                                                 301!
-/blog/photo-to-pdf/png-to-pdf-converter.html                              /blog                                                 301!
-/blog/photo-to-pdf/photo-to-pdf-offline-converter.html                    /blog                                                 301!
-/blog/photo-to-pdf/secure-image-to-pdf-converter-no-upload.html           /blog                                                 301!
-/blog/photo-to-pdf/jpg-vs-png-which-is-better-for-pdf.html                /blog                                                 301!
-/blog/photo-to-pdf/best-photo-to-pdf-converter-free.html                  /blog                                                 301!
-/blog/photo-to-pdf/convert-images-to-pdf-on-mobile-without-app.html       /blog                                                 301!
-/blog/photo-to-pdf/convert-multiple-photos-into-one-pdf-online.html       /blog                                                 301!
-/blog/pdf-to-photo/best-free-pdf-to-photo-converter-mobile-desktop-no-internet.html    /blog                                     301!
-/blog/pdf-to-photo/how-to-convert-pdf-to-jpg-offline-without-uploading.html            /blog                                     301!
-
-
-
-
-# -----------------------------
-# SEO ALIASES PAGES REDIRECTS
-# -----------------------------
-
-# -----------------------------
-# SEO ALIASES PAGES REDIRECTS     (MERGE PDFs)
-# -----------------------------
-
-/pdf-compiler                           /merge-pdf                             301!
-/compile-pdf                            /merge-pdf                             301!
-/pdf-split                              /split-pdf                             301!
-
-
-
-# -----------------------------
-# SEO ALIASES PAGES REDIRECTS     (PDF METADATA)
-# -----------------------------
-
-/pdf-metadata-viewer                    /pdf-metadata                          301!
-/pdf-metadata-viewer-and-remover        /pdf-metadata                          301!
-/pdf-metadata-reader                    /pdf-metadata                          301!
-
-
-
-
-# -----------------------------
-# SEO ALIASES PAGES REDIRECTS     (PDF TO PHOTO)
-# -----------------------------
-
-/pdf-to-jpg                             /pdf-to-photo                          301!
-/pdf-to-jpg-converter                   /pdf-to-photo                          301!
-/pdf-to-photo-converter                 /pdf-to-photo                          301!
-
-
-
-
-# -----------------------------
-# SEO ALIASES PAGES REDIRECTS     (PHOTO TO PDF)
-# -----------------------------
-
-/jpg-to-pdf                             /photo-to-pdf                          301!
-/jpg-to-pdf-converter                   /photo-to-pdf                          301!
-/photo-to-pdf-converter                 /photo-to-pdf                          301!
-
-
-
-
-
-# -----------------------------
-# SEO ALIASES PAGES REDIRECTS     (TERMS)
-# -----------------------------
-
-/terms-and-condition                    /terms                                 301!
-/terms-of-service                       /terms                                 301!
-/terms-of-policy                        /terms                                 301!
-/terms-of-policies                      /terms                                 301!
-/terms-of-services                      /terms                                 301!
-
-
-
-
-# -----------------------------
-# SEO ALIASES PAGES REDIRECTS     (PRIVACY)
-# -----------------------------
-
-/privacy-policy                         /privacy                               301!
-
-
-
-
-# -----------------------------
-# SEO ALIASES PAGES REDIRECTS
-# -----------------------------
-
-/download_local_assets.py               /404                                   404!
-/README.md                              /404                                   404!
-/founder                                /happy-gupta-founder-of-pdfmaster      301!
-/happy-gupta                            /happy-gupta-founder-of-pdfmaster      301!
-/about-happy-gupta                      /happy-gupta-founder-of-pdfmaster      301!
+# Cloudflare Pages Redirect Rules (301 Permanent)
+# Note: Cloudflare Pages handles .html -> clean URLs and /404.html automatically,
+# and only public assets are copied into dist/ by scripts/build-pages.js.
+
+/pdf-compare.html /compare-pdf 301
+/pdf-compare /compare-pdf 301
+/compare-pdf-online.html /compare-pdf 301
+/compare-pdf-online /compare-pdf 301
+/pdf-diff.html /compare-pdf 301
+/pdf-diff /compare-pdf 301
+/doc-scanner.html /scan-pdf 301
+/doc-scanner /scan-pdf 301
+/document-scanner /scan-pdf 301
+/scan-to-pdf /scan-pdf 301
+/camera-to-pdf /scan-pdf 301
+/pdf-split /split-pdf 301
+/pdf-split.html /split-pdf 301
+/reorder-pdf /pdf-reorder 301
+/reorganize-pdf /pdf-reorder 301
+/watermark-pdf.html /watermark-pdf-add 301
+/watermark-pdf /watermark-pdf-add 301
+/add-watermark-pdf /watermark-pdf-add 301
+/pdf-watermark /watermark-pdf-add 301
+/pdf-delete-pages.html /delete-pdf-pages 301
+/pdf-delete-pages /delete-pdf-pages 301
+/delete-pages-from-pdf /delete-pdf-pages 301
+/remove-pdf-pages /delete-pdf-pages 301
+/remove-pages-from-pdf /delete-pdf-pages 301
+/delete-pdf-page /delete-pdf-pages 301
+/pdf-rotate.html /rotate-pdf 301
+/pdf-rotate /rotate-pdf 301
+/rotate-pdf-pages.html /rotate-pdf 301
+/rotate-pdf-pages /rotate-pdf 301
+/rotate-pages-from-pdf /rotate-pdf 301
+/pdf-rotator /rotate-pdf 301
+/rotate-pdf-online /rotate-pdf 301
+/pdf-compress.html /compress-pdf 301
+/pdf-compress /compress-pdf 301
+/pdf-compressor.html /compress-pdf 301
+/pdf-compressor /compress-pdf 301
+/compress-pdf-online /compress-pdf 301
+/reduce-pdf-size /compress-pdf 301
+/shrink-pdf /compress-pdf 301
+/pdf-page-number.html /page-number-pdf 301
+/pdf-page-number /page-number-pdf 301
+/pdf-page-numbering /page-number-pdf 301
+/add-page-numbers-to-pdf.html /page-number-pdf 301
+/add-page-numbers-to-pdf /page-number-pdf 301
+/add-page-numbers /page-number-pdf 301
+/number-pdf.html /page-number-pdf 301
+/number-pdf /page-number-pdf 301
+/number-pdf-pages /page-number-pdf 301
+/pdf-number-pages /page-number-pdf 301
+/insert-blank-page.html /insert-blank-page-pdf 301
+/insert-blank-page /insert-blank-page-pdf 301
+/add-blank-page-pdf.html /insert-blank-page-pdf 301
+/add-blank-page-pdf /insert-blank-page-pdf 301
+/add-blank-page-to-pdf.html /insert-blank-page-pdf 301
+/add-blank-page-to-pdf /insert-blank-page-pdf 301
+/add-blank-page /insert-blank-page-pdf 301
+/insert-blank-pages-into-pdf /insert-blank-page-pdf 301
+/pdf-blank-page-inserter /insert-blank-page-pdf 301
+/lock-pdf.html /protect-pdf 301
+/lock-pdf /protect-pdf 301
+/pdf-locker.html /protect-pdf 301
+/pdf-locker /protect-pdf 301
+/password-protect-pdf.html /protect-pdf 301
+/password-protect-pdf /protect-pdf 301
+/encrypt-pdf.html /protect-pdf 301
+/encrypt-pdf /protect-pdf 301
+/pdf-protect /protect-pdf 301
+/lock-pdf-with-password /protect-pdf 301
+/extract-images-from-pdf.html /extract-photos-from-pdf 301
+/extract-images-from-pdf /extract-photos-from-pdf 301
+/extract-pdf-images /extract-photos-from-pdf 301
+/extract-photo-from-pdf /extract-photos-from-pdf 301
+/pdf-photo-extractor /extract-photos-from-pdf 301
+/pdf-image-extractor /extract-photos-from-pdf 301
+/photo-from-pdf-extractor /extract-photos-from-pdf 301
+/extract-photos /extract-photos-from-pdf 301
+/extract-images /extract-photos-from-pdf 301
+/sign-document.html /sign-pdf 301
+/sign-document /sign-pdf 301
+/add-signature-to-pdf.html /sign-pdf 301
+/add-signature-to-pdf /sign-pdf 301
+/signature-pdf.html /sign-pdf 301
+/signature-pdf /sign-pdf 301
+/pdf-signer.html /sign-pdf 301
+/pdf-signer /sign-pdf 301
+/sign-pdf-online /sign-pdf 301
+/esign-pdf.html /sign-pdf 301
+/esign-pdf /sign-pdf 301
+/e-sign-pdf.html /sign-pdf 301
+/e-sign-pdf /sign-pdf 301
+/esign /sign-pdf 301
+/e-sign /sign-pdf 301
+/pdf-unlock.html /unlock-pdf 301
+/pdf-unlock /unlock-pdf 301
+/unlock-pdf-online.html /unlock-pdf 301
+/unlock-pdf-online /unlock-pdf 301
+/remove-pdf-password.html /unlock-pdf 301
+/remove-pdf-password /unlock-pdf 301
+/pdf-password-remover.html /unlock-pdf 301
+/pdf-password-remover /unlock-pdf 301
+/decrypt-pdf.html /unlock-pdf 301
+/decrypt-pdf /unlock-pdf 301
+/unprotect-pdf.html /unlock-pdf 301
+/unprotect-pdf /unlock-pdf 301
+/pdf-ocr.html /ocr-pdf 301
+/pdf-ocr /ocr-pdf 301
+/ocr-pdf-online.html /ocr-pdf 301
+/ocr-pdf-online /ocr-pdf 301
+/pdf-ocr-online.html /ocr-pdf 301
+/pdf-ocr-online /ocr-pdf 301
+/searchable-pdf.html /ocr-pdf 301
+/searchable-pdf /ocr-pdf 301
+/extract-text-from-pdf.html /ocr-pdf 301
+/extract-text-from-pdf /ocr-pdf 301
+/blog/photo-to-pdf/index.html /blog 301
+/blog/pdf-to-photo/index.html /blog 301
+/blog/pdf-metadata/index.html /blog 301
+/blog/photo-to-pdf /blog 301
+/blog/pdf-to-photo /blog 301
+/blog/pdf-metadata /blog 301
+/blog/photo-to-pdf/convert-handwritten-notes-to-pdf-for-submission.html /blog/convert-handwritten-notes-to-pdf-for-submission 301
+/blog/photo-to-pdf/convert-handwritten-notes-to-pdf-for-submission /blog/convert-handwritten-notes-to-pdf-for-submission 301
+/blog/photo-to-pdf/photo-to-pdf-mobile-guide.html /blog/photo-to-pdf-mobile-guide 301
+/blog/photo-to-pdf/photo-to-pdf-mobile-guide /blog/photo-to-pdf-mobile-guide 301
+/blog/pdf-metadata/pdf-metadata-guide.html /blog/pdf-metadata-guide 301
+/blog/pdf-metadata/pdf-metadata-guide /blog/pdf-metadata-guide 301
+/blog/pdf-to-photo/pdf-to-image-quality-guide.html /blog/pdf-to-image-quality-guide 301
+/blog/pdf-to-photo/pdf-to-image-quality-guide /blog/pdf-to-image-quality-guide 301
+/blog/photo-to-pdf/fastest-jpg-to-pdf-converter.html /blog 301
+/blog/photo-to-pdf/png-to-pdf-converter.html /blog 301
+/blog/photo-to-pdf/photo-to-pdf-offline-converter.html /blog 301
+/blog/photo-to-pdf/secure-image-to-pdf-converter-no-upload.html /blog 301
+/blog/photo-to-pdf/jpg-vs-png-which-is-better-for-pdf.html /blog 301
+/blog/photo-to-pdf/best-photo-to-pdf-converter-free.html /blog 301
+/blog/photo-to-pdf/convert-images-to-pdf-on-mobile-without-app.html /blog 301
+/blog/photo-to-pdf/convert-multiple-photos-into-one-pdf-online.html /blog 301
+/blog/pdf-to-photo/best-free-pdf-to-photo-converter-mobile-desktop-no-internet.html /blog 301
+/blog/pdf-to-photo/how-to-convert-pdf-to-jpg-offline-without-uploading.html /blog 301
+/pdf-compiler /merge-pdf 301
+/compile-pdf /merge-pdf 301
+/pdf-metadata-viewer /pdf-metadata 301
+/pdf-metadata-viewer-and-remover /pdf-metadata 301
+/pdf-metadata-reader /pdf-metadata 301
+/pdf-to-jpg /pdf-to-photo 301
+/pdf-to-jpg-converter /pdf-to-photo 301
+/pdf-to-photo-converter /pdf-to-photo 301
+/jpg-to-pdf /photo-to-pdf 301
+/jpg-to-pdf-converter /photo-to-pdf 301
+/photo-to-pdf-converter /photo-to-pdf 301
+/terms-and-condition /terms 301
+/terms-of-service /terms 301
+/terms-of-policy /terms 301
+/terms-of-policies /terms 301
+/terms-of-services /terms 301
+/privacy-policy /privacy 301
+/founder /happy-gupta-founder-of-pdfmaster 301
+/happy-gupta /happy-gupta-founder-of-pdfmaster 301
+/about-happy-gupta /happy-gupta-founder-of-pdfmaster 301
