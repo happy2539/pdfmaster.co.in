@@ -189,6 +189,7 @@ function main() {
     "README.md",
     "PROJECT_STANDARDS.md",
     "vercel.json",
+    "wrangler.jsonc",
     "CNAME",
     ".gitignore",
     "scripts",
