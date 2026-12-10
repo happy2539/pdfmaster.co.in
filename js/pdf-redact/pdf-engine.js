@@ -130,16 +130,12 @@
       const workspace = document.getElementById("workspace");
       const fileNameEl = document.getElementById("fileNameText");
       const pageCountEl = document.getElementById("sidebarPageCount");
-      const hwBadge = document.getElementById("hwProfileBadge");
 
       if (heroSec) heroSec.style.display = "none";
       if (resultsCard) resultsCard.classList.remove("active");
       if (workspace) workspace.classList.add("active");
       if (fileNameEl) fileNameEl.textContent = state.fileName;
       if (pageCountEl) pageCountEl.textContent = state.totalPages + (state.totalPages === 1 ? " Page" : " Pages");
-      if (hwBadge && state.hardware) {
-        hwBadge.textContent = state.hardware.tier + " Mode";
-      }
 
       if (R.syncControlsFromSettings) R.syncControlsFromSettings();
       if (R.renderMatchesList) R.renderMatchesList();

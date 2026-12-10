@@ -185,7 +185,7 @@
             "featureList": [
               "True Permanent Redaction (Removes Underlying Text & Annotations)",
               "Hybrid Export: Preserves Untouched Pages as Vector PDFs",
-              "Offline PII Auto-Scan (Emails, Phones, Aadhaar, PAN, Cards, SSN, IPv4)",
+              "Offline PII Auto-Scan (Emails, Phones, Aadhaar, PAN, Cards, IPv4)",
               "Click & Drag Text Snap Selection or Freehand Area Boxes",
               "Apply Redaction Box Across All Pages in One Click",
               "Document Metadata & XMP Stream Sanitization",
@@ -548,8 +548,6 @@
             <div class="file-info-pill">
               <span class="file-name-text" id="fileNameText">document.pdf</span>
             </div>
-            <span class="hw-badge" id="hwProfileBadge">Balanced Mode</span>
-            <button type="button" class="tool-btn" id="changeFileBtn">New File</button>
           </div>
 
           <div class="toolbar-group">
@@ -559,21 +557,29 @@
             <button type="button" class="tool-btn" data-tool-mode="text" title="Click or drag over text to snap redaction">
               Select Text
             </button>
-            <button type="button" class="tool-btn" data-tool-mode="pan" title="Scroll and pan comfortably on touchscreens">
-              Pan / Scroll
-            </button>
             <span class="tool-divider"></span>
             <button type="button" class="tool-btn" id="previewSolidBtn" title="Toggle solid opaque preview">
               Solid Preview
             </button>
-            <button type="button" class="tool-btn" id="undoBtn" disabled title="Undo (Ctrl+Z)">
-              Undo
+            <button type="button" class="tool-btn tool-btn-icon" id="undoBtn" disabled title="Undo (Ctrl+Z)" aria-label="Undo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7v6h6" />
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+              </svg>
             </button>
-            <button type="button" class="tool-btn" id="redoBtn" disabled title="Redo (Ctrl+Y)">
-              Redo
+            <button type="button" class="tool-btn tool-btn-icon" id="redoBtn" disabled title="Redo (Ctrl+Y)" aria-label="Redo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 7v6h-6" />
+                <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13" />
+              </svg>
             </button>
-            <button type="button" class="tool-btn tool-btn-danger" id="clearMarksBtn" title="Clear all marks">
-              Clear
+            <button type="button" class="tool-btn tool-btn-icon tool-btn-danger" id="clearMarksBtn" title="Clear all marks" aria-label="Clear all marks">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                <line x1="10" y1="11" x2="10" y2="17" />
+                <line x1="14" y1="11" x2="14" y2="17" />
+              </svg>
             </button>
           </div>
 
@@ -581,12 +587,37 @@
             <button type="button" class="tool-btn" id="zoomOutBtn" aria-label="Zoom Out">&minus;</button>
             <span class="zoom-readout" id="zoomReadout">100%</span>
             <button type="button" class="tool-btn" id="zoomInBtn" aria-label="Zoom In">+</button>
-            <button type="button" class="tool-btn" id="zoomFitBtn">Fit</button>
           </div>
         </div>
 
         <div class="studio-grid">
-          <!-- Sidebar -->
+          <!-- Main Stage -->
+          <div class="studio-stage-wrap">
+            <div class="stage-topbar">
+              <div class="page-pager">
+                <button type="button" class="tool-btn" id="prevPageBtn" disabled>&lsaquo; Prev</button>
+                <span id="pageIndicator" style="font-weight: 700">Page 1 / 1</span>
+                <button type="button" class="tool-btn" id="nextPageBtn" disabled>Next &rsaquo;</button>
+              </div>
+              <span id="pageDimsInfo" style="color: var(--text-3); font-family: var(--font-mono); font-size: 0.78rem">—</span>
+            </div>
+
+            <div class="stage-statusbar">
+              <span>Tip: Drag to draw redactions. Use <strong>Arrow keys</strong> to nudge, <strong>Del</strong> to remove.</span>
+              <span class="scanned-warning" id="scannedWarning">
+                Scanned image page (no text layer) — draw redactions manually
+              </span>
+            </div>
+
+            <div class="stage-scroll" id="stageScroll">
+              <div class="page-stage" id="pageStage">
+                <canvas id="stageCanvas"></canvas>
+                <div class="redaction-layer mode-box" id="redactionLayer"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar -->
           <aside class="studio-sidebar">
             <div class="sidebar-tabs" role="tablist">
               <button type="button" class="sidebar-tab active" data-tab="pages">
@@ -634,10 +665,9 @@
                 <div class="pii-grid">
                   <button type="button" class="pii-chip active" data-pii="email">Email</button>
                   <button type="button" class="pii-chip active" data-pii="phone">Phone</button>
-                  <button type="button" class="pii-chip" data-pii="aadhaar">Aadhaar #</button>
+                  <button type="button" class="pii-chip" data-pii="aadhaar">Aadhaar</button>
                   <button type="button" class="pii-chip" data-pii="pan">PAN Card</button>
-                  <button type="button" class="pii-chip" data-pii="card">Card (Luhn)</button>
-                  <button type="button" class="pii-chip" data-pii="ssn">SSN</button>
+                  <button type="button" class="pii-chip" data-pii="card">Card</button>
                   <button type="button" class="pii-chip" data-pii="ipv4">IPv4</button>
                 </div>
 
@@ -693,23 +723,6 @@
                     maxlength="24"
                   />
                 </div>
-
-                <div class="field-group">
-                  <label for="exportDpiSelect">Output Quality</label>
-                  <select id="exportDpiSelect" class="studio-select">
-                    <option value="150">Fast / Low-RAM (150 DPI)</option>
-                    <option value="200" selected>Balanced (200 DPI)</option>
-                    <option value="300">Print HD (300 DPI)</option>
-                  </select>
-                </div>
-
-                <div class="field-group">
-                  <label for="exportFormatSelect">Flattened Format</label>
-                  <select id="exportFormatSelect" class="studio-select">
-                    <option value="png" selected>Crisp Text (PNG)</option>
-                    <option value="jpeg">Compact Size (JPEG)</option>
-                  </select>
-                </div>
               </div>
 
               <label class="checkbox-row">
@@ -722,32 +735,6 @@
               </button>
             </div>
           </aside>
-
-          <!-- Main Stage -->
-          <div class="studio-stage-wrap">
-            <div class="stage-statusbar">
-              <span>Tip: Drag to draw redactions. Use <strong>Arrow keys</strong> to nudge, <strong>Del</strong> to remove.</span>
-              <span class="scanned-warning" id="scannedWarning">
-                Scanned image page (no text layer) — draw redactions manually
-              </span>
-            </div>
-
-            <div class="stage-scroll" id="stageScroll">
-              <div class="page-stage" id="pageStage">
-                <canvas id="stageCanvas"></canvas>
-                <div class="redaction-layer mode-box" id="redactionLayer"></div>
-              </div>
-            </div>
-
-            <div class="stage-footer">
-              <div class="page-pager">
-                <button type="button" class="tool-btn" id="prevPageBtn" disabled>&lsaquo; Prev</button>
-                <span id="pageIndicator" style="font-weight: 700">Page 1 / 1</span>
-                <button type="button" class="tool-btn" id="nextPageBtn" disabled>Next &rsaquo;</button>
-              </div>
-              <span id="pageDimsInfo" style="color: var(--text-3); font-family: var(--font-mono); font-size: 0.78rem">—</span>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -768,7 +755,7 @@
             <article class="info-card">
               <div class="step-num">2</div>
               <h3>Mark Boxes, Text, or PII</h3>
-              <p>Draw boxes manually, snap tightly onto text lines in Select Text mode, or run offline PII Auto-Find for emails, phones, Aadhaar, PAN, and Luhn-verified card numbers.</p>
+              <p>Draw boxes manually, snap tightly onto text lines in Select Text mode, or run offline PII Auto-Find for emails, phones, Aadhaar, PAN, and card numbers.</p>
             </article>
             <article class="info-card">
               <div class="step-num">3</div>

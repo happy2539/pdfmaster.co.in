@@ -455,7 +455,6 @@
     // Zoom & Page Pager
     const zoomInBtn = document.getElementById("zoomInBtn");
     const zoomOutBtn = document.getElementById("zoomOutBtn");
-    const zoomFitBtn = document.getElementById("zoomFitBtn");
     const prevPageBtn = document.getElementById("prevPageBtn");
     const nextPageBtn = document.getElementById("nextPageBtn");
 
@@ -469,12 +468,6 @@
       zoomOutBtn.addEventListener("click", function () {
         state.zoom = R.clamp(Math.round((state.zoom - 0.15) * 100) / 100, 0.4, 2.5);
         R.renderActivePage();
-      });
-    }
-    if (zoomFitBtn) {
-      zoomFitBtn.addEventListener("click", async function () {
-        await R.fitPageToViewport();
-        await R.renderActivePage();
       });
     }
     if (prevPageBtn) {
@@ -658,7 +651,6 @@
     // Export & Results Actions
     const exportBtn = document.getElementById("exportPdfBtn");
     const cancelLoadingBtn = document.getElementById("cancelLoadingBtn");
-    const changeFileBtn = document.getElementById("changeFileBtn");
     const dlResultBtn = document.getElementById("downloadResultBtn");
     const modifyMoreBtn = document.getElementById("modifyMoreBtn");
     const startOverBtn = document.getElementById("resultStartOverBtn");
@@ -669,7 +661,6 @@
         state.exportAbort = true;
       });
     }
-    if (changeFileBtn) changeFileBtn.addEventListener("click", resetToUploadScreen);
     if (startOverBtn) startOverBtn.addEventListener("click", resetToUploadScreen);
     if (dlResultBtn) {
       dlResultBtn.addEventListener("click", function () {

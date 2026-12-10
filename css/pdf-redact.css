@@ -797,18 +797,6 @@ header nav {
   white-space: nowrap;
 }
 
-.hw-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  background: var(--shield-green-bg);
-  color: var(--shield-green);
-  font-size: 0.74rem;
-  font-weight: 700;
-}
-
 .tool-btn {
   display: inline-flex;
   align-items: center;
@@ -822,6 +810,22 @@ header nav {
   font-weight: 600;
   transition: all var(--transition);
   white-space: nowrap;
+}
+
+.tool-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tool-btn-icon {
+  padding: 7px 9px;
+  min-width: 34px;
+  justify-content: center;
+}
+
+.tool-btn-icon svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 .tool-btn:hover:not(:disabled) {
@@ -859,12 +863,12 @@ header nav {
 
 .studio-grid {
   display: grid;
-  grid-template-columns: 310px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 310px;
   gap: 14px;
   align-items: start;
 }
 
-/* Left Studio Panel (Pages + Auto-Find PII + Redaction List) */
+/* Right Studio Panel (Pages + Auto-Find PII + Redaction List) */
 .studio-sidebar {
   background: var(--surface);
   border: 1px solid var(--border);
