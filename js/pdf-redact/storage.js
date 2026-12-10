@@ -53,6 +53,7 @@
     state.future.push(JSON.stringify(state.marks));
     state.marks = JSON.parse(state.history.pop());
     state.selectedMarkId = null;
+    state.spotlightMarkId = null;
     if (R.renderMarksOverlay) R.renderMarksOverlay();
     if (R.renderMarksList) R.renderMarksList();
     if (R.updateThumbBadges) R.updateThumbBadges();
@@ -66,6 +67,7 @@
     state.history.push(JSON.stringify(state.marks));
     state.marks = JSON.parse(state.future.pop());
     state.selectedMarkId = null;
+    state.spotlightMarkId = null;
     if (R.renderMarksOverlay) R.renderMarksOverlay();
     if (R.renderMarksList) R.renderMarksList();
     if (R.updateThumbBadges) R.updateThumbBadges();

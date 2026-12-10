@@ -1333,7 +1333,7 @@ header nav {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: visible;
   transition: background 0.12s ease;
 }
 
@@ -1350,6 +1350,40 @@ header nav {
   z-index: 6;
 }
 
+.spotlight-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 14, 0.76);
+  pointer-events: none;
+  z-index: 7;
+}
+
+.redact-box.spotlight {
+  border-style: solid;
+  border-width: 2.5px;
+  border-color: #ffffff;
+  background: rgba(232, 55, 42, 0.14);
+  box-shadow: 0 0 0 3px var(--accent), 0 0 24px rgba(232, 55, 42, 0.85);
+  z-index: 9;
+  animation: spotlightPulse 1.2s ease-out 2;
+}
+
+.redact-box.spotlight.preview-solid {
+  box-shadow: 0 0 0 3px #ffffff, 0 0 28px rgba(232, 55, 42, 0.9);
+}
+
+@keyframes spotlightPulse {
+  0% {
+    box-shadow: 0 0 0 2px var(--accent), 0 0 0 rgba(232, 55, 42, 0.85);
+  }
+  50% {
+    box-shadow: 0 0 0 6px var(--accent), 0 0 30px rgba(232, 55, 42, 0.95);
+  }
+  100% {
+    box-shadow: 0 0 0 3px var(--accent), 0 0 24px rgba(232, 55, 42, 0.85);
+  }
+}
+
 .redact-box-label {
   font-family: var(--font-heading);
   font-weight: 800;
@@ -1357,6 +1391,7 @@ header nav {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   pointer-events: none;
+  max-width: 100%;
   padding: 0 4px;
   text-align: center;
   white-space: nowrap;

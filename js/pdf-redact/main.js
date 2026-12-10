@@ -166,10 +166,10 @@
       const goBtn = document.createElement("button");
       goBtn.type = "button";
       goBtn.className = "mini-btn";
+      goBtn.dataset.action = "view-mark";
       goBtn.textContent = "View";
       goBtn.addEventListener("click", function () {
-        state.selectedMarkId = m.id;
-        R.goToPage(m.pageNum);
+        R.focusMark(m.id);
       });
 
       const delBtn = document.createElement("button");
@@ -352,6 +352,7 @@
     state.future = [];
     state.searchMatches = [];
     state.selectedMarkId = null;
+    state.spotlightMarkId = null;
 
     const heroSec = document.getElementById("heroSection");
     const resultsCard = document.getElementById("resultsCard");
@@ -449,6 +450,7 @@
         R.pushHistory();
         state.marks = [];
         state.selectedMarkId = null;
+        state.spotlightMarkId = null;
         R.renderMarksOverlay();
         R.renderMarksList();
         R.renderMatchesList();
@@ -737,8 +739,9 @@
       }
 
       if (e.key === "Escape") {
-        if (state.selectedMarkId) {
+        if (state.selectedMarkId || state.spotlightMarkId) {
           state.selectedMarkId = null;
+          state.spotlightMarkId = null;
           R.renderMarksOverlay();
           R.renderMarksList();
         }

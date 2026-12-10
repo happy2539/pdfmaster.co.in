@@ -101,6 +101,7 @@
       state.currentPage = 1;
       state.searchMatches = [];
       state.selectedMarkId = null;
+      state.spotlightMarkId = null;
 
       if (savedSession && Array.isArray(savedSession.marks)) {
         state.marks = savedSession.marks;
@@ -345,18 +346,91 @@
     }
   };
 
-  R.goToPage = async function (pageNum) {
+  R.goToPage = async function (pageNum, opts) {
     if (!state.pdfJsDoc) return;
+    const keepSelection = Boolean(opts && opts.keepSelection);
     const target = R.clamp(Math.round(pageNum), 1, state.totalPages);
     if (target === state.currentPage && document.getElementById("stageCanvas")?.width > 10) {
+      if (!keepSelection) {
+        state.selectedMarkId = null;
+        state.spotlightMarkId = null;
+      }
+      if (R.renderMarksOverlay) R.renderMarksOverlay();
+      if (R.renderMarksList) R.renderMarksList();
       return;
     }
     state.currentPage = target;
-    state.selectedMarkId = null;
+    if (!keepSelection) {
+      state.selectedMarkId = null;
+      state.spotlightMarkId = null;
+    }
     R.updateThumbBadges();
     await R.renderActivePage();
+    if (R.renderMarksList) R.renderMarksList();
     const card = document.getElementById("thumbCard_" + target);
     if (card) card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+
+  R.focusMark = async function (markId) {
+    const mark = state.marks.find(function (m) {
+      return m.id === markId;
+    });
+    if (!mark || !state.pdfJsDoc) return;
+
+    state.selectedMarkId = mark.id;
+    state.spotlightMarkId = mark.id;
+
+    await R.goToPage(mark.pageNum, { keepSelection: true });
+
+    const stageScroll = document.getElementById("stageScroll");
+    const layer = document.getElementById("redactionLayer");
+    if (!stageScroll || !layer) return;
+
+    await new Promise(function (resolve) {
+      let done = false;
+      const finish = function () {
+        if (!done) {
+          done = true;
+          resolve();
+        }
+      };
+      setTimeout(finish, 32);
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(finish);
+      }
+    });
+
+    const boxEl = layer.querySelector('.redact-box[data-id="' + mark.id + '"]');
+    if (!boxEl) return;
+
+    // 1) Center target redaction box inside the PDF stage scroll viewport
+    const sRect = stageScroll.getBoundingClientRect();
+    const bRect = boxEl.getBoundingClientRect();
+    const maxTop = Math.max(0, stageScroll.scrollHeight - stageScroll.clientHeight);
+    const maxLeft = Math.max(0, stageScroll.scrollWidth - stageScroll.clientWidth);
+
+    const targetTop = R.clamp(
+      stageScroll.scrollTop + (bRect.top - sRect.top) - (stageScroll.clientHeight - bRect.height) / 2,
+      0,
+      maxTop
+    );
+    const targetLeft = R.clamp(
+      stageScroll.scrollLeft + (bRect.left - sRect.left) - (stageScroll.clientWidth - bRect.width) / 2,
+      0,
+      maxLeft
+    );
+    stageScroll.scrollTo({ left: targetLeft, top: targetTop, behavior: "auto" });
+
+    // 2) Ensure the focused mark is cleanly visible inside the browser viewport (neither above header nor clipped below)
+    const navEl = document.getElementById("mainHeader");
+    const navH = (navEl ? navEl.offsetHeight : 68) + 14;
+    const bAfter = boxEl.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    if (bAfter.top < navH || bAfter.bottom > vh - 16) {
+      const targetViewTop = navH + Math.max(0, (vh - navH - bAfter.height) / 2);
+      const nextWinY = Math.max(0, window.scrollY + (bAfter.top - targetViewTop));
+      window.scrollTo({ top: nextWinY, behavior: "smooth" });
+    }
   };
 
   R.renderActivePage = async function () {

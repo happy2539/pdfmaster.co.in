@@ -12,11 +12,39 @@
   let draftEl = null;
   let textPreviewEls = [];
 
+  R.clearSpotlight = function (alsoDeselect) {
+    if (!state.spotlightMarkId) return false;
+    state.spotlightMarkId = null;
+    if (alsoDeselect) state.selectedMarkId = null;
+    R.renderMarksOverlay();
+    if (R.renderMarksList) R.renderMarksList();
+    return true;
+  };
+
+  function onDocumentPointerDown(e) {
+    if (!state.spotlightMarkId) return;
+    const t = e.target;
+    if (!t || typeof t.closest !== "function") return;
+    if (
+      t.closest(".redact-box.spotlight") ||
+      t.closest('[data-action="view-mark"]') ||
+      t.closest("#zoomInBtn") ||
+      t.closest("#zoomOutBtn") ||
+      t.closest("#previewSolidBtn")
+    ) {
+      return;
+    }
+    // Redaction layer clicks are handled directly in onPointerDown
+    if (t.closest("#redactionLayer")) return;
+    R.clearSpotlight(true);
+  }
+
   R.initOverlayHandlers = function () {
     const layer = document.getElementById("redactionLayer");
     if (!layer) return;
 
     layer.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("pointerdown", onDocumentPointerDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
@@ -55,6 +83,14 @@
       });
       if (!mark) return;
       state.selectedMarkId = mark.id;
+      if (state.spotlightMarkId) {
+        state.spotlightMarkId = null;
+        const mask = layer.querySelector(".spotlight-mask");
+        if (mask) mask.remove();
+        layer.querySelectorAll(".redact-box.spotlight").forEach(function (el) {
+          el.classList.remove("spotlight");
+        });
+      }
       const pt = getNormalizedPoint(e.clientX, e.clientY);
       interaction = {
         type: "resize",
@@ -75,11 +111,16 @@
     if (boxEl) {
       e.stopPropagation();
       e.preventDefault();
+      if (state.spotlightMarkId && !boxEl.classList.contains("spotlight")) {
+        R.clearSpotlight(true);
+        return;
+      }
       const mark = state.marks.find(function (m) {
         return m.id === boxEl.dataset.id;
       });
       if (!mark) return;
       state.selectedMarkId = mark.id;
+      state.spotlightMarkId = null;
       R.renderMarksOverlay();
       if (R.renderMarksList) R.renderMarksList();
       const pt = getNormalizedPoint(e.clientX, e.clientY);
@@ -93,7 +134,14 @@
       return;
     }
 
-    // Deselect & start drawing new area / text selection
+    // Clicking anywhere outside the spotlighted box exits spotlight back to normal without starting a draft box
+    if (state.spotlightMarkId) {
+      e.preventDefault();
+      R.clearSpotlight(true);
+      return;
+    }
+
+    // Deselect when starting a new box / selection
     if (state.selectedMarkId) {
       state.selectedMarkId = null;
       R.renderMarksOverlay();
@@ -360,6 +408,7 @@
     R.pushHistory();
     state.marks.splice(idx, 1);
     if (state.selectedMarkId === markId) state.selectedMarkId = null;
+    if (state.spotlightMarkId === markId) state.spotlightMarkId = null;
     R.renderMarksOverlay();
     if (R.renderMarksList) R.renderMarksList();
     R.updateThumbBadges();
@@ -376,12 +425,37 @@
       return m.pageNum === state.currentPage;
     });
 
+    const spotlightMark = state.spotlightMarkId
+      ? pageMarks.find(function (m) {
+          return m.id === state.spotlightMarkId;
+        })
+      : null;
+
     const frag = document.createDocumentFragment();
+    if (spotlightMark) {
+      const mask = document.createElement("div");
+      mask.className = "spotlight-mask";
+      mask.setAttribute("aria-hidden", "true");
+      const padX = 0.005;
+      const padY = 0.005;
+      const l = R.clamp((spotlightMark.xPct - padX) * 100, 0, 100).toFixed(3) + "%";
+      const t = R.clamp((spotlightMark.yPct - padY) * 100, 0, 100).toFixed(3) + "%";
+      const r = R.clamp((spotlightMark.xPct + spotlightMark.wPct + padX) * 100, 0, 100).toFixed(3) + "%";
+      const b = R.clamp((spotlightMark.yPct + spotlightMark.hPct + padY) * 100, 0, 100).toFixed(3) + "%";
+      const poly =
+        "polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, " +
+        l + " " + t + ", " + r + " " + t + ", " + r + " " + b + ", " + l + " " + b + ", " + l + " " + t + ")";
+      mask.style.clipPath = poly;
+      mask.style.webkitClipPath = poly;
+      frag.appendChild(mask);
+    }
+
     pageMarks.forEach(function (m) {
       const box = document.createElement("div");
       box.className = "redact-box";
       if (state.previewSolid) box.classList.add("preview-solid");
       if (m.id === state.selectedMarkId) box.classList.add("selected");
+      if (spotlightMark && m.id === spotlightMark.id) box.classList.add("spotlight");
       box.dataset.id = m.id;
       box.style.left = m.xPct * 100 + "%";
       box.style.top = m.yPct * 100 + "%";

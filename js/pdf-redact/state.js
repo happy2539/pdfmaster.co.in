@@ -27,6 +27,7 @@
 
     marks: [], // [{ id, pageNum, xPct, yPct, wPct, hPct, color, label, source, snippet }]
     selectedMarkId: null,
+    spotlightMarkId: null,
     history: [],
     future: [],
 
