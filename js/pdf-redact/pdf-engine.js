@@ -1,0 +1,445 @@
+/**
+ * PDFMaster - Redact PDF: Streaming PDF.js Loader, Lazy Thumbnails & Stage Renderer
+ */
+(function () {
+  "use strict";
+
+  window.PDFRedact = window.PDFRedact || {};
+  const R = window.PDFRedact;
+  const state = R.state;
+
+  const pdfjsLib = window.pdfjsLib || window["pdfjs-dist/build/pdf"];
+  if (pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "/assets/vendor/pdf.worker.min.js";
+  }
+
+  let activeRenderTask = null;
+  let activeLoadingTask = null;
+  let currentLoadSeq = 0;
+  let thumbObserver = null;
+  let pendingPasswordBlob = null;
+  let pendingPasswordName = "";
+
+  function safeRevokeObjectUrl(url) {
+    if (!url) return;
+    try {
+      URL.revokeObjectURL(url);
+    } catch (_) {}
+  }
+
+  R.destroyDocument = function () {
+    if (activeRenderTask && typeof activeRenderTask.cancel === "function") {
+      try {
+        activeRenderTask.cancel();
+      } catch (_) {}
+      activeRenderTask = null;
+    }
+    const oldLoadingTask = activeLoadingTask;
+    activeLoadingTask = null;
+    if (thumbObserver) {
+      thumbObserver.disconnect();
+      thumbObserver = null;
+    }
+    if (state.pdfJsDoc) {
+      try {
+        state.pdfJsDoc.destroy();
+      } catch (_) {}
+      state.pdfJsDoc = null;
+    }
+    const oldUrl = state.pdfObjectUrl;
+    state.pdfObjectUrl = null;
+    if (oldLoadingTask && typeof oldLoadingTask.destroy === "function") {
+      Promise.resolve(oldLoadingTask.destroy()).catch(function () {}).finally(function () {
+        safeRevokeObjectUrl(oldUrl);
+      });
+    } else {
+      safeRevokeObjectUrl(oldUrl);
+    }
+    state.pageMeta.clear();
+    state.pageTextCache.clear();
+    R.purgeCanvasPool();
+  };
+
+  function openPdfViaBlobUrl(blob, password) {
+    safeRevokeObjectUrl(state.pdfObjectUrl);
+    state.pdfObjectUrl = URL.createObjectURL(blob);
+
+    const opts = {
+      url: state.pdfObjectUrl,
+      disableAutoFetch: true,
+      disableStream: false,
+      rangeChunkSize: 1048576,
+      cMapUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",
+      cMapPacked: true,
+    };
+    if (password) opts.password = password;
+    const task = pdfjsLib.getDocument(opts);
+    activeLoadingTask = task;
+    return task.promise.finally(function () {
+      if (activeLoadingTask === task) activeLoadingTask = null;
+    });
+  }
+
+  R.loadPdfFile = async function (blob, name, savedSession, password) {
+    if (!blob) return;
+    if (!pdfjsLib || !pdfjsLib.getDocument) {
+      R.showToast("PDF renderer is still loading. Please try again.");
+      return;
+    }
+
+    const loadSeq = ++currentLoadSeq;
+
+    try {
+      R.showLoading(true, "Opening PDF Securely", "Streaming document structure on-device…", 20, false);
+
+      R.destroyDocument();
+
+      state.fileBlob = blob;
+      state.fileName = name || "document.pdf";
+      state.fileSize = blob.size || 0;
+      state.pdfPassword = password || "";
+      state.currentPage = 1;
+      state.searchMatches = [];
+      state.selectedMarkId = null;
+
+      if (savedSession && Array.isArray(savedSession.marks)) {
+        state.marks = savedSession.marks;
+        if (savedSession.settings) {
+          Object.assign(state.settings, savedSession.settings);
+        }
+      } else {
+        state.marks = [];
+      }
+      state.history = [];
+      state.future = [];
+      R.updateUndoRedoBtns();
+
+      const doc = await openPdfViaBlobUrl(blob, password);
+      if (loadSeq !== currentLoadSeq) {
+        try {
+          doc.destroy();
+        } catch (_) {}
+        return;
+      }
+      state.pdfJsDoc = doc;
+      state.totalPages = state.pdfJsDoc.numPages;
+
+      // Switch to studio workspace
+      const heroSec = document.getElementById("heroSection");
+      const resultsCard = document.getElementById("resultsCard");
+      const workspace = document.getElementById("workspace");
+      const fileNameEl = document.getElementById("fileNameText");
+      const pageCountEl = document.getElementById("sidebarPageCount");
+      const hwBadge = document.getElementById("hwProfileBadge");
+
+      if (heroSec) heroSec.style.display = "none";
+      if (resultsCard) resultsCard.classList.remove("active");
+      if (workspace) workspace.classList.add("active");
+      if (fileNameEl) fileNameEl.textContent = state.fileName;
+      if (pageCountEl) pageCountEl.textContent = state.totalPages + (state.totalPages === 1 ? " Page" : " Pages");
+      if (hwBadge && state.hardware) {
+        hwBadge.textContent = state.hardware.tier + " Mode";
+      }
+
+      if (R.syncControlsFromSettings) R.syncControlsFromSettings();
+      if (R.renderMatchesList) R.renderMatchesList();
+      if (R.renderMarksList) R.renderMarksList();
+
+      R.setupThumbnails();
+      await R.fitPageToViewport();
+      await R.renderActivePage();
+      if (loadSeq !== currentLoadSeq) return;
+
+      R.showLoading(false);
+      R.saveSession();
+      R.showToast("PDF loaded locally (" + state.totalPages + " pages).");
+    } catch (err) {
+      if (loadSeq !== currentLoadSeq) return;
+      R.showLoading(false);
+      if (err && err.name === "PasswordException") {
+        pendingPasswordBlob = blob;
+        pendingPasswordName = name || "document.pdf";
+        R.openPasswordModal(err.code === 2 ? "Incorrect password. Please try again." : "");
+        return;
+      }
+      console.error("PDF load error:", err);
+      R.showToast("Could not open PDF. The file may be corrupted or unsupported.");
+    }
+  };
+
+  R.submitPasswordUnlock = async function (pwd) {
+    if (!pendingPasswordBlob) return;
+    const b = pendingPasswordBlob;
+    const n = pendingPasswordName;
+    pendingPasswordBlob = null;
+    pendingPasswordName = "";
+    R.closePasswordModal();
+    await R.loadPdfFile(b, n, null, pwd);
+  };
+
+  R.openPasswordModal = function (errMsg) {
+    const modal = document.getElementById("passwordModal");
+    const input = document.getElementById("pdfPasswordInput");
+    const errEl = document.getElementById("passwordErrorMsg");
+    if (errEl) errEl.textContent = errMsg || "";
+    if (input) {
+      input.value = "";
+      setTimeout(function () {
+        input.focus();
+      }, 60);
+    }
+    if (modal) modal.classList.add("active");
+  };
+
+  R.closePasswordModal = function () {
+    const modal = document.getElementById("passwordModal");
+    if (modal) modal.classList.remove("active");
+  };
+
+  // Lazy Thumbnail List via IntersectionObserver
+  R.setupThumbnails = function () {
+    const list = document.getElementById("thumbnailsList");
+    if (!list) return;
+    list.innerHTML = "";
+
+    if (thumbObserver) thumbObserver.disconnect();
+
+    thumbObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            const pNum = parseInt(entry.target.getAttribute("data-page"), 10);
+            thumbObserver.unobserve(entry.target);
+            renderThumbnailImage(pNum, entry.target);
+          }
+        });
+      },
+      { root: list, rootMargin: "140px" }
+    );
+
+    const frag = document.createDocumentFragment();
+    for (let i = 1; i <= state.totalPages; i++) {
+      const card = document.createElement("div");
+      card.className = "thumb-card" + (i === state.currentPage ? " active" : "");
+      card.setAttribute("data-page", String(i));
+      card.id = "thumbCard_" + i;
+
+      const wrap = document.createElement("div");
+      wrap.className = "thumb-canvas-wrap";
+      const ph = document.createElement("span");
+      ph.className = "thumb-placeholder";
+      ph.textContent = "P. " + i;
+      wrap.appendChild(ph);
+
+      const meta = document.createElement("div");
+      meta.className = "thumb-meta";
+      const lbl = document.createElement("span");
+      lbl.textContent = "Page " + i;
+      const badge = document.createElement("span");
+      badge.className = "thumb-redact-badge";
+      badge.id = "thumbBadge_" + i;
+      badge.style.display = "none";
+      meta.appendChild(lbl);
+      meta.appendChild(badge);
+
+      card.appendChild(wrap);
+      card.appendChild(meta);
+
+      (function (pageNum) {
+        card.addEventListener("click", function () {
+          R.goToPage(pageNum);
+        });
+      })(i);
+
+      frag.appendChild(card);
+      thumbObserver.observe(card);
+    }
+
+    list.appendChild(frag);
+    R.updateThumbBadges();
+  };
+
+  async function renderThumbnailImage(pageNum, cardEl) {
+    if (!state.pdfJsDoc || !cardEl) return;
+    const wrap = cardEl.querySelector(".thumb-canvas-wrap");
+    if (!wrap || wrap.dataset.rendered === "1") return;
+    wrap.dataset.rendered = "1";
+
+    let page = null;
+    let slot = null;
+    try {
+      page = await state.pdfJsDoc.getPage(pageNum);
+      const vp1 = page.getViewport({ scale: 1.0 });
+      const scale = Math.min(0.45, 160 / Math.max(1, vp1.width));
+      const vp = page.getViewport({ scale: scale });
+
+      slot = R.acquireCanvas(Math.round(vp.width), Math.round(vp.height));
+      slot.ctx.fillStyle = "#ffffff";
+      slot.ctx.fillRect(0, 0, slot.canvas.width, slot.canvas.height);
+
+      await page.render({ canvasContext: slot.ctx, viewport: vp }).promise;
+
+      const dataUrl = slot.canvas.toDataURL("image/jpeg", 0.72);
+      const img = document.createElement("img");
+      img.alt = "Page " + pageNum + " preview";
+      img.src = dataUrl;
+      wrap.innerHTML = "";
+      wrap.appendChild(img);
+    } catch (_) {
+    } finally {
+      if (slot) R.releaseCanvas(slot);
+      if (page && typeof page.cleanup === "function") {
+        try {
+          page.cleanup();
+        } catch (_) {}
+      }
+    }
+  }
+
+  R.updateThumbBadges = function () {
+    const counts = new Map();
+    state.marks.forEach(function (m) {
+      counts.set(m.pageNum, (counts.get(m.pageNum) || 0) + 1);
+    });
+
+    for (let i = 1; i <= state.totalPages; i++) {
+      const card = document.getElementById("thumbCard_" + i);
+      if (card) {
+        card.classList.toggle("active", i === state.currentPage);
+      }
+      const badge = document.getElementById("thumbBadge_" + i);
+      if (badge) {
+        const c = counts.get(i) || 0;
+        if (c > 0) {
+          badge.style.display = "inline-block";
+          badge.textContent = c + (c === 1 ? " mark" : " marks");
+        } else {
+          badge.style.display = "none";
+        }
+      }
+    }
+
+    const totalTabCount = document.getElementById("marksTabCount");
+    if (totalTabCount) totalTabCount.textContent = String(state.marks.length);
+
+    const exportBtn = document.getElementById("exportPdfBtn");
+    if (exportBtn) exportBtn.disabled = state.marks.length === 0;
+  };
+
+  R.fitPageToViewport = async function () {
+    if (!state.pdfJsDoc) return;
+    let page = null;
+    try {
+      page = await state.pdfJsDoc.getPage(state.currentPage);
+      const vp1 = page.getViewport({ scale: 1.0 });
+      const scrollEl = document.getElementById("stageScroll");
+      const availW = Math.max(280, (scrollEl ? scrollEl.clientWidth : 760) - 56);
+      const fitZoom = R.clamp(availW / Math.max(1, vp1.width), 0.45, 1.35);
+      state.zoom = Math.round(fitZoom * 20) / 20;
+    } catch (_) {
+      state.zoom = 1.0;
+    } finally {
+      if (page && typeof page.cleanup === "function") {
+        try {
+          page.cleanup();
+        } catch (_) {}
+      }
+    }
+  };
+
+  R.goToPage = async function (pageNum) {
+    if (!state.pdfJsDoc) return;
+    const target = R.clamp(Math.round(pageNum), 1, state.totalPages);
+    if (target === state.currentPage && document.getElementById("stageCanvas")?.width > 10) {
+      return;
+    }
+    state.currentPage = target;
+    state.selectedMarkId = null;
+    R.updateThumbBadges();
+    await R.renderActivePage();
+    const card = document.getElementById("thumbCard_" + target);
+    if (card) card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+
+  R.renderActivePage = async function () {
+    if (!state.pdfJsDoc) return;
+
+    if (activeRenderTask && typeof activeRenderTask.cancel === "function") {
+      try {
+        activeRenderTask.cancel();
+      } catch (_) {}
+      activeRenderTask = null;
+    }
+
+    const stage = document.getElementById("pageStage");
+    const canvas = document.getElementById("stageCanvas");
+    if (!stage || !canvas) return;
+
+    let page = null;
+    try {
+      page = await state.pdfJsDoc.getPage(state.currentPage);
+      const vp1 = page.getViewport({ scale: 1.0 });
+      const cssW = Math.round(vp1.width * state.zoom);
+      const cssH = Math.round(vp1.height * state.zoom);
+
+      const hw = state.hardware || R.detectHardware();
+      const dpr = Math.min(window.devicePixelRatio || 1, hw.maxStageDpr || 1.75);
+      let renderScale = state.zoom * dpr;
+
+      const maxDim = hw.maxCanvasDim || 2400;
+      if (vp1.width * renderScale > maxDim || vp1.height * renderScale > maxDim) {
+        renderScale = Math.min(maxDim / vp1.width, maxDim / vp1.height);
+      }
+
+      const vpRender = page.getViewport({ scale: renderScale });
+
+      stage.style.width = cssW + "px";
+      stage.style.height = cssH + "px";
+      canvas.style.width = cssW + "px";
+      canvas.style.height = cssH + "px";
+      canvas.width = Math.max(1, Math.round(vpRender.width));
+      canvas.height = Math.max(1, Math.round(vpRender.height));
+
+      const ctx = canvas.getContext("2d", { alpha: false });
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      activeRenderTask = page.render({ canvasContext: ctx, viewport: vpRender });
+      await activeRenderTask.promise;
+      activeRenderTask = null;
+
+      // Update status bar & zoom UI
+      const pageInd = document.getElementById("pageIndicator");
+      const zoomReadout = document.getElementById("zoomReadout");
+      const prevBtn = document.getElementById("prevPageBtn");
+      const nextBtn = document.getElementById("nextPageBtn");
+      const pageDimsEl = document.getElementById("pageDimsInfo");
+
+      if (pageInd) pageInd.textContent = "Page " + state.currentPage + " / " + state.totalPages;
+      if (zoomReadout) zoomReadout.textContent = Math.round(state.zoom * 100) + "%";
+      if (prevBtn) prevBtn.disabled = state.currentPage <= 1;
+      if (nextBtn) nextBtn.disabled = state.currentPage >= state.totalPages;
+      if (pageDimsEl) {
+        pageDimsEl.textContent = Math.round(vp1.width) + " × " + Math.round(vp1.height) + " pt";
+      }
+
+      // Extract spatial text index for this page (bounded LRU) & flag scanned pages
+      const textIdx = await R.extractPageTextIndex(state.currentPage);
+      const scannedWarn = document.getElementById("scannedWarning");
+      if (scannedWarn) {
+        scannedWarn.classList.toggle("show", Boolean(textIdx && !textIdx.hasText));
+      }
+
+      if (R.renderMarksOverlay) R.renderMarksOverlay();
+    } catch (err) {
+      if (err && err.name === "RenderingCancelledException") return;
+      console.error("Stage render error:", err);
+    } finally {
+      if (page && typeof page.cleanup === "function") {
+        try {
+          page.cleanup();
+        } catch (_) {}
+      }
+    }
+  };
+})();
