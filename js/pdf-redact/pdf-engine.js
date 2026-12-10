@@ -107,6 +107,8 @@
         if (savedSession.settings) {
           Object.assign(state.settings, savedSession.settings);
         }
+        state.settings.dpi = 200;
+        state.settings.format = "png";
       } else {
         state.marks = [];
       }

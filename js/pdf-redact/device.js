@@ -42,7 +42,7 @@
         cores: cores,
         maxStageDpr: 1.35,
         maxCanvasDim: 1800,
-        defaultExportDpi: 150,
+        defaultExportDpi: 200,
         maxPoolCapacity: 2,
         workerFlushInterval: 2,
         interPageYieldMs: 12,

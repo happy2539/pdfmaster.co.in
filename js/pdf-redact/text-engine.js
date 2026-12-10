@@ -35,17 +35,13 @@
       regex: /\b[A-Z]{5}\d{4}[A-Z]\b/g,
     },
     card: {
-      label: "Card #",
+      label: "Card",
       regex: /\b(?:\d[\s-]?){13,19}\b/g,
       filter: function (match) {
         const digits = match.replace(/\D/g, "");
         if (digits.length < 13 || digits.length > 19) return false;
         return passesLuhn(digits);
       },
-    },
-    ssn: {
-      label: "SSN",
-      regex: /\b\d{3}-\d{2}-\d{4}\b/g,
     },
     ipv4: {
       label: "IP Address",

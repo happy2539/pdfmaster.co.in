@@ -8,9 +8,10 @@
   const R = window.PDFRedact;
   const state = R.state;
 
-  // Initialize hardware profile
+  // Initialize hardware profile & fixed 200 DPI PNG export defaults
   state.hardware = R.detectHardware();
-  state.settings.dpi = state.hardware.defaultExportDpi || 200;
+  state.settings.dpi = 200;
+  state.settings.format = "png";
 
   // ---------- Theme & Navigation ----------
   function initThemeAndNav() {
@@ -315,13 +316,9 @@
 
   // ---------- Controls & Events ----------
   R.syncControlsFromSettings = function () {
-    const dpiSel = document.getElementById("exportDpiSelect");
-    const fmtSel = document.getElementById("exportFormatSelect");
     const labelInput = document.getElementById("redactLabelInput");
     const stripChk = document.getElementById("stripMetaCheckbox");
 
-    if (dpiSel) dpiSel.value = String(state.settings.dpi || 200);
-    if (fmtSel) fmtSel.value = state.settings.format || "png";
     if (labelInput) labelInput.value = state.settings.labelText || "";
     if (stripChk) stripChk.checked = Boolean(state.settings.stripMetadata);
 
@@ -612,8 +609,6 @@
     });
 
     const labelInput = document.getElementById("redactLabelInput");
-    const dpiSel = document.getElementById("exportDpiSelect");
-    const fmtSel = document.getElementById("exportFormatSelect");
     const stripChk = document.getElementById("stripMetaCheckbox");
 
     if (labelInput) {
@@ -626,18 +621,6 @@
           if (m) m.label = state.settings.labelText;
         }
         R.renderMarksOverlay();
-        R.scheduleSessionSave();
-      });
-    }
-    if (dpiSel) {
-      dpiSel.addEventListener("change", function () {
-        state.settings.dpi = parseInt(dpiSel.value, 10) || 200;
-        R.scheduleSessionSave();
-      });
-    }
-    if (fmtSel) {
-      fmtSel.addEventListener("change", function () {
-        state.settings.format = fmtSel.value === "jpeg" ? "jpeg" : "png";
         R.scheduleSessionSave();
       });
     }

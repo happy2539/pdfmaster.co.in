@@ -1435,11 +1435,12 @@ header nav {
   z-index: 5;
 }
 
-.stage-footer {
+.stage-topbar {
   padding: 8px 14px;
-  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   background: var(--surface);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;

@@ -234,8 +234,8 @@
 
       const outPdf = await PDFLib.PDFDocument.create();
       const total = state.totalPages;
-      const dpi = state.settings.dpi || hw.defaultExportDpi || 200;
-      const fmt = state.settings.format || "png";
+      const dpi = 200;
+      const fmt = "png";
 
       // Stage 1: Render and permanently burn redacted pages (or all pages if source was encrypted)
       const pagesToRender = mustRebuildAll
@@ -364,7 +364,7 @@
         R.showToast("Redaction export cancelled.");
       } else {
         console.error("Redaction export error:", err);
-        R.showToast("Failed to export redacted PDF. Try lowering DPI or check file health.");
+        R.showToast("Failed to export redacted PDF. Please check if the file is valid or too large.");
       }
     } finally {
       state.isExporting = false;
