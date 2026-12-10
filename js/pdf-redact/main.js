@@ -199,24 +199,27 @@
     if (!list) return;
     list.innerHTML = "";
 
-    const matches = state.searchMatches || [];
-    if (countBadge) countBadge.textContent = String(matches.length);
+    const pendingMatches = (state.searchMatches || []).filter(function (m) {
+      return !m.applied;
+    });
+    if (countBadge) countBadge.textContent = String(pendingMatches.length);
     if (applyAllBtn) {
-      applyAllBtn.disabled = !matches.some(function (m) {
-        return !m.applied;
-      });
+      applyAllBtn.disabled = pendingMatches.length === 0;
     }
 
-    if (matches.length === 0) {
+    if (pendingMatches.length === 0) {
       const p = document.createElement("p");
       p.className = "empty-note";
-      p.textContent = "Run a keyword search or PII scan above to review matches before redacting.";
+      p.textContent =
+        state.marks && state.marks.length > 0
+          ? "No pending scan matches. Active redactions appear in the Marks tab."
+          : "Run a keyword search or PII scan above to review matches before redacting.";
       list.appendChild(p);
       return;
     }
 
     const frag = document.createDocumentFragment();
-    matches.slice(0, 150).forEach(function (hit) {
+    pendingMatches.slice(0, 150).forEach(function (hit) {
       const card = document.createElement("div");
       card.className = "match-card";
 
@@ -230,8 +233,8 @@
       const status = document.createElement("span");
       status.style.fontSize = "0.72rem";
       status.style.fontWeight = "700";
-      status.style.color = hit.applied ? "var(--shield-green)" : "var(--text-3)";
-      status.textContent = hit.applied ? "Marked ✓" : "Pending";
+      status.style.color = "var(--text-3)";
+      status.textContent = "Pending";
 
       top.appendChild(tag);
       top.appendChild(status);
@@ -254,8 +257,7 @@
       const markBtn = document.createElement("button");
       markBtn.type = "button";
       markBtn.className = "mini-btn mini-btn-primary";
-      markBtn.disabled = hit.applied;
-      markBtn.textContent = hit.applied ? "Marked" : "Redact";
+      markBtn.textContent = "Redact";
       markBtn.addEventListener("click", function () {
         applyMatchList([hit]);
       });
@@ -269,11 +271,11 @@
       frag.appendChild(card);
     });
 
-    if (matches.length > 150) {
+    if (pendingMatches.length > 150) {
       const note = document.createElement("p");
       note.className = "empty-note";
       note.textContent =
-        "Showing first 150 of " + matches.length + " matches. Click 'Mark All Matches' to redact all.";
+        "Showing first 150 of " + pendingMatches.length + " matches. Click 'Mark All Matches' to redact all.";
       frag.appendChild(note);
     }
 
@@ -305,6 +307,11 @@
         });
         boxesAdded++;
       });
+    });
+
+    // Remove applied matches from Auto-Find list so marked items live solely in Marks tab
+    state.searchMatches = (state.searchMatches || []).filter(function (m) {
+      return !m.applied;
     });
 
     R.renderMatchesList();
@@ -444,6 +451,7 @@
         state.selectedMarkId = null;
         R.renderMarksOverlay();
         R.renderMarksList();
+        R.renderMatchesList();
         R.updateThumbBadges();
         R.showToast("Cleared all redaction marks.");
       });

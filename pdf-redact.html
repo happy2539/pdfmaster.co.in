@@ -582,24 +582,23 @@
               </svg>
             </button>
           </div>
-
-          <div class="toolbar-group">
-            <button type="button" class="tool-btn" id="zoomOutBtn" aria-label="Zoom Out">&minus;</button>
-            <span class="zoom-readout" id="zoomReadout">100%</span>
-            <button type="button" class="tool-btn" id="zoomInBtn" aria-label="Zoom In">+</button>
-          </div>
         </div>
 
         <div class="studio-grid">
           <!-- Main Stage -->
           <div class="studio-stage-wrap">
             <div class="stage-topbar">
+              <span id="pageDimsInfo" style="color: var(--text-3); font-family: var(--font-mono); font-size: 0.78rem">—</span>
+              <div class="toolbar-group zoom-group">
+                <button type="button" class="tool-btn" id="zoomOutBtn" aria-label="Zoom Out">&minus;</button>
+                <span class="zoom-readout" id="zoomReadout">100%</span>
+                <button type="button" class="tool-btn" id="zoomInBtn" aria-label="Zoom In">+</button>
+              </div>
               <div class="page-pager">
                 <button type="button" class="tool-btn" id="prevPageBtn" disabled>&lsaquo; Prev</button>
                 <span id="pageIndicator" style="font-weight: 700">Page 1 / 1</span>
                 <button type="button" class="tool-btn" id="nextPageBtn" disabled>Next &rsaquo;</button>
               </div>
-              <span id="pageDimsInfo" style="color: var(--text-3); font-family: var(--font-mono); font-size: 0.78rem">—</span>
             </div>
 
             <div class="stage-statusbar">

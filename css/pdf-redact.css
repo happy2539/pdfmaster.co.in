@@ -1439,18 +1439,27 @@ header nav {
   padding: 8px 14px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   font-size: 0.82rem;
+}
+
+#pageDimsInfo {
+  justify-self: start;
+}
+
+.zoom-group {
+  justify-self: center;
+  flex-wrap: nowrap;
 }
 
 .page-pager {
   display: flex;
   align-items: center;
   gap: 8px;
+  justify-self: end;
 }
 
 /* ===== MODALS & LOADING OVERLAY ===== */
@@ -1860,6 +1869,11 @@ header nav {
   .recovery-banner {
     flex-direction: column;
     align-items: flex-start;
+  }
+  .stage-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
   }
   .stage-scroll {
     padding: 12px;
