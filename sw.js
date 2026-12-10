@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v88";
+const CACHE_VERSION = "v89";
 const CACHE_PREFIX = "pdfmaster-";
 
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
@@ -75,6 +75,7 @@ const PRECACHE_URLS = [
   "/assets/favicon-32x32.png",
   "/assets/favicon.ico",
   "/assets/founder.png",
+  "/assets/sweety-ui-ux-designer-of-pdfmaster.png",
   "/assets/site.webmanifest",
   "/manifest.json",
   "/blog/css/convert-handwritten-notes.css",
