@@ -13,21 +13,26 @@
   let textPreviewEls = [];
 
   R.clearSpotlight = function (alsoDeselect) {
-    if (!state.spotlightMarkId) return false;
+    if (!state.spotlightMarkId && !state.focusedMatchId) return false;
+    const hadMatch = Boolean(state.focusedMatchId);
     state.spotlightMarkId = null;
+    state.focusedMatchId = null;
     if (alsoDeselect) state.selectedMarkId = null;
     R.renderMarksOverlay();
     if (R.renderMarksList) R.renderMarksList();
+    if (hadMatch && R.renderMatchesList) R.renderMatchesList();
     return true;
   };
 
   function onDocumentPointerDown(e) {
-    if (!state.spotlightMarkId) return;
+    if (!state.spotlightMarkId && !state.focusedMatchId) return;
     const t = e.target;
     if (!t || typeof t.closest !== "function") return;
     if (
       t.closest(".redact-box.spotlight") ||
-      t.closest('[data-action="view-mark"]') ||
+      t.closest("#marksList button") ||
+      t.closest("#matchesList button") ||
+      t.closest("#applyAllMatchesBtn") ||
       t.closest("#zoomInBtn") ||
       t.closest("#zoomOutBtn") ||
       t.closest("#previewSolidBtn")
@@ -134,8 +139,8 @@
       return;
     }
 
-    // Clicking anywhere outside the spotlighted box exits spotlight back to normal without starting a draft box
-    if (state.spotlightMarkId) {
+    // Clicking anywhere outside the spotlighted box or match highlight exits focus without starting a draft box
+    if (state.spotlightMarkId || state.focusedMatchId) {
       e.preventDefault();
       R.clearSpotlight(true);
       return;
@@ -400,6 +405,39 @@
     R.showToast("Applied redaction box across " + added + " more page(s).");
   };
 
+  function appendSpotlightMask(frag, boxRect) {
+    const mask = document.createElement("div");
+    mask.className = "spotlight-mask";
+    mask.setAttribute("aria-hidden", "true");
+    const padX = 0.005;
+    const padY = 0.005;
+    const l = R.clamp((boxRect.xPct - padX) * 100, 0, 100).toFixed(3) + "%";
+    const t = R.clamp((boxRect.yPct - padY) * 100, 0, 100).toFixed(3) + "%";
+    const r = R.clamp((boxRect.xPct + boxRect.wPct + padX) * 100, 0, 100).toFixed(3) + "%";
+    const b = R.clamp((boxRect.yPct + boxRect.hPct + padY) * 100, 0, 100).toFixed(3) + "%";
+    const poly =
+      "polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, " +
+      l + " " + t + ", " + r + " " + t + ", " + r + " " + b + ", " + l + " " + b + ", " + l + " " + t + ")";
+    mask.style.clipPath = poly;
+    mask.style.webkitClipPath = poly;
+    frag.appendChild(mask);
+  }
+
+  function getMatchBounds(rects) {
+    let minX = 1;
+    let minY = 1;
+    let maxX = 0;
+    let maxY = 0;
+    for (let i = 0; i < rects.length; i++) {
+      const r = rects[i];
+      minX = Math.min(minX, r.xPct);
+      minY = Math.min(minY, r.yPct);
+      maxX = Math.max(maxX, r.xPct + r.wPct);
+      maxY = Math.max(maxY, r.yPct + r.hPct);
+    }
+    return { xPct: minX, yPct: minY, wPct: maxX - minX, hPct: maxY - minY };
+  }
+
   R.deleteMark = function (markId) {
     const idx = state.marks.findIndex(function (m) {
       return m.id === markId;
@@ -408,9 +446,11 @@
     R.pushHistory();
     state.marks.splice(idx, 1);
     if (state.selectedMarkId === markId) state.selectedMarkId = null;
-    if (state.spotlightMarkId === markId) state.spotlightMarkId = null;
+    state.spotlightMarkId = null;
+    state.focusedMatchId = null;
     R.renderMarksOverlay();
     if (R.renderMarksList) R.renderMarksList();
+    if (R.syncMatchesWithMarks) R.syncMatchesWithMarks();
     R.updateThumbBadges();
   };
 
@@ -431,23 +471,24 @@
         })
       : null;
 
+    const focusedMatch =
+      !spotlightMark && state.focusedMatchId
+        ? (state.searchMatches || []).find(function (h) {
+            return (
+              h.id === state.focusedMatchId &&
+              !h.applied &&
+              h.pageNum === state.currentPage &&
+              h.rects &&
+              h.rects.length > 0
+            );
+          })
+        : null;
+
     const frag = document.createDocumentFragment();
     if (spotlightMark) {
-      const mask = document.createElement("div");
-      mask.className = "spotlight-mask";
-      mask.setAttribute("aria-hidden", "true");
-      const padX = 0.005;
-      const padY = 0.005;
-      const l = R.clamp((spotlightMark.xPct - padX) * 100, 0, 100).toFixed(3) + "%";
-      const t = R.clamp((spotlightMark.yPct - padY) * 100, 0, 100).toFixed(3) + "%";
-      const r = R.clamp((spotlightMark.xPct + spotlightMark.wPct + padX) * 100, 0, 100).toFixed(3) + "%";
-      const b = R.clamp((spotlightMark.yPct + spotlightMark.hPct + padY) * 100, 0, 100).toFixed(3) + "%";
-      const poly =
-        "polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, " +
-        l + " " + t + ", " + r + " " + t + ", " + r + " " + b + ", " + l + " " + b + ", " + l + " " + t + ")";
-      mask.style.clipPath = poly;
-      mask.style.webkitClipPath = poly;
-      frag.appendChild(mask);
+      appendSpotlightMask(frag, spotlightMark);
+    } else if (focusedMatch) {
+      appendSpotlightMask(frag, getMatchBounds(focusedMatch.rects));
     }
 
     pageMarks.forEach(function (m) {
@@ -516,6 +557,19 @@
       box.appendChild(bar);
       frag.appendChild(box);
     });
+
+    if (focusedMatch) {
+      focusedMatch.rects.forEach(function (rect) {
+        const hl = document.createElement("div");
+        hl.className = "match-jump-box";
+        hl.dataset.matchId = focusedMatch.id;
+        hl.style.left = rect.xPct * 100 + "%";
+        hl.style.top = rect.yPct * 100 + "%";
+        hl.style.width = rect.wPct * 100 + "%";
+        hl.style.height = rect.hPct * 100 + "%";
+        frag.appendChild(hl);
+      });
+    }
 
     layer.appendChild(frag);
   };

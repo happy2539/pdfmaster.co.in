@@ -127,6 +127,8 @@
   R.renderMarksList = function () {
     const list = document.getElementById("marksList");
     if (!list) return;
+    const pane = list.closest(".sidebar-pane");
+    const prevScroll = pane ? pane.scrollTop : 0;
     list.innerHTML = "";
 
     if (state.marks.length === 0) {
@@ -142,6 +144,7 @@
     state.marks.forEach(function (m, idx) {
       const card = document.createElement("div");
       card.className = "mark-card" + (m.id === state.selectedMarkId ? " selected" : "");
+      card.dataset.markId = m.id;
 
       const top = document.createElement("div");
       top.className = "mark-top";
@@ -175,6 +178,7 @@
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "mini-btn";
+      delBtn.dataset.action = "remove-mark";
       delBtn.textContent = "Remove";
       delBtn.addEventListener("click", function () {
         R.deleteMark(m.id);
@@ -190,6 +194,29 @@
     });
 
     list.appendChild(frag);
+    if (pane) pane.scrollTop = prevScroll;
+  };
+
+  R.syncMatchesWithMarks = function () {
+    const matches = state.searchMatches || [];
+    if (matches.length > 0) {
+      const appliedIds = new Set();
+      state.marks.forEach(function (m) {
+        if (m && m.matchId) appliedIds.add(m.matchId);
+      });
+      matches.forEach(function (hit) {
+        hit.applied = appliedIds.has(hit.id);
+      });
+    }
+    if (
+      state.focusedMatchId &&
+      !matches.some(function (h) {
+        return h.id === state.focusedMatchId && !h.applied;
+      })
+    ) {
+      state.focusedMatchId = null;
+    }
+    R.renderMatchesList();
   };
 
   R.renderMatchesList = function () {
@@ -197,6 +224,8 @@
     const applyAllBtn = document.getElementById("applyAllMatchesBtn");
     const countBadge = document.getElementById("matchesCountBadge");
     if (!list) return;
+    const pane = list.closest(".sidebar-pane");
+    const prevScroll = pane ? pane.scrollTop : 0;
     list.innerHTML = "";
 
     const pendingMatches = (state.searchMatches || []).filter(function (m) {
@@ -221,7 +250,8 @@
     const frag = document.createDocumentFragment();
     pendingMatches.slice(0, 150).forEach(function (hit) {
       const card = document.createElement("div");
-      card.className = "match-card";
+      card.className = "match-card" + (hit.id === state.focusedMatchId ? " focused" : "");
+      card.dataset.matchId = hit.id;
 
       const top = document.createElement("div");
       top.className = "match-top";
@@ -249,14 +279,17 @@
       const jumpBtn = document.createElement("button");
       jumpBtn.type = "button";
       jumpBtn.className = "mini-btn";
+      jumpBtn.dataset.action = "jump-match";
+      jumpBtn.title = "Locate and highlight this match on the PDF page";
       jumpBtn.textContent = "Jump";
       jumpBtn.addEventListener("click", function () {
-        R.goToPage(hit.pageNum);
+        R.focusMatch(hit.id);
       });
 
       const markBtn = document.createElement("button");
       markBtn.type = "button";
       markBtn.className = "mini-btn mini-btn-primary";
+      markBtn.dataset.action = "redact-match";
       markBtn.textContent = "Redact";
       markBtn.addEventListener("click", function () {
         applyMatchList([hit]);
@@ -280,6 +313,7 @@
     }
 
     list.appendChild(frag);
+    if (pane) pane.scrollTop = prevScroll;
   };
 
   function applyMatchList(hits) {
@@ -289,6 +323,8 @@
     if (pending.length === 0) return;
 
     R.pushHistory();
+    state.spotlightMarkId = null;
+    state.focusedMatchId = null;
     let boxesAdded = 0;
     pending.forEach(function (hit) {
       hit.applied = true;
@@ -304,17 +340,13 @@
           label: state.settings.labelText,
           source: hit.tag.toLowerCase(),
           snippet: hit.snippet,
+          matchId: hit.id,
         });
         boxesAdded++;
       });
     });
 
-    // Remove applied matches from Auto-Find list so marked items live solely in Marks tab
-    state.searchMatches = (state.searchMatches || []).filter(function (m) {
-      return !m.applied;
-    });
-
-    R.renderMatchesList();
+    R.syncMatchesWithMarks();
     R.renderMarksOverlay();
     R.renderMarksList();
     R.updateThumbBadges();
@@ -353,6 +385,7 @@
     state.searchMatches = [];
     state.selectedMarkId = null;
     state.spotlightMarkId = null;
+    state.focusedMatchId = null;
 
     const heroSec = document.getElementById("heroSection");
     const resultsCard = document.getElementById("resultsCard");
@@ -451,9 +484,10 @@
         state.marks = [];
         state.selectedMarkId = null;
         state.spotlightMarkId = null;
+        state.focusedMatchId = null;
         R.renderMarksOverlay();
         R.renderMarksList();
-        R.renderMatchesList();
+        R.syncMatchesWithMarks();
         R.updateThumbBadges();
         R.showToast("Cleared all redaction marks.");
       });
@@ -739,11 +773,13 @@
       }
 
       if (e.key === "Escape") {
-        if (state.selectedMarkId || state.spotlightMarkId) {
+        if (state.selectedMarkId || state.spotlightMarkId || state.focusedMatchId) {
           state.selectedMarkId = null;
           state.spotlightMarkId = null;
+          state.focusedMatchId = null;
           R.renderMarksOverlay();
           R.renderMarksList();
+          R.renderMatchesList();
         }
         return;
       }

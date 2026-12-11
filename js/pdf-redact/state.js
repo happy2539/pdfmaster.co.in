@@ -25,9 +25,10 @@
     mode: "box", // "box" | "text" | "pan"
     previewSolid: false,
 
-    marks: [], // [{ id, pageNum, xPct, yPct, wPct, hPct, color, label, source, snippet }]
+    marks: [], // [{ id, pageNum, xPct, yPct, wPct, hPct, color, label, source, snippet, matchId }]
     selectedMarkId: null,
     spotlightMarkId: null,
+    focusedMatchId: null,
     history: [],
     future: [],
 

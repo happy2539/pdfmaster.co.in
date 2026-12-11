@@ -54,8 +54,10 @@
     state.marks = JSON.parse(state.history.pop());
     state.selectedMarkId = null;
     state.spotlightMarkId = null;
+    state.focusedMatchId = null;
     if (R.renderMarksOverlay) R.renderMarksOverlay();
     if (R.renderMarksList) R.renderMarksList();
+    if (R.syncMatchesWithMarks) R.syncMatchesWithMarks();
     if (R.updateThumbBadges) R.updateThumbBadges();
     if (R.updateUndoRedoBtns) R.updateUndoRedoBtns();
     R.scheduleSessionSave();
@@ -68,8 +70,10 @@
     state.marks = JSON.parse(state.future.pop());
     state.selectedMarkId = null;
     state.spotlightMarkId = null;
+    state.focusedMatchId = null;
     if (R.renderMarksOverlay) R.renderMarksOverlay();
     if (R.renderMarksList) R.renderMarksList();
+    if (R.syncMatchesWithMarks) R.syncMatchesWithMarks();
     if (R.updateThumbBadges) R.updateThumbBadges();
     if (R.updateUndoRedoBtns) R.updateUndoRedoBtns();
     R.scheduleSessionSave();

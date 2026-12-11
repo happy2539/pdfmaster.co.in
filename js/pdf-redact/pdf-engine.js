@@ -102,6 +102,7 @@
       state.searchMatches = [];
       state.selectedMarkId = null;
       state.spotlightMarkId = null;
+      state.focusedMatchId = null;
 
       if (savedSession && Array.isArray(savedSession.marks)) {
         state.marks = savedSession.marks;
@@ -346,47 +347,8 @@
     }
   };
 
-  R.goToPage = async function (pageNum, opts) {
-    if (!state.pdfJsDoc) return;
-    const keepSelection = Boolean(opts && opts.keepSelection);
-    const target = R.clamp(Math.round(pageNum), 1, state.totalPages);
-    if (target === state.currentPage && document.getElementById("stageCanvas")?.width > 10) {
-      if (!keepSelection) {
-        state.selectedMarkId = null;
-        state.spotlightMarkId = null;
-      }
-      if (R.renderMarksOverlay) R.renderMarksOverlay();
-      if (R.renderMarksList) R.renderMarksList();
-      return;
-    }
-    state.currentPage = target;
-    if (!keepSelection) {
-      state.selectedMarkId = null;
-      state.spotlightMarkId = null;
-    }
-    R.updateThumbBadges();
-    await R.renderActivePage();
-    if (R.renderMarksList) R.renderMarksList();
-    const card = document.getElementById("thumbCard_" + target);
-    if (card) card.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  };
-
-  R.focusMark = async function (markId) {
-    const mark = state.marks.find(function (m) {
-      return m.id === markId;
-    });
-    if (!mark || !state.pdfJsDoc) return;
-
-    state.selectedMarkId = mark.id;
-    state.spotlightMarkId = mark.id;
-
-    await R.goToPage(mark.pageNum, { keepSelection: true });
-
-    const stageScroll = document.getElementById("stageScroll");
-    const layer = document.getElementById("redactionLayer");
-    if (!stageScroll || !layer) return;
-
-    await new Promise(function (resolve) {
+  function waitNextPaint() {
+    return new Promise(function (resolve) {
       let done = false;
       const finish = function () {
         if (!done) {
@@ -399,11 +361,13 @@
         requestAnimationFrame(finish);
       }
     });
+  }
 
-    const boxEl = layer.querySelector('.redact-box[data-id="' + mark.id + '"]');
-    if (!boxEl) return;
+  function scrollOverlayBoxIntoView(boxEl) {
+    const stageScroll = document.getElementById("stageScroll");
+    if (!stageScroll || !boxEl) return;
 
-    // 1) Center target redaction box inside the PDF stage scroll viewport
+    // 1) Center target box inside the PDF stage scroll viewport
     const sRect = stageScroll.getBoundingClientRect();
     const bRect = boxEl.getBoundingClientRect();
     const maxTop = Math.max(0, stageScroll.scrollHeight - stageScroll.clientHeight);
@@ -421,7 +385,7 @@
     );
     stageScroll.scrollTo({ left: targetLeft, top: targetTop, behavior: "auto" });
 
-    // 2) Ensure the focused mark is cleanly visible inside the browser viewport (neither above header nor clipped below)
+    // 2) Ensure the focused box is cleanly visible inside the browser viewport (neither above header nor clipped below)
     const navEl = document.getElementById("mainHeader");
     const navH = (navEl ? navEl.offsetHeight : 68) + 14;
     const bAfter = boxEl.getBoundingClientRect();
@@ -431,6 +395,85 @@
       const nextWinY = Math.max(0, window.scrollY + (bAfter.top - targetViewTop));
       window.scrollTo({ top: nextWinY, behavior: "smooth" });
     }
+  }
+
+  R.goToPage = async function (pageNum, opts) {
+    if (!state.pdfJsDoc) return;
+    const keepSelection = Boolean(opts && opts.keepSelection);
+    const keepFocusMatch = Boolean(opts && opts.keepFocusMatch);
+    const target = R.clamp(Math.round(pageNum), 1, state.totalPages);
+    if (target === state.currentPage && document.getElementById("stageCanvas")?.width > 10) {
+      if (!keepSelection) {
+        state.selectedMarkId = null;
+        state.spotlightMarkId = null;
+      }
+      if (!keepFocusMatch) {
+        state.focusedMatchId = null;
+      }
+      if (R.renderMarksOverlay) R.renderMarksOverlay();
+      if (R.renderMarksList) R.renderMarksList();
+      if (!keepFocusMatch && R.renderMatchesList) R.renderMatchesList();
+      return;
+    }
+    state.currentPage = target;
+    if (!keepSelection) {
+      state.selectedMarkId = null;
+      state.spotlightMarkId = null;
+    }
+    if (!keepFocusMatch) {
+      state.focusedMatchId = null;
+    }
+    R.updateThumbBadges();
+    await R.renderActivePage();
+    if (R.renderMarksList) R.renderMarksList();
+    if (!keepFocusMatch && R.renderMatchesList) R.renderMatchesList();
+    const card = document.getElementById("thumbCard_" + target);
+    if (card) card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+
+  R.focusMark = async function (markId) {
+    const mark = state.marks.find(function (m) {
+      return m.id === markId;
+    });
+    if (!mark || !state.pdfJsDoc) return;
+
+    state.focusedMatchId = null;
+    state.selectedMarkId = mark.id;
+    state.spotlightMarkId = mark.id;
+
+    await R.goToPage(mark.pageNum, { keepSelection: true });
+
+    const layer = document.getElementById("redactionLayer");
+    if (!layer) return;
+
+    await waitNextPaint();
+
+    const boxEl = layer.querySelector('.redact-box[data-id="' + mark.id + '"]');
+    if (boxEl) scrollOverlayBoxIntoView(boxEl);
+  };
+
+  R.focusMatch = async function (matchId) {
+    const hit = (state.searchMatches || []).find(function (h) {
+      return h.id === matchId && !h.applied;
+    });
+    if (!hit || !hit.rects || hit.rects.length === 0 || !state.pdfJsDoc) return;
+
+    state.selectedMarkId = null;
+    state.spotlightMarkId = null;
+    state.focusedMatchId = hit.id;
+    document.querySelectorAll("#matchesList .match-card").forEach(function (card) {
+      card.classList.toggle("focused", card.dataset.matchId === hit.id);
+    });
+
+    await R.goToPage(hit.pageNum, { keepFocusMatch: true });
+
+    const layer = document.getElementById("redactionLayer");
+    if (!layer) return;
+
+    await waitNextPaint();
+
+    const boxEl = layer.querySelector('.match-jump-box[data-match-id="' + hit.id + '"]');
+    if (boxEl) scrollOverlayBoxIntoView(boxEl);
   };
 
   R.renderActivePage = async function () {
