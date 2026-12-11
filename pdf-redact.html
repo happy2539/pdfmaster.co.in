@@ -553,7 +553,7 @@
             <div class="stage-statusbar">
               <span>Tip: Drag to draw redactions. Use <strong>Arrow keys</strong> to nudge, <strong>Del</strong> to remove.</span>
               <span class="scanned-warning" id="scannedWarning">
-                Scanned image page (no text layer) — draw redactions manually
+                Photo / scanned page — use Auto-Find or Select Text to scan text, or draw boxes
               </span>
             </div>
 
@@ -1047,6 +1047,7 @@
     <script src="/js/sw-register.js" defer></script>
     <script src="/assets/vendor/pdf-lib.min.js"></script>
     <script src="/assets/vendor/pdf.min.js"></script>
+    <script src="/assets/vendor/tesseract.min.js" defer></script>
     <script src="/js/universal-popup.js"></script>
     <script src="/js/conversion-tracker.js?v=2.3" defer></script>
 
@@ -1054,11 +1055,11 @@
     <script src="/js/pdf-redact/state.js?v=1.3"></script>
     <script src="/js/pdf-redact/device.js?v=1.3"></script>
     <script src="/js/pdf-redact/storage.js?v=1.3"></script>
-    <script src="/js/pdf-redact/text-engine.js?v=1.3"></script>
-    <script src="/js/pdf-redact/pdf-engine.js?v=1.4"></script>
+    <script src="/js/pdf-redact/text-engine.js?v=1.5"></script>
+    <script src="/js/pdf-redact/pdf-engine.js?v=1.5"></script>
     <script src="/js/pdf-redact/overlay.js?v=1.4"></script>
     <script src="/js/pdf-redact/export-engine.js?v=1.3"></script>
-    <script src="/js/pdf-redact/main.js?v=1.3"></script>
+    <script src="/js/pdf-redact/main.js?v=1.4"></script>
     <script src="/js/festival-theme.js" defer></script>
   </body>
 </html>

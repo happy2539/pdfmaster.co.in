@@ -55,6 +55,9 @@
     } else {
       safeRevokeObjectUrl(oldUrl);
     }
+    if (typeof R.terminateOcrWorker === "function") {
+      R.terminateOcrWorker();
+    }
     state.pageMeta.clear();
     state.pageTextCache.clear();
     R.purgeCanvasPool();
@@ -538,12 +541,13 @@
 
       // Extract spatial text index for this page (bounded LRU) & flag scanned pages
       const textIdx = await R.extractPageTextIndex(state.currentPage);
-      const scannedWarn = document.getElementById("scannedWarning");
-      if (scannedWarn) {
-        scannedWarn.classList.toggle("show", Boolean(textIdx && !textIdx.hasText));
-      }
+      R.refreshCurrentPageScannedWarning(textIdx);
 
       if (R.renderMarksOverlay) R.renderMarksOverlay();
+
+      if (state.mode === "text" && textIdx && !textIdx.ocrDone && textIdx.ocrRegions && textIdx.ocrRegions.length > 0) {
+        R.prepareCurrentPageText(state.currentPage);
+      }
     } catch (err) {
       if (err && err.name === "RenderingCancelledException") return;
       console.error("Stage render error:", err);
@@ -552,6 +556,56 @@
         try {
           page.cleanup();
         } catch (_) {}
+      }
+    }
+  };
+
+  R.refreshCurrentPageScannedWarning = function (textIdx) {
+    const scannedWarn = document.getElementById("scannedWarning");
+    if (!scannedWarn) return;
+    if (!scannedWarn.dataset.defaultText) {
+      scannedWarn.dataset.defaultText = scannedWarn.textContent.trim();
+    }
+    const idx = textIdx || state.pageTextCache.get(state.currentPage);
+    if (!idx) return;
+    if (scannedWarn.dataset.defaultText) {
+      scannedWarn.textContent = scannedWarn.dataset.defaultText;
+    }
+    scannedWarn.classList.toggle("show", Boolean(!idx.hasText));
+  };
+
+  R.prepareCurrentPageText = async function (targetPage) {
+    const pageNum = targetPage || state.currentPage;
+    if (!state.pdfJsDoc || typeof R.ensurePageOcrText !== "function") return;
+    const initialIdx = await R.extractPageTextIndex(pageNum);
+    if (!initialIdx || initialIdx.ocrDone || !initialIdx.ocrRegions || initialIdx.ocrRegions.length === 0) {
+      return;
+    }
+
+    const scannedWarn = document.getElementById("scannedWarning");
+    if (scannedWarn && !scannedWarn.dataset.defaultText) {
+      scannedWarn.dataset.defaultText = scannedWarn.textContent.trim();
+    }
+
+    let announcedOcr = false;
+    const updatedIdx = await R.ensurePageOcrText(pageNum, function (msg) {
+      if (state.currentPage !== pageNum) return;
+      if (scannedWarn) {
+        scannedWarn.textContent = msg;
+        scannedWarn.classList.add("show");
+      }
+      if (!announcedOcr) {
+        announcedOcr = true;
+        R.showToast("Scanning photo text for selection…", 2600);
+      }
+    });
+
+    if (state.currentPage === pageNum) {
+      R.refreshCurrentPageScannedWarning(updatedIdx);
+      if (updatedIdx && updatedIdx.ocrError && announcedOcr) {
+        R.showToast("OCR engine unavailable offline — draw boxes manually.", 3000);
+      } else if (updatedIdx && updatedIdx.hasText && announcedOcr) {
+        R.showToast("Photo text scanned — drag across words to redact.", 2400);
       }
     }
   };

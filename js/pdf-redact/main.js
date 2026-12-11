@@ -334,6 +334,9 @@
     });
     const layer = document.getElementById("redactionLayer");
     if (layer) layer.className = "redaction-layer mode-" + nextMode;
+    if (nextMode === "text" && typeof R.prepareCurrentPageText === "function") {
+      R.prepareCurrentPageText(state.currentPage);
+    }
   }
 
   function bindEvents() {
@@ -524,21 +527,30 @@
           useRegex: useRegex,
           piiTypes: piiTypes,
         },
-        function (p, total, found) {
+        function (p, total, found, statusMsg) {
           if (progressEl) {
-            progressEl.textContent = "Scanning page " + p + "/" + total + " (" + found + " found)…";
+            progressEl.textContent = statusMsg
+              ? statusMsg + " (" + p + "/" + total + ", " + found + " found)"
+              : "Scanning page " + p + "/" + total + " (" + found + " found)…";
           }
         }
       );
+
+      if (typeof R.refreshCurrentPageScannedWarning === "function") {
+        R.refreshCurrentPageScannedWarning();
+      }
 
       if (runScanBtn) runScanBtn.disabled = false;
       if (cancelScanBtn) cancelScanBtn.style.display = "none";
       if (progressEl) {
         if (res.aborted) {
           progressEl.textContent = "Scan stopped. Found " + res.matches.length + " match(es).";
+        } else if (res.matches.length === 0 && res.ocrFailedPages > 0) {
+          progressEl.textContent =
+            "Photo OCR engine could not load (check connection). Draw redaction boxes manually.";
         } else if (res.matches.length === 0 && res.scannedPagesWithZeroText === state.totalPages) {
           progressEl.textContent =
-            "Scanned/image PDF (no selectable text). Draw redaction boxes manually or use OCR PDF first.";
+            "No readable text detected in scanned pages. Draw redaction boxes manually.";
         } else {
           progressEl.textContent = "Found " + res.matches.length + " match(es) across " + state.totalPages + " pages.";
         }
