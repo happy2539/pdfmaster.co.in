@@ -317,9 +317,11 @@
   // ---------- Controls & Events ----------
   R.syncControlsFromSettings = function () {
     const labelInput = document.getElementById("redactLabelInput");
+    const applyAllChk = document.getElementById("applyLabelAllCheckbox");
     const stripChk = document.getElementById("stripMetaCheckbox");
 
     if (labelInput) labelInput.value = state.settings.labelText || "";
+    if (applyAllChk) applyAllChk.checked = Boolean(state.settings.applyLabelToAll);
     if (stripChk) stripChk.checked = Boolean(state.settings.stripMetadata);
 
     document.querySelectorAll(".color-swatch").forEach(function (sw) {
@@ -603,18 +605,69 @@
     });
 
     const labelInput = document.getElementById("redactLabelInput");
+    const applyAllChk = document.getElementById("applyLabelAllCheckbox");
     const stripChk = document.getElementById("stripMetaCheckbox");
+    let labelHistoryCaptured = false;
+
+    function applyStampTextToMarks(nextLabel, applyAll, shouldCaptureHistory) {
+      let changed = false;
+      if (applyAll) {
+        if (state.marks.length > 0) {
+          changed = state.marks.some(function (m) {
+            return (m.label || "") !== nextLabel;
+          });
+          if (changed) {
+            if (shouldCaptureHistory) R.pushHistory();
+            state.marks.forEach(function (m) {
+              m.label = nextLabel;
+            });
+          }
+        }
+      } else if (state.selectedMarkId) {
+        const m = state.marks.find(function (x) {
+          return x.id === state.selectedMarkId;
+        });
+        if (m && (m.label || "") !== nextLabel) {
+          if (shouldCaptureHistory) R.pushHistory();
+          m.label = nextLabel;
+          changed = true;
+        }
+      }
+      if (changed) R.renderMarksOverlay();
+      return changed;
+    }
 
     if (labelInput) {
+      labelInput.addEventListener("focus", function () {
+        labelHistoryCaptured = false;
+      });
+      labelInput.addEventListener("blur", function () {
+        labelHistoryCaptured = false;
+      });
       labelInput.addEventListener("input", function () {
         state.settings.labelText = labelInput.value.slice(0, 24);
-        if (state.selectedMarkId) {
-          const m = state.marks.find(function (x) {
-            return x.id === state.selectedMarkId;
-          });
-          if (m) m.label = state.settings.labelText;
+        const didChange = applyStampTextToMarks(
+          state.settings.labelText,
+          Boolean(state.settings.applyLabelToAll),
+          !labelHistoryCaptured
+        );
+        if (didChange) labelHistoryCaptured = true;
+        R.scheduleSessionSave();
+      });
+    }
+    if (applyAllChk) {
+      applyAllChk.addEventListener("change", function () {
+        state.settings.applyLabelToAll = applyAllChk.checked;
+        if (applyAllChk.checked) {
+          const didUpdate = applyStampTextToMarks(state.settings.labelText || "", true, true);
+          if (didUpdate) {
+            R.showToast(
+              state.settings.labelText
+                ? "Stamp applied to all " + state.marks.length + " redaction(s)."
+                : "Cleared stamp from all " + state.marks.length + " redaction(s)."
+            );
+          }
         }
-        R.renderMarksOverlay();
         R.scheduleSessionSave();
       });
     }

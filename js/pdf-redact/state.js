@@ -37,6 +37,7 @@
       format: "png", // "png" | "jpeg"
       fillColor: "#000000",
       labelText: "",
+      applyLabelToAll: false,
       stripMetadata: true,
     },
 

@@ -1117,7 +1117,7 @@ header nav {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 12px;
-  align-items: end;
+  align-items: start;
 }
 
 .field-group {
@@ -1132,9 +1132,18 @@ header nav {
   color: var(--text-3);
 }
 
+.field-group .stamp-all-checkbox {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-2);
+  gap: 6px;
+}
+
 .color-swatches {
   display: flex;
   align-items: center;
+  min-height: 36px;
   gap: 6px;
 }
 
