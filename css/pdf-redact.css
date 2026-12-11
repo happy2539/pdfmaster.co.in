@@ -731,13 +731,14 @@ header nav {
   flex-shrink: 0;
 }
 
-.tool-btn:hover:not(:disabled) {
+.tool-btn:hover:not(:disabled):not([data-tool-mode]):not(#previewSolidBtn) {
   background: var(--surface-2);
   color: var(--text);
   border-color: var(--border-focus);
 }
 
-.tool-btn.active {
+.tool-btn.active,
+.tool-btn.active:hover {
   background: var(--accent);
   color: #ffffff;
   border-color: var(--accent);
