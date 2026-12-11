@@ -63,7 +63,7 @@
     }
   }
 
-  // ---------- Loading & Results ----------
+  // ---------- Loading & Workspace Controls ----------
   R.showLoading = function (show, title, sub, pct, allowCancel) {
     const overlay = document.getElementById("loadingOverlay");
     if (!overlay) return;
@@ -84,43 +84,6 @@
     if (pctEl) pctEl.textContent = Math.round(R.clamp(pct || 0, 0, 100)) + "%";
     if (subEl && sub !== undefined) subEl.textContent = sub;
     if (titleEl && title !== undefined) titleEl.textContent = title;
-  };
-
-  R.showResultsCard = function (blob, filename, audit, durationMs) {
-    const ws = document.getElementById("workspace");
-    const card = document.getElementById("resultsCard");
-    if (ws) ws.classList.remove("active");
-    if (card) card.classList.add("active");
-
-    const statMarks = document.getElementById("resTotalMarks");
-    const statPages = document.getElementById("resRedactedPages");
-    const statSize = document.getElementById("resFileSize");
-    const statTime = document.getElementById("resDuration");
-    const auditPill = document.getElementById("verifyAuditText");
-
-    if (statMarks) statMarks.textContent = String(audit.totalMarks || 0);
-    if (statPages) {
-      statPages.textContent =
-        audit.redactedPages + " / " + state.totalPages + " flattened";
-    }
-    if (statSize) statSize.textContent = R.fmtBytes(blob.size);
-    if (statTime) statTime.textContent = (durationMs / 1000).toFixed(2) + "s";
-
-    if (auditPill) {
-      if (audit.checkedPages > 0 && audit.leftoverTokens === 0) {
-        auditPill.textContent =
-          "Verified: 0 extractable text tokens remain on " +
-          audit.checkedPages +
-          " redacted page(s)" +
-          (audit.metadataStripped ? " · Metadata stripped" : "");
-      } else {
-        auditPill.textContent =
-          "Redacted pages permanently flattened" +
-          (audit.metadataStripped ? " · Metadata stripped" : "");
-      }
-    }
-
-    if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   // ---------- Sidebar Lists (Marks & Search Matches) ----------
@@ -373,29 +336,6 @@
     });
     const layer = document.getElementById("redactionLayer");
     if (layer) layer.className = "redaction-layer mode-" + nextMode;
-  }
-
-  function resetToUploadScreen() {
-    R.destroyDocument();
-    state.fileBlob = null;
-    state.fileName = "";
-    state.marks = [];
-    state.history = [];
-    state.future = [];
-    state.searchMatches = [];
-    state.selectedMarkId = null;
-    state.spotlightMarkId = null;
-    state.focusedMatchId = null;
-
-    const heroSec = document.getElementById("heroSection");
-    const resultsCard = document.getElementById("resultsCard");
-    const workspace = document.getElementById("workspace");
-    const fileInput = document.getElementById("fileInput");
-
-    if (workspace) workspace.classList.remove("active");
-    if (resultsCard) resultsCard.classList.remove("active");
-    if (heroSec) heroSec.style.display = "";
-    if (fileInput) fileInput.value = "";
   }
 
   function bindEvents() {
@@ -675,34 +615,14 @@
       });
     }
 
-    // Export & Results Actions
+    // Export Actions
     const exportBtn = document.getElementById("exportPdfBtn");
     const cancelLoadingBtn = document.getElementById("cancelLoadingBtn");
-    const dlResultBtn = document.getElementById("downloadResultBtn");
-    const modifyMoreBtn = document.getElementById("modifyMoreBtn");
-    const startOverBtn = document.getElementById("resultStartOverBtn");
 
     if (exportBtn) exportBtn.addEventListener("click", R.applyAndExport);
     if (cancelLoadingBtn) {
       cancelLoadingBtn.addEventListener("click", function () {
         state.exportAbort = true;
-      });
-    }
-    if (startOverBtn) startOverBtn.addEventListener("click", resetToUploadScreen);
-    if (dlResultBtn) {
-      dlResultBtn.addEventListener("click", function () {
-        if (state.lastExportBlob) {
-          R.downloadBlob(state.lastExportBlob, state.lastExportName || "redacted.pdf");
-        }
-      });
-    }
-    if (modifyMoreBtn) {
-      modifyMoreBtn.addEventListener("click", function () {
-        const ws = document.getElementById("workspace");
-        const card = document.getElementById("resultsCard");
-        if (card) card.classList.remove("active");
-        if (ws) ws.classList.add("active");
-        R.renderActivePage();
       });
     }
 

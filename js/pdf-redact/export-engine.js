@@ -342,14 +342,35 @@
       R.downloadBlob(outBlob, outName);
 
       const durationMs = Math.max(1, Math.round(performance.now() - startTime));
-      R.showResultsCard(outBlob, outName, audit, durationMs);
+      const marksLabel = audit.totalMarks + (audit.totalMarks === 1 ? " redaction" : " redactions");
+      const verifyDesc =
+        audit.checkedPages > 0 && audit.leftoverTokens === 0
+          ? marksLabel +
+            " burned · Verified clean: <strong>0 extractable text tokens remain</strong> on " +
+            audit.checkedPages +
+            " page(s)" +
+            (audit.metadataStripped ? " · Metadata stripped." : ".")
+          : marksLabel +
+            " permanently burned out" +
+            (audit.metadataStripped ? " and metadata stripped" : "") +
+            " locally on your device.";
 
       if (window.PDFMasterPopup && typeof window.PDFMasterPopup.show === "function") {
         window.PDFMasterPopup.show({
+          title: "Your Redacted PDF is Ready!",
+          desc: verifyDesc,
           fileType: "pdf",
           fileName: outName,
           fileSize: outBlob.size,
+          fileDetails:
+            audit.redactedPages +
+            "/" +
+            state.totalPages +
+            " pages · " +
+            R.fmtBytes(outBlob.size),
+          pageCount: state.totalPages,
           downloadText: "Download Redacted PDF",
+          secondaryText: "Done",
           toolName: "Redact PDF",
           durationMs: durationMs,
           blob: outBlob,
@@ -357,6 +378,8 @@
             R.downloadBlob(outBlob, outName);
           },
         });
+      } else {
+        R.showToast("Redacted PDF generated locally (" + audit.totalMarks + " mark(s)).");
       }
     } catch (err) {
       R.showLoading(false);

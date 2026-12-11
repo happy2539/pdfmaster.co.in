@@ -130,13 +130,11 @@
 
       // Switch to studio workspace
       const heroSec = document.getElementById("heroSection");
-      const resultsCard = document.getElementById("resultsCard");
       const workspace = document.getElementById("workspace");
       const fileNameEl = document.getElementById("fileNameText");
       const pageCountEl = document.getElementById("sidebarPageCount");
 
       if (heroSec) heroSec.style.display = "none";
-      if (resultsCard) resultsCard.classList.remove("active");
       if (workspace) workspace.classList.add("active");
       if (fileNameEl) fileNameEl.textContent = state.fileName;
       if (pageCountEl) pageCountEl.textContent = state.totalPages + (state.totalPages === 1 ? " Page" : " Pages");
