@@ -194,7 +194,6 @@
 
     if (state.isExporting) return;
     state.isExporting = true;
-    state.exportAbort = false;
 
     const startTime = performance.now();
     const hw = state.hardware || R.detectHardware();
@@ -204,8 +203,7 @@
         true,
         "Applying Permanent Redactions",
         "Analyzing document pages and redaction marks…",
-        5,
-        true
+        5
       );
       await R.clearRenderedPages();
 
@@ -247,8 +245,6 @@
       const memoryFallbackMap = new Map();
 
       for (let idx = 0; idx < pagesToRender.length; idx++) {
-        if (state.exportAbort) throw new Error("EXPORT_CANCELLED");
-
         const pNum = pagesToRender[idx];
         const pageMarks = marksByPage.get(pNum) || [];
         const pct = Math.round(10 + ((idx + 1) / Math.max(1, pagesToRender.length)) * 55);
@@ -279,8 +275,6 @@
 
       // Stage 2: Assemble output PDF sequentially
       for (let p = 1; p <= total; p++) {
-        if (state.exportAbort) throw new Error("EXPORT_CANCELLED");
-
         const pct = Math.round(68 + (p / total) * 20);
         R.updateLoading(pct, "Assembling clean page " + p + " of " + total + "…");
 
@@ -383,12 +377,8 @@
       }
     } catch (err) {
       R.showLoading(false);
-      if (err && err.message === "EXPORT_CANCELLED") {
-        R.showToast("Redaction export cancelled.");
-      } else {
-        console.error("Redaction export error:", err);
-        R.showToast("Failed to export redacted PDF. Please check if the file is valid or too large.");
-      }
+      console.error("Redaction export error:", err);
+      R.showToast("Failed to export redacted PDF. Please check if the file is valid or too large.");
     } finally {
       state.isExporting = false;
       R.purgeCanvasPool();

@@ -90,7 +90,7 @@
     const loadSeq = ++currentLoadSeq;
 
     try {
-      R.showLoading(true, "Opening PDF Securely", "Streaming document structure on-device…", 20, false);
+      R.showLoading(true, "Opening PDF Securely", "Streaming document structure on-device…", 20);
 
       R.destroyDocument();
 

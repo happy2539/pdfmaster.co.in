@@ -49,7 +49,6 @@
     isScanning: false,
     scanAbort: false,
     isExporting: false,
-    exportAbort: false,
 
     lastExportBlob: null,
     lastExportName: "",

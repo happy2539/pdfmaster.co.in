@@ -64,14 +64,12 @@
   }
 
   // ---------- Loading & Workspace Controls ----------
-  R.showLoading = function (show, title, sub, pct, allowCancel) {
+  R.showLoading = function (show, title, sub, pct) {
     const overlay = document.getElementById("loadingOverlay");
     if (!overlay) return;
     overlay.classList.toggle("active", Boolean(show));
     if (show) {
       R.updateLoading(pct || 0, sub || "", title);
-      const cBtn = document.getElementById("cancelLoadingBtn");
-      if (cBtn) cBtn.style.display = allowCancel ? "inline-flex" : "none";
     }
   };
 
@@ -617,14 +615,7 @@
 
     // Export Actions
     const exportBtn = document.getElementById("exportPdfBtn");
-    const cancelLoadingBtn = document.getElementById("cancelLoadingBtn");
-
     if (exportBtn) exportBtn.addEventListener("click", R.applyAndExport);
-    if (cancelLoadingBtn) {
-      cancelLoadingBtn.addEventListener("click", function () {
-        state.exportAbort = true;
-      });
-    }
 
     // Password Modal
     const pwdForm = document.getElementById("passwordForm");
