@@ -12,6 +12,12 @@
   let draftEl = null;
   let textPreviewEls = [];
 
+  // Multi-touch gesture state (2-finger pinch-to-zoom + pan without drawing)
+  const activePointers = new Map(); // pointerId -> { x, y, type }
+  let pinchState = null;
+  let suppressSinglePointerUntilAllUp = false;
+  let pinchCommitSeq = 0;
+
   R.clearSpotlight = function (alsoDeselect) {
     if (!state.spotlightMarkId && !state.focusedMatchId) return false;
     const hadMatch = Boolean(state.focusedMatchId);
@@ -46,14 +52,212 @@
 
   R.initOverlayHandlers = function () {
     const layer = document.getElementById("redactionLayer");
+    const stageScroll = document.getElementById("stageScroll");
     if (!layer) return;
 
-    layer.addEventListener("pointerdown", onPointerDown);
+    const pointerRoot = stageScroll || layer;
+    pointerRoot.addEventListener("pointerdown", onRootPointerDown);
+    if (stageScroll) {
+      stageScroll.addEventListener(
+        "touchstart",
+        function (e) {
+          if (e.touches && e.touches.length >= 2) e.preventDefault();
+        },
+        { passive: false }
+      );
+      stageScroll.addEventListener(
+        "touchmove",
+        function (e) {
+          if (e.touches && e.touches.length >= 2) e.preventDefault();
+        },
+        { passive: false }
+      );
+      stageScroll.addEventListener("wheel", onWheelZoom, { passive: false });
+    }
     document.addEventListener("pointerdown", onDocumentPointerDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
+    window.addEventListener("blur", resetTouchGestures);
   };
+
+  function cancelActiveInteraction() {
+    if (interaction && (interaction.type === "move" || interaction.type === "resize") && interaction.mark && interaction.orig) {
+      interaction.mark.xPct = interaction.orig.xPct;
+      interaction.mark.yPct = interaction.orig.yPct;
+      interaction.mark.wPct = interaction.orig.wPct;
+      interaction.mark.hPct = interaction.orig.hPct;
+      syncSelectedDomBox(interaction.mark);
+    }
+    interaction = null;
+    if (draftEl) {
+      draftEl.remove();
+      draftEl = null;
+    }
+    clearTextPreviews();
+  }
+
+  function resetTouchGestures() {
+    activePointers.clear();
+    suppressSinglePointerUntilAllUp = false;
+    if (pinchState) {
+      const stage = document.getElementById("pageStage");
+      if (stage) {
+        stage.style.transform = "";
+        stage.style.transformOrigin = "";
+      }
+      pinchState = null;
+    }
+    cancelActiveInteraction();
+  }
+
+  function getPinchGeometry() {
+    const pts = Array.from(activePointers.values());
+    if (pts.length < 2) return null;
+    const p1 = pts[0];
+    const p2 = pts[1];
+    const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    const midX = (p1.x + p2.x) / 2;
+    const midY = (p1.y + p2.y) / 2;
+    return { dist: Math.max(12, dist), midX: midX, midY: midY };
+  }
+
+  function beginPinchGesture() {
+    const geom = getPinchGeometry();
+    const stage = document.getElementById("pageStage");
+    const stageScroll = document.getElementById("stageScroll");
+    if (!geom || !stage || !stageScroll || !state.pdfJsDoc) return;
+
+    const stageRect = stage.getBoundingClientRect();
+    const originX = geom.midX - stageRect.left;
+    const originY = geom.midY - stageRect.top;
+    const stageW = Math.max(1, stageRect.width);
+    const stageH = Math.max(1, stageRect.height);
+
+    pinchState = {
+      startDist: geom.dist,
+      startMidX: geom.midX,
+      startMidY: geom.midY,
+      curMidX: geom.midX,
+      curMidY: geom.midY,
+      startZoom: state.zoom,
+      curZoom: state.zoom,
+      originX: originX,
+      originY: originY,
+      fx: originX / stageW,
+      fy: originY / stageH,
+    };
+  }
+
+  function updatePinchGesture() {
+    if (!pinchState) return;
+    const geom = getPinchGeometry();
+    const stage = document.getElementById("pageStage");
+    if (!geom || !stage) return;
+
+    const scaleRatio = geom.dist / pinchState.startDist;
+    const nextZoom = R.clamp(pinchState.startZoom * scaleRatio, 0.4, 2.5);
+    const visualScale = nextZoom / pinchState.startZoom;
+    const dx = geom.midX - pinchState.startMidX;
+    const dy = geom.midY - pinchState.startMidY;
+
+    pinchState.curZoom = nextZoom;
+    pinchState.curMidX = geom.midX;
+    pinchState.curMidY = geom.midY;
+
+    stage.style.transformOrigin = pinchState.originX + "px " + pinchState.originY + "px";
+    stage.style.transform = "translate3d(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px, 0) scale(" + visualScale.toFixed(4) + ")";
+
+    const zoomReadout = document.getElementById("zoomReadout");
+    if (zoomReadout) zoomReadout.textContent = Math.round(nextZoom * 100) + "%";
+  }
+
+  async function commitPinchGesture() {
+    if (!pinchState) return;
+    const ps = pinchState;
+    pinchState = null;
+
+    const stage = document.getElementById("pageStage");
+    const stageScroll = document.getElementById("stageScroll");
+    const seq = ++pinchCommitSeq;
+
+    const nextZoom = R.clamp(Math.round(ps.curZoom * 100) / 100, 0.4, 2.5);
+    const zoomChanged = Math.abs(nextZoom - ps.startZoom) >= 0.01;
+
+    if (stage) {
+      stage.style.transform = "";
+      stage.style.transformOrigin = "";
+    }
+
+    if (zoomChanged && state.pdfJsDoc) {
+      state.zoom = nextZoom;
+      await R.renderActivePage();
+      if (seq !== pinchCommitSeq) return;
+    }
+
+    if (stage && stageScroll) {
+      const sRect = stageScroll.getBoundingClientRect();
+      const stRect = stage.getBoundingClientRect();
+      const focalX = stRect.left - sRect.left + ps.fx * stRect.width;
+      const focalY = stRect.top - sRect.top + ps.fy * stRect.height;
+      const targetOffsetX = ps.curMidX - sRect.left;
+      const targetOffsetY = ps.curMidY - sRect.top;
+      stageScroll.scrollLeft += focalX - targetOffsetX;
+      stageScroll.scrollTop += focalY - targetOffsetY;
+    }
+  }
+
+  let wheelTimer = null;
+  function onWheelZoom(e) {
+    if (!e.ctrlKey || !state.pdfJsDoc) return;
+    e.preventDefault();
+
+    const step = -e.deltaY * 0.004;
+    const nextZoom = R.clamp(Math.round((state.zoom + step) * 100) / 100, 0.4, 2.5);
+    if (Math.abs(nextZoom - state.zoom) < 0.005) return;
+
+    state.zoom = nextZoom;
+    const zoomReadout = document.getElementById("zoomReadout");
+    if (zoomReadout) zoomReadout.textContent = Math.round(nextZoom * 100) + "%";
+
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(function () {
+      R.renderActivePage();
+    }, 60);
+  }
+
+  function onRootPointerDown(e) {
+    if (!state.pdfJsDoc) return;
+    if (e.pointerType === "mouse") {
+      if (e.button !== 0) return;
+      const layer = document.getElementById("redactionLayer");
+      if (layer && e.target && typeof e.target.closest === "function" && e.target.closest("#redactionLayer")) {
+        onPointerDown(e);
+      }
+      return;
+    }
+
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+
+    // Any time 2+ fingers touch the stage/canvas, cancel drawing and enter pinch-zoom mode
+    if (activePointers.size >= 2) {
+      e.preventDefault();
+      cancelActiveInteraction();
+      suppressSinglePointerUntilAllUp = true;
+      if (!pinchState) {
+        beginPinchGesture();
+      }
+      return;
+    }
+
+    if (suppressSinglePointerUntilAllUp) return;
+
+    // Only start 1-finger redaction interaction when the touch begins on #redactionLayer
+    const layer = document.getElementById("redactionLayer");
+    if (layer && e.target && typeof e.target.closest === "function" && e.target.closest("#redactionLayer")) {
+      onPointerDown(e);
+    }
+  }
 
   function clearTextPreviews() {
     for (let i = 0; i < textPreviewEls.length; i++) {
@@ -172,6 +376,19 @@
   }
 
   function onPointerMove(e) {
+    if (e.pointerType !== "mouse" && activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+    }
+
+    if (pinchState) {
+      if (activePointers.size >= 2) {
+        e.preventDefault();
+        updatePinchGesture();
+      }
+      return;
+    }
+
+    if (e.pointerType !== "mouse" && suppressSinglePointerUntilAllUp) return;
     if (!interaction) return;
     const pt = getNormalizedPoint(e.clientX, e.clientY);
 
@@ -268,7 +485,25 @@
     el.style.height = m.hPct * 100 + "%";
   }
 
-  function onPointerUp() {
+  function onPointerUp(e) {
+    if (e && e.pointerType !== "mouse" && e.pointerId !== undefined) {
+      activePointers.delete(e.pointerId);
+    }
+
+    if (pinchState) {
+      if (activePointers.size < 2) {
+        commitPinchGesture();
+      }
+      if (activePointers.size === 0) {
+        suppressSinglePointerUntilAllUp = false;
+      }
+      return;
+    }
+
+    if (e && e.pointerType !== "mouse" && activePointers.size === 0) {
+      suppressSinglePointerUntilAllUp = false;
+    }
+
     if (!interaction) return;
     const act = interaction;
     interaction = null;

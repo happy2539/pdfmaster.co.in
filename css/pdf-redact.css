@@ -1202,6 +1202,7 @@ header nav {
 .stage-scroll {
   flex: 1;
   overflow: auto;
+  touch-action: pan-x pan-y;
   background-color: var(--stage-bg);
   background-image:
     linear-gradient(var(--stage-grid) 1px, transparent 1px),
