@@ -137,7 +137,7 @@
       if (heroSec) heroSec.style.display = "none";
       if (workspace) workspace.classList.add("active");
       if (fileNameEl) fileNameEl.textContent = state.fileName;
-      if (pageCountEl) pageCountEl.textContent = state.totalPages + (state.totalPages === 1 ? " Page" : " Pages");
+      if (pageCountEl) pageCountEl.textContent = String(state.totalPages);
 
       if (R.syncControlsFromSettings) R.syncControlsFromSettings();
       if (R.renderMatchesList) R.renderMatchesList();
