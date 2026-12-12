@@ -44,7 +44,10 @@
     />
     <meta property="og:url" content="https://pdfmaster.co.in/pdf-redact" />
     <meta property="og:site_name" content="PDFMaster" />
-    <meta property="og:image" content="https://pdfmaster.co.in/assets/og-image/pdf-redact.png" />
+    <meta
+      property="og:image"
+      content="https://pdfmaster.co.in/assets/og-image/pdf-redact.png"
+    />
     <meta
       property="og:image:secure_url"
       content="https://pdfmaster.co.in/assets/og-image/pdf-redact.png"
@@ -67,7 +70,10 @@
       name="twitter:description"
       content="Erase confidential text, IDs, and areas from PDFs permanently in your browser. Zero uploads and zero leftover selectable text."
     />
-    <meta name="twitter:image" content="https://pdfmaster.co.in/assets/og-image/pdf-redact.png" />
+    <meta
+      name="twitter:image"
+      content="https://pdfmaster.co.in/assets/og-image/pdf-redact.png"
+    />
     <meta
       name="twitter:image:alt"
       content="PDFMaster Redact PDF permanent on-device redaction studio"
@@ -95,9 +101,18 @@
             }
             if (schedActive) {
               document.documentElement.setAttribute("data-festival", p.theme);
-              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
-              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
-                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+              var userToggled = sessionStorage.getItem(
+                "pdfmaster_user_toggled_theme",
+              );
+              if (
+                !userToggled &&
+                (p.initialThemeMode === "dark" ||
+                  p.initialThemeMode === "light")
+              ) {
+                document.documentElement.setAttribute(
+                  "data-theme",
+                  p.initialThemeMode,
+                );
                 return;
               }
             } else {
@@ -144,13 +159,13 @@
             "description": "Permanently redact sensitive text, IDs, emails, and regions from PDF files directly in your browser with zero server uploads.",
             "isPartOf": {
               "@type": "WebSite",
-              "@id": "https://pdfmaster.co.in/#website",
-              "url": "https://pdfmaster.co.in/",
+              "@id": "https://pdfmaster.co.in",
+              "url": "https://pdfmaster.co.in",
               "name": "PDFMaster",
-              "description": "Free, Private, Client-Side PDF & Image Tools"
+              "description": "Free, Private, Client-Side PDF Tools"
             },
             "mainEntity": {
-              "@id": "https://pdfmaster.co.in/pdf-redact#software"
+              "@id": "https://pdfmaster.co.in/pdf-redact"
             },
             "primaryImageOfPage": {
               "@type": "ImageObject",
@@ -161,7 +176,7 @@
           },
           {
             "@type": "SoftwareApplication",
-            "@id": "https://pdfmaster.co.in/pdf-redact#software",
+            "@id": "https://pdfmaster.co.in/pdf-redact",
             "name": "PDFMaster Redact PDF",
             "applicationCategory": "UtilitiesApplication",
             "operatingSystem": "All",
@@ -249,7 +264,7 @@
                 "name": "Can Auto-Find PII search scanned image PDFs?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Text search and PII auto-detection work on PDFs that contain an embedded text layer. If a page is a flat camera scan with no selectable text, PDFMaster warns you automatically so you can draw redaction boxes manually or run OCR PDF first."
+                  "text": "Yes, PDFMaster can scan the text from the scanned image that contain texts and it also work on PDFs that contain an embedded text layer. If a page is a flat camera scan with no selectable text, PDFMaster warns you automatically so you can draw redaction boxes manually or run OCR PDF first."
                 }
               }
             ]
@@ -296,26 +311,49 @@
     </noscript>
 
     <!-- Cascading Festival Canvas -->
-    <canvas id="festivalCanvas" class="festival-canvas" aria-hidden="true"></canvas>
+    <canvas
+      id="festivalCanvas"
+      class="festival-canvas"
+      aria-hidden="true"
+    ></canvas>
 
     <!-- ═══════════════ NAVBAR ═══════════════ -->
     <header id="mainHeader">
-      <div class="diwali-toran-border" id="diwaliToranBorder" aria-hidden="true"></div>
+      <div
+        class="diwali-toran-border"
+        id="diwaliToranBorder"
+        aria-hidden="true"
+      ></div>
       <nav class="container">
         <div class="nav-brand-wrap">
           <div class="nav-diya-left" id="navDiyaLeft" aria-hidden="true"></div>
           <a href="/" class="nav-logo">
-            <img src="/assets/apple-touch-icon.png" alt="PDFMaster" width="38" height="38" />
+            <img
+              src="/assets/apple-touch-icon.png"
+              alt="PDFMaster"
+              width="38"
+              height="38"
+            />
             <span class="logo-text">PDF<span>Master</span></span>
           </a>
-          <div class="nav-diwali-pill" id="navDiwaliPill" aria-label="Happy Diwali">
-            <span class="diwali-badge-diya">🪔</span>
-            <span class="diwali-badge-text"><span class="badge-prefix">Shubh </span>Deepawali</span>
+          <div
+            class="nav-diwali-pill"
+            id="navDiwaliPill"
+            aria-label="Happy Diwali"
+          >
+            <!-- <span class="diwali-badge-diya">🪔</span>
+            <span class="diwali-badge-text"
+              ><span class="badge-prefix">Shubh </span>Deepawali</span
+            > -->
           </div>
         </div>
 
         <div class="nav-right">
-          <div class="nav-cracker-slot" id="navCrackerSlot" aria-hidden="true"></div>
+          <div
+            class="nav-cracker-slot"
+            id="navCrackerSlot"
+            aria-hidden="true"
+          ></div>
           <div class="nav-diya-slot" id="navDiyaSlot" aria-hidden="true"></div>
           <button
             type="button"
@@ -324,12 +362,21 @@
             title="Restore Saved Redaction Session"
             aria-label="Restore Saved Redaction Session"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
               <path d="M3 3v5h5" />
               <path d="M12 7v5l4 2" />
             </svg>
-            <span class="recovery-badge" id="recoveryBadge" style="display: none"></span>
+            <span
+              class="recovery-badge"
+              id="recoveryBadge"
+              style="display: none"
+            ></span>
           </button>
 
           <button
@@ -338,7 +385,12 @@
             id="themeToggle"
             aria-label="Toggle Light/Dark Mode"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
               <line x1="12" y1="21" x2="12" y2="23" />
@@ -370,7 +422,12 @@
     <aside class="side-menu" id="sideMenu" aria-label="Page Navigation">
       <div class="side-menu-header">
         <span class="side-menu-title">Redact PDF</span>
-        <button type="button" class="side-close" id="sideClose" aria-label="Close Menu">
+        <button
+          type="button"
+          class="side-close"
+          id="sideClose"
+          aria-label="Close Menu"
+        >
           &times;
         </button>
       </div>
@@ -397,7 +454,14 @@
           </div>
 
           <div class="hero-badge">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
             Zero-Upload Permanent Redaction · Runs 100% On-Device
@@ -405,49 +469,94 @@
 
           <h1>Redact <span>PDF</span> Permanently in Your Browser</h1>
           <p class="hero-sub">
-            Erase sensitive names, Aadhaar/PAN IDs, bank details, emails, and confidential sections for good. Underlying text and metadata are permanently removed — not covered with a reversible box.
+            Erase sensitive names, Aadhaar/PAN IDs, bank details, emails, and
+            confidential sections for good. Underlying text and metadata are
+            permanently removed — not covered with a reversible box.
           </p>
 
           <div class="trust-pills">
             <span class="trust-pill">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
                 <polyline points="20 6 9 17 4 12" />
               </svg>
-              Destructive Pixel Burn (0 Text Left)
+              Destructive Pixel Burn
             </span>
             <span class="trust-pill">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
                 <polyline points="20 6 9 17 4 12" />
               </svg>
               Offline PII Auto-Scan
             </span>
-            <span class="trust-pill">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <!-- <span class="trust-pill">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
                 <polyline points="20 6 9 17 4 12" />
               </svg>
               Low-RAM Streaming Engine
-            </span>
+            </span> -->
           </div>
 
           <!-- Recovery Banner -->
-          <div class="recovery-banner" id="recoveryBanner" style="display: none">
+          <div
+            class="recovery-banner"
+            id="recoveryBanner"
+            style="display: none"
+          >
             <div class="recovery-banner-info">
               <div class="recovery-banner-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
                   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                   <path d="M3 3v5h5" />
                 </svg>
               </div>
               <div class="recovery-banner-text">
                 <h4>Unsaved Redaction Session Found</h4>
-                <p id="recoveryFileName">Restore your previous document and redaction marks?</p>
+                <p id="recoveryFileName">
+                  Restore your previous document and redaction marks?
+                </p>
               </div>
             </div>
             <div class="recovery-banner-actions">
-              <button type="button" class="btn-recovery-restore" id="restoreRecoveryBtn">
+              <button
+                type="button"
+                class="btn-recovery-restore"
+                id="restoreRecoveryBtn"
+              >
                 Restore Session
               </button>
-              <button type="button" class="btn-recovery-dismiss" id="dismissRecoveryBtn" aria-label="Dismiss">
+              <button
+                type="button"
+                class="btn-recovery-dismiss"
+                id="dismissRecoveryBtn"
+                aria-label="Dismiss"
+              >
                 &times;
               </button>
             </div>
@@ -462,7 +571,14 @@
               class="sr-only"
             />
             <div class="upload-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <rect x="3" y="4" width="18" height="16" rx="2" />
                 <line x1="7" y1="9" x2="17" y2="9" />
                 <rect x="7" y="12" width="10" height="4" fill="currentColor" />
@@ -470,10 +586,18 @@
             </div>
             <h2 class="upload-title">Drop your PDF here, or choose a file</h2>
             <p class="upload-desc">
-              Supports multi-page contracts, ID scans, invoices, and password-locked PDFs.
+              Supports multi-page contracts, ID scans, invoices, and
+              password-locked PDFs.
             </p>
             <button type="button" class="btn-primary" id="browseBtn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+              >
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="17 8 12 3 7 8" />
                 <line x1="12" y1="3" x2="12" y2="15" />
@@ -500,34 +624,101 @@
           </div>
 
           <div class="toolbar-group">
-            <button type="button" class="tool-btn tool-btn-icon tool-btn-danger" id="clearMarksBtn" title="Clear all marks" aria-label="Clear all marks">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <button
+              type="button"
+              class="tool-btn tool-btn-icon tool-btn-danger"
+              id="clearMarksBtn"
+              title="Clear all marks"
+              aria-label="Clear all marks"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
                 <polyline points="3 6 5 6 21 6" />
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                <path
+                  d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                />
                 <line x1="10" y1="11" x2="10" y2="17" />
                 <line x1="14" y1="11" x2="14" y2="17" />
               </svg>
             </button>
-            <button type="button" class="tool-btn tool-btn-icon" id="undoBtn" disabled title="Undo (Ctrl+Z)" aria-label="Undo">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <button
+              type="button"
+              class="tool-btn tool-btn-icon"
+              id="undoBtn"
+              disabled
+              title="Undo (Ctrl+Z)"
+              aria-label="Undo"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M3 7v6h6" />
                 <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
               </svg>
             </button>
-            <button type="button" class="tool-btn tool-btn-icon" id="redoBtn" disabled title="Redo (Ctrl+Y)" aria-label="Redo">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <button
+              type="button"
+              class="tool-btn tool-btn-icon"
+              id="redoBtn"
+              disabled
+              title="Redo (Ctrl+Y)"
+              aria-label="Redo"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M21 7v6h-6" />
                 <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13" />
               </svg>
             </button>
             <span class="tool-divider"></span>
-            <button type="button" class="tool-btn active" data-tool-mode="box" title="Draw rectangle redaction">
+            <button
+              type="button"
+              class="tool-btn active"
+              data-tool-mode="box"
+              title="Draw rectangle redaction"
+            >
               Draw Box
             </button>
-            <button type="button" class="tool-btn" data-tool-mode="text" title="Click or drag over text to snap redaction">
+            <button
+              type="button"
+              class="tool-btn"
+              data-tool-mode="text"
+              title="Click or drag over text to snap redaction"
+            >
               Select Text
             </button>
-            <button type="button" class="tool-btn" id="previewSolidBtn" title="Toggle solid opaque preview">
+            <button
+              type="button"
+              class="tool-btn"
+              id="previewSolidBtn"
+              title="Toggle solid opaque preview"
+            >
               Solid Preview
             </button>
           </div>
@@ -537,23 +728,66 @@
           <!-- Main Stage -->
           <div class="studio-stage-wrap">
             <div class="stage-topbar">
-              <span id="pageDimsInfo" style="color: var(--text-3); font-family: var(--font-mono); font-size: 0.78rem">—</span>
+              <span
+                id="pageDimsInfo"
+                style="
+                  color: var(--text-3);
+                  font-family: var(--font-mono);
+                  font-size: 0.78rem;
+                "
+                >—</span
+              >
               <div class="toolbar-group zoom-group">
-                <button type="button" class="tool-btn" id="zoomOutBtn" aria-label="Zoom Out">&minus;</button>
+                <button
+                  type="button"
+                  class="tool-btn"
+                  id="zoomOutBtn"
+                  aria-label="Zoom Out"
+                >
+                  &minus;
+                </button>
                 <span class="zoom-readout" id="zoomReadout">100%</span>
-                <button type="button" class="tool-btn" id="zoomInBtn" aria-label="Zoom In">+</button>
+                <button
+                  type="button"
+                  class="tool-btn"
+                  id="zoomInBtn"
+                  aria-label="Zoom In"
+                >
+                  +
+                </button>
               </div>
               <div class="page-pager">
-                <button type="button" class="tool-btn" id="prevPageBtn" disabled>&lsaquo; Prev</button>
-                <span id="pageIndicator" style="font-weight: 700">Page 1 / 1</span>
-                <button type="button" class="tool-btn" id="nextPageBtn" disabled>Next &rsaquo;</button>
+                <button
+                  type="button"
+                  class="tool-btn"
+                  id="prevPageBtn"
+                  disabled
+                >
+                  &lsaquo; Prev
+                </button>
+                <span id="pageIndicator" style="font-weight: 700"
+                  >Page 1 / 1</span
+                >
+                <button
+                  type="button"
+                  class="tool-btn"
+                  id="nextPageBtn"
+                  disabled
+                >
+                  Next &rsaquo;
+                </button>
               </div>
             </div>
 
             <div class="stage-statusbar">
-              <span>Tip: Drag to draw redactions. Use <strong>Arrow keys</strong> to nudge, <strong>Del</strong> to remove.</span>
+              <span
+                >Tip: Drag to draw redactions. Use
+                <strong>Arrow keys</strong> to nudge, <strong>Del</strong> to
+                remove.</span
+              >
               <span class="scanned-warning" id="scannedWarning">
-                Photo / scanned page — use Auto-Find or Select Text to scan text, or draw boxes
+                Photo / scanned page — use Auto-Find or Select Text to scan
+                text, or draw boxes
               </span>
             </div>
 
@@ -572,7 +806,8 @@
                 Pages <span class="tab-count" id="sidebarPageCount">0</span>
               </button>
               <button type="button" class="sidebar-tab" data-tab="find">
-                Auto-Find <span class="tab-count" id="matchesCountBadge">0</span>
+                Auto-Find
+                <span class="tab-count" id="matchesCountBadge">0</span>
               </button>
               <button type="button" class="sidebar-tab" data-tab="marks">
                 Marks <span class="tab-count" id="marksTabCount">0</span>
@@ -611,19 +846,49 @@
               <div class="panel-section">
                 <span class="panel-label">Offline PII Auto-Detectors</span>
                 <div class="pii-grid">
-                  <button type="button" class="pii-chip active" data-pii="email">Email</button>
-                  <button type="button" class="pii-chip active" data-pii="phone">Phone</button>
-                  <button type="button" class="pii-chip" data-pii="aadhaar">Aadhaar</button>
-                  <button type="button" class="pii-chip" data-pii="pan">PAN Card</button>
-                  <button type="button" class="pii-chip" data-pii="card">Card</button>
-                  <button type="button" class="pii-chip" data-pii="ipv4">IPv4</button>
+                  <button
+                    type="button"
+                    class="pii-chip active"
+                    data-pii="email"
+                  >
+                    Email
+                  </button>
+                  <button
+                    type="button"
+                    class="pii-chip active"
+                    data-pii="phone"
+                  >
+                    Phone
+                  </button>
+                  <button type="button" class="pii-chip" data-pii="aadhaar">
+                    Aadhaar
+                  </button>
+                  <button type="button" class="pii-chip" data-pii="pan">
+                    PAN Card
+                  </button>
+                  <button type="button" class="pii-chip" data-pii="card">
+                    Card
+                  </button>
+                  <button type="button" class="pii-chip" data-pii="ipv4">
+                    IPv4
+                  </button>
                 </div>
 
                 <div class="mini-actions" style="margin-top: 4px">
-                  <button type="button" class="btn-primary" id="runScanBtn" style="flex: 1; padding: 9px 12px; font-size: 0.84rem">
+                  <button
+                    type="button"
+                    class="btn-primary"
+                    id="runScanBtn"
+                    style="flex: 1; padding: 9px 12px; font-size: 0.84rem"
+                  >
                     Scan Document
                   </button>
-                  <button type="button" class="btn-secondary" id="cancelScanBtn" style="display: none; padding: 9px 10px; font-size: 0.82rem">
+                  <button
+                    type="button"
+                    class="btn-secondary"
+                    id="cancelScanBtn"
+                    style="display: none; padding: 9px 10px; font-size: 0.82rem"
+                  >
                     Stop
                   </button>
                 </div>
@@ -631,20 +896,32 @@
               </div>
 
               <div class="mini-actions">
-                <button type="button" class="mini-btn mini-btn-primary" id="applyAllMatchesBtn" disabled style="width: 100%; padding: 7px 10px">
+                <button
+                  type="button"
+                  class="mini-btn mini-btn-primary"
+                  id="applyAllMatchesBtn"
+                  disabled
+                  style="width: 100%; padding: 7px 10px"
+                >
                   Mark All Matches for Redaction
                 </button>
               </div>
 
               <div class="matches-list" id="matchesList">
-                <p class="empty-note">Run a keyword search or PII scan above to review matches before redacting.</p>
+                <p class="empty-note">
+                  Run a keyword search or PII scan above to review matches
+                  before redacting.
+                </p>
               </div>
             </div>
 
             <!-- Marks List Pane -->
             <div class="sidebar-pane" id="pane-marks">
               <div class="marks-list" id="marksList">
-                <p class="empty-note">No redactions marked yet. Draw a box on the PDF or run Auto-Find PII.</p>
+                <p class="empty-note">
+                  No redactions marked yet. Draw a box on the PDF or run
+                  Auto-Find PII.
+                </p>
               </div>
             </div>
 
@@ -654,10 +931,34 @@
                 <div class="field-group">
                   <label>Box Color</label>
                   <div class="color-swatches">
-                    <button type="button" class="color-swatch active" data-color="#000000" style="background: #000000" aria-label="Black"></button>
-                    <button type="button" class="color-swatch" data-color="#ffffff" style="background: #ffffff" aria-label="White"></button>
-                    <button type="button" class="color-swatch" data-color="#1e293b" style="background: #1e293b" aria-label="Slate"></button>
-                    <button type="button" class="color-swatch" data-color="#b91c1c" style="background: #b91c1c" aria-label="Red"></button>
+                    <button
+                      type="button"
+                      class="color-swatch active"
+                      data-color="#000000"
+                      style="background: #000000"
+                      aria-label="Black"
+                    ></button>
+                    <button
+                      type="button"
+                      class="color-swatch"
+                      data-color="#ffffff"
+                      style="background: #ffffff"
+                      aria-label="White"
+                    ></button>
+                    <button
+                      type="button"
+                      class="color-swatch"
+                      data-color="#1e293b"
+                      style="background: #1e293b"
+                      aria-label="Slate"
+                    ></button>
+                    <button
+                      type="button"
+                      class="color-swatch"
+                      data-color="#b91c1c"
+                      style="background: #b91c1c"
+                      aria-label="Red"
+                    ></button>
                   </div>
                 </div>
 
@@ -682,7 +983,13 @@
                 Strip metadata (Author, Title, Dates, XMP)
               </label>
 
-              <button type="button" class="btn-primary" id="exportPdfBtn" disabled style="width: 100%">
+              <button
+                type="button"
+                class="btn-primary"
+                id="exportPdfBtn"
+                disabled
+                style="width: 100%"
+              >
                 Apply &amp; Download Redacted PDF
               </button>
             </div>
@@ -696,23 +1003,38 @@
           <div class="sec-head">
             <span class="sec-badge">3 Simple Steps</span>
             <h2>How Permanent PDF Redaction Works</h2>
-            <p>Erase sensitive info cleanly in your browser without sending your unredacted document to any server.</p>
+            <p>
+              Erase sensitive info cleanly in your browser without sending your
+              unredacted document to any server.
+            </p>
           </div>
           <div class="steps-grid">
             <article class="info-card">
               <div class="step-num">1</div>
               <h3>Stream Your PDF Locally</h3>
-              <p>Open any PDF directly from your device. PDFMaster uses local <code>blob:</code> byte-range streaming so large documents load smoothly even on low-RAM laptops or phones.</p>
+              <p>
+                Open any PDF directly from your device. PDFMaster uses local
+                <code>blob:</code> byte-range streaming so large documents load
+                smoothly even on low-RAM laptops or phones.
+              </p>
             </article>
             <article class="info-card">
               <div class="step-num">2</div>
               <h3>Mark Boxes, Text, or PII</h3>
-              <p>Draw boxes manually, snap tightly onto text lines in Select Text mode, or run offline PII Auto-Find for emails, phones, Aadhaar, PAN, and card numbers.</p>
+              <p>
+                Draw boxes manually, snap tightly onto text lines in Select Text
+                mode, or run offline PII Auto-Find for emails, phones, Aadhaar,
+                PAN, and card numbers.
+              </p>
             </article>
             <article class="info-card">
               <div class="step-num">3</div>
               <h3>Burn Pixels &amp; Verify Output</h3>
-              <p>Redacted pages are rasterized, burned with opaque fills, stripped of hidden text and XMP metadata, and automatically checked for zero leftover text tokens.</p>
+              <p>
+                Redacted pages are rasterized, burned with opaque fills,
+                stripped of hidden text and XMP metadata, and automatically
+                checked for zero leftover text tokens.
+              </p>
             </article>
           </div>
         </div>
@@ -724,32 +1046,61 @@
           <div class="sec-head">
             <span class="sec-badge">Architecture</span>
             <h2>Engineered for Security &amp; Low-End Hardware</h2>
-            <p>Built from the ground up to prevent common PDF redaction leaks while staying smooth on 2GB RAM devices.</p>
+            <p>
+              Built from the ground up to prevent common PDF redaction leaks
+              while staying smooth on 2GB RAM devices.
+            </p>
           </div>
           <div class="features-grid">
             <article class="info-card">
               <h3>True Pixel Destruction</h3>
-              <p>Drawing a plain black shape over PDF text leaves selectable text underneath. PDFMaster replaces redacted pages with freshly rebuilt pages containing zero original text operators or link annotations.</p>
+              <p>
+                Drawing a plain black shape over PDF text leaves selectable text
+                underneath. PDFMaster replaces redacted pages with freshly
+                rebuilt pages containing zero original text operators or link
+                annotations.
+              </p>
             </article>
             <article class="info-card">
               <h3>Hybrid Vector Preservation</h3>
-              <p>Unredacted pages on standard PDFs are copied verbatim in vector format via <code>pdf-lib</code>, preserving sharp fonts and small file sizes while only flattening modified pages.</p>
+              <p>
+                Unredacted pages on standard PDFs are copied verbatim in vector
+                format via <code>pdf-lib</code>, preserving sharp fonts and
+                small file sizes while only flattening modified pages.
+              </p>
             </article>
             <article class="info-card">
               <h3>Adaptive Memory Guard</h3>
-              <p>Automatically profiles your device RAM to bound offscreen canvas dimensions, stream exported page blobs through IndexedDB, and flush worker caches between pages.</p>
+              <p>
+                Automatically profiles your device RAM to bound offscreen canvas
+                dimensions, stream exported page blobs through IndexedDB, and
+                flush worker caches between pages.
+              </p>
             </article>
             <article class="info-card">
               <h3>1-Click Multi-Page Repeat</h3>
-              <p>Need to hide a recurring header, footer, logo, or account ID in the same spot across 40 pages? Mark one box and click <strong>All Pages</strong> inside its floating bar.</p>
+              <p>
+                Need to hide a recurring header, footer, logo, or account ID in
+                the same spot across 40 pages? Mark one box and click
+                <strong>All Pages</strong> inside its floating bar.
+              </p>
             </article>
             <article class="info-card">
               <h3>Solid Final Preview</h3>
-              <p>Work with translucent dashed overlays so you can inspect text underneath while adjusting edges, then toggle <strong>Solid Preview</strong> to proofread the final output before downloading.</p>
+              <p>
+                Work with translucent dashed overlays so you can inspect text
+                underneath while adjusting edges, then toggle
+                <strong>Solid Preview</strong> to proofread the final output
+                before downloading.
+              </p>
             </article>
             <article class="info-card">
               <h3>Metadata &amp; XMP Removal</h3>
-              <p>Optional metadata sanitization strips hidden Author, Title, Subject, Keywords, timestamps, and XMP streams so no private trail survives in document properties.</p>
+              <p>
+                Optional metadata sanitization strips hidden Author, Title,
+                Subject, Keywords, timestamps, and XMP streams so no private
+                trail survives in document properties.
+              </p>
             </article>
           </div>
         </div>
@@ -761,7 +1112,10 @@
           <div class="sec-head">
             <span class="sec-badge">Security Comparison</span>
             <h2>PDFMaster Permanent Redact vs. Alternatives</h2>
-            <p>Why true client-side destruction matters when handling sensitive identity cards, contracts, and bank statements.</p>
+            <p>
+              Why true client-side destruction matters when handling sensitive
+              identity cards, contracts, and bank statements.
+            </p>
           </div>
           <div class="comparison-card">
             <div class="comparison-wrap">
@@ -777,31 +1131,59 @@
                 <tbody>
                   <tr>
                     <td><strong>Files stay on your device</strong></td>
-                    <td class="highlight-col"><span class="check-pill">&#10003; 100% Local Browser</span></td>
+                    <td class="highlight-col">
+                      <span class="check-pill"
+                        >&#10003; 100% Local Browser</span
+                      >
+                    </td>
                     <td>Depends on app</td>
-                    <td><span class="cross-pill">&#10005; Uploaded to Server</span></td>
+                    <td>
+                      <span class="cross-pill"
+                        >&#10005; Uploaded to Server</span
+                      >
+                    </td>
                   </tr>
                   <tr>
-                    <td><strong>Removes underlying text &amp; Ctrl+F</strong></td>
-                    <td class="highlight-col"><span class="check-pill">&#10003; Eradicated</span></td>
-                    <td><span class="cross-pill">&#10005; Text Still Copyable</span></td>
+                    <td>
+                      <strong>Removes underlying text &amp; Ctrl+F</strong>
+                    </td>
+                    <td class="highlight-col">
+                      <span class="check-pill">&#10003; Eradicated</span>
+                    </td>
+                    <td>
+                      <span class="cross-pill"
+                        >&#10005; Text Still Copyable</span
+                      >
+                    </td>
                     <td>Depends on service</td>
                   </tr>
                   <tr>
-                    <td><strong>Strips hidden links &amp; XMP metadata</strong></td>
-                    <td class="highlight-col"><span class="check-pill">&#10003; Yes (Rebuilt Pages)</span></td>
-                    <td><span class="cross-pill">&#10005; Often Retained</span></td>
+                    <td>
+                      <strong>Strips hidden links &amp; XMP metadata</strong>
+                    </td>
+                    <td class="highlight-col">
+                      <span class="check-pill"
+                        >&#10003; Yes (Rebuilt Pages)</span
+                      >
+                    </td>
+                    <td>
+                      <span class="cross-pill">&#10005; Often Retained</span>
+                    </td>
                     <td>Varies</td>
                   </tr>
                   <tr>
                     <td><strong>Keeps untouched pages as vector</strong></td>
-                    <td class="highlight-col"><span class="check-pill">&#10003; Hybrid Mode</span></td>
+                    <td class="highlight-col">
+                      <span class="check-pill">&#10003; Hybrid Mode</span>
+                    </td>
                     <td>Yes</td>
                     <td>Often flattens all pages</td>
                   </tr>
                   <tr>
                     <td><strong>Post-export text token check</strong></td>
-                    <td class="highlight-col"><span class="check-pill">&#10003; Automatic Audit</span></td>
+                    <td class="highlight-col">
+                      <span class="check-pill">&#10003; Automatic Audit</span>
+                    </td>
                     <td><span class="cross-pill">&#10005; None</span></td>
                     <td><span class="cross-pill">&#10005; None</span></td>
                   </tr>
@@ -818,54 +1200,103 @@
           <div class="sec-head">
             <span class="sec-badge">FAQ</span>
             <h2>Frequently Asked Questions</h2>
-            <p>Everything you should know about permanent redaction, text verification, and scanned documents.</p>
+            <p>
+              Everything you should know about permanent redaction, text
+              verification, and scanned documents.
+            </p>
           </div>
           <div class="faq-list">
-            <div class="faq-item open">
-              <button type="button" class="faq-q" aria-expanded="true">
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false">
                 Does PDFMaster truly delete redacted text or just cover it up?
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
               </button>
               <div class="faq-a">
-                PDFMaster permanently destroys redacted regions on every redacted page. Redacted pages are rendered onto an HTML5 canvas, burned with solid opaque fills, and embedded into brand-new clean pages containing zero text operators, form fields, or clickable annotations—then verified automatically with PDF.js.
+                PDFMaster permanently destroys redacted regions on every
+                redacted page. Redacted pages are rendered onto an HTML5 canvas,
+                burned with solid opaque fills, and embedded into brand-new
+                clean pages containing zero text operators, form fields, or
+                clickable annotations—then verified automatically with PDF.js.
               </div>
             </div>
 
             <div class="faq-item">
               <button type="button" class="faq-q" aria-expanded="false">
                 Is my unredacted document ever uploaded to a server?
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
               </button>
               <div class="faq-a">
-                Never. Rendering, PII regex scanning, pixel redaction, and PDF assembly all run 100% inside your local browser using client-side JavaScript (<code>PDF.js</code> and <code>pdf-lib</code>). Not a single byte of your unredacted document leaves your computer or phone.
+                Never. Rendering, PII regex scanning, pixel redaction, and PDF
+                assembly all run 100% inside your local browser using
+                client-side JavaScript (<code>PDF.js</code> and
+                <code>pdf-lib</code>). Not a single byte of your unredacted
+                document leaves your computer or phone.
               </div>
             </div>
 
             <div class="faq-item">
               <button type="button" class="faq-q" aria-expanded="false">
                 Why did Auto-Find say my PDF is a scanned image?
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
               </button>
               <div class="faq-a">
-                PDFs created by camera scanners or image exports contain pixels instead of selectable text characters, so regex/text search cannot read them directly. You can draw manual redaction boxes right over any part of the scan—or run our <a href="/ocr-pdf" style="color: var(--accent); text-decoration: underline">OCR PDF tool</a> first if you want searchable text.
+                PDFs created by camera scanners or image exports contain pixels
+                instead of selectable text characters, we process it to make it searchable but if the text is not much clear then You can draw manual redaction boxes
+                right over any part of the scan.
               </div>
             </div>
 
             <div class="faq-item">
               <button type="button" class="faq-q" aria-expanded="false">
                 Can I use Redact PDF on a password-protected document?
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
               </button>
               <div class="faq-a">
-                Yes. If your PDF requires an open password, PDFMaster prompts for your passphrase locally inside the browser, unlocks the document in memory, and lets you redact it cleanly. Need to re-lock the redacted copy afterward? Use our <a href="/protect-pdf" style="color: var(--accent); text-decoration: underline">Protect PDF tool</a>.
+                Yes. If your PDF requires an open password, PDFMaster prompts
+                for your passphrase locally inside the browser, unlocks the
+                document in memory, and lets you redact it cleanly. Need to
+                re-lock the redacted copy afterward? Use our
+                <a
+                  href="/protect-pdf"
+                  style="color: var(--accent); text-decoration: underline"
+                  >Protect PDF tool</a
+                >.
               </div>
             </div>
           </div>
@@ -882,15 +1313,24 @@
           <div class="related-grid">
             <a href="/pdf-metadata" class="related-card">
               <h3>PDF Metadata Remover</h3>
-              <p>Inspect and strip Author, Title, software tags, and embedded XMP fields locally.</p>
+              <p>
+                Inspect and strip Author, Title, software tags, and embedded XMP
+                fields locally.
+              </p>
             </a>
             <a href="/protect-pdf" class="related-card">
               <h3>Protect PDF (AES-256)</h3>
-              <p>Lock your redacted PDF with strong AES-256 password encryption and permission blocks.</p>
+              <p>
+                Lock your redacted PDF with strong AES-256 password encryption
+                and permission blocks.
+              </p>
             </a>
             <a href="/ocr-pdf" class="related-card">
               <h3>OCR PDF</h3>
-              <p>Add a searchable text layer to scanned PDFs locally before searching or archiving.</p>
+              <p>
+                Add a searchable text layer to scanned PDFs locally before
+                searching or archiving.
+              </p>
             </a>
           </div>
         </div>
@@ -902,23 +1342,33 @@
       <div class="container">
         <div class="footer__grid">
           <div class="footer__brand">
-            <a href="/" class="footer__logo">
-              <img src="/assets/apple-touch-icon.png" alt="PDFMaster" width="32" height="32" />
-              <span>PDF<span>Master</span></span>
+            <a href="/" class="nav-logo">
+              <img
+                src="/assets/apple-touch-icon.png"
+                alt="PDFMaster"
+                width="36"
+                height="36"
+              />
+              <span class="logo-text">PDF<span>Master</span></span>
             </a>
             <p>
-              Free, private, client-side PDF &amp; image tools. Zero server
+              Free, private, client-side PDF tools. Zero server
               uploads. Your data never leaves your device.
             </p>
             <div class="footer__socials">
               <a
-                href="https://github.com/happy2539/pdfmaster.co.in/"
+                href="https://github.com/happy2539/pdfmaster.co.in"
                 class="footer__social-link"
                 target="_blank"
                 rel="noopener"
                 aria-label="GitHub"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
                   <path
                     d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
                   />
@@ -937,7 +1387,9 @@
                   <li><a href="/pdf-reorder">PDF Reorder</a></li>
                   <li><a href="/rotate-pdf">Rotate PDF</a></li>
                   <li><a href="/delete-pdf-pages">Delete PDF Pages</a></li>
-                  <li><a href="/insert-blank-page-pdf">Insert Blank Page</a></li>
+                  <li>
+                    <a href="/insert-blank-page-pdf">Insert Blank Page</a>
+                  </li>
                 </ul>
               </li>
               <li class="footer__cat-group">
@@ -978,7 +1430,11 @@
               <li><a href="/blog">Blog</a></li>
               <li><a href="/faq">FAQ</a></li>
               <li><a href="/about">About Us</a></li>
-              <li><a href="/happy-gupta-founder-of-pdfmaster">About Happy Gupta</a></li>
+              <li>
+                <a href="/happy-gupta-founder-of-pdfmaster"
+                  >About Happy Gupta</a
+                >
+              </li>
               <li><a href="/#tools">All Tools</a></li>
             </ul>
           </div>
@@ -1001,11 +1457,18 @@
     </footer>
 
     <!-- Password Modal (for encrypted PDFs) -->
-    <div class="modal-backdrop" id="passwordModal" role="dialog" aria-modal="true" aria-labelledby="pwdModalTitle">
+    <div
+      class="modal-backdrop"
+      id="passwordModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pwdModalTitle"
+    >
       <div class="modal-card">
         <h3 class="modal-title" id="pwdModalTitle">Password-Protected PDF</h3>
         <p class="modal-sub">
-          Enter the document password to unlock and redact it locally in your browser.
+          Enter the document password to unlock and redact it locally in your
+          browser.
         </p>
         <form id="passwordForm">
           <input
@@ -1015,10 +1478,23 @@
             placeholder="Enter PDF password…"
             required
           />
-          <p id="passwordErrorMsg" style="color: var(--danger-red); font-size: 0.82rem; margin-top: 6px"></p>
+          <p
+            id="passwordErrorMsg"
+            style="
+              color: var(--danger-red);
+              font-size: 0.82rem;
+              margin-top: 6px;
+            "
+          ></p>
           <div class="modal-actions">
-            <button type="button" class="btn-secondary" id="passwordCancelBtn">Cancel</button>
-            <button type="submit" class="btn-primary" style="padding: 10px 18px; font-size: 0.9rem">
+            <button type="button" class="btn-secondary" id="passwordCancelBtn">
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="btn-primary"
+              style="padding: 10px 18px; font-size: 0.9rem"
+            >
               Unlock Locally
             </button>
           </div>
@@ -1031,7 +1507,9 @@
       <div class="loading-modal-card">
         <div class="loading-spinner"></div>
         <div class="loading-modal-title" id="loadingTitle">Processing PDF…</div>
-        <div class="loading-modal-sub" id="loadingSub">Working locally in your browser…</div>
+        <div class="loading-modal-sub" id="loadingSub">
+          Working locally in your browser…
+        </div>
         <div class="loading-progress-bar">
           <div class="progress-fill" id="loadingProgressFill"></div>
         </div>
@@ -1040,8 +1518,20 @@
     </div>
 
     <!-- Back to Top & Toast -->
-    <button type="button" class="back-top" id="backTop" aria-label="Back to top">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+    <button
+      type="button"
+      class="back-top"
+      id="backTop"
+      aria-label="Back to top"
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+      >
         <polyline points="18 15 12 9 6 15" />
       </svg>
     </button>
