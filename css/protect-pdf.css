@@ -2254,3 +2254,31 @@ button {
   background: var(--surface-2);
   color: var(--text-3);
 }
+
+/* Anchor scroll offset, inline links & seamless related-tools block */
+#tool,
+#how-to,
+#security,
+#features,
+#comparison,
+#faqs,
+#related-tools {
+  scroll-margin-top: calc(var(--nav-h) + 20px);
+}
+
+.info-section p a,
+.tech-list a,
+.faq-a a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.related-block.rt-section {
+  background: transparent;
+  padding: 0;
+  --rt-surface: var(--surface);
+  --rt-text: var(--text);
+  --rt-text-muted: var(--text-2);
+  --rt-border: var(--border);
+}
