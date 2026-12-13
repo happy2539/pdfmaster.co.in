@@ -1652,9 +1652,6 @@ ul {
   letter-spacing: 0.06em;
   margin-bottom: 14px;
 }
-.footer__col ul li {
-  margin-bottom: 8px;
-}
 .footer__col ul li a {
   font-size: 0.83rem;
   color: var(--text-3);
