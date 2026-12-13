@@ -1860,3 +1860,34 @@ ul {
   height: 14px;
   flex-shrink: 0;
 }
+
+/* Anchor scroll offset, inline links & contrasting section surfaces */
+#what-is-it,
+#features,
+#how-to-use,
+#benefits,
+#security,
+#faqs,
+#related-tools,
+#contact {
+  scroll-margin-top: calc(var(--nav-h) + 16px);
+}
+
+.section p a,
+.faq-a a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#faqs .faq-item {
+  background: var(--bg);
+}
+
+#related-tools.rt-section {
+  background: var(--bg);
+  --rt-surface: var(--surface);
+  --rt-text: var(--text);
+  --rt-text-muted: var(--text-2);
+  --rt-border: var(--border);
+}
