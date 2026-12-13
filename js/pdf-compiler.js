@@ -50,9 +50,7 @@ try {
   if (!userToggled && isFestActive && (fest.initialThemeMode === "dark" || fest.initialThemeMode === "light")) {
     initialTheme = fest.initialThemeMode;
   } else {
-    initialTheme =
-      localStorage.getItem("pdfmaster-theme") ||
-      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    initialTheme = localStorage.getItem("pdfmaster-theme") || "light";
   }
 } catch (_) {
   initialTheme = localStorage.getItem("pdfmaster-theme") || "light";
@@ -66,6 +64,7 @@ btn?.addEventListener("click", () => {
   const next = current === "dark" ? "light" : "dark";
   applyTheme(next);
 });
+
 /* ═══════════════════════════════════════════════════
    HAMBURGER SIDE MENU & OPTIONS TOGGLE
 ═══════════════════════════════════════════════════ */

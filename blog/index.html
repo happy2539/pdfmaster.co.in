@@ -41,20 +41,25 @@
       name="twitter:image"
       content="https://pdfmaster.co.in/assets/og-blog.png"
     />
-    <link
-      rel="icon"
-      href="/assets/favicon.ico"
-      type="image/x-icon"
-    />
-    <link
-      rel="apple-touch-icon"
-      href="/assets/apple-touch-icon.png"
-    />
+    <link rel="icon" href="/assets/favicon.ico" type="image/x-icon" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 
     <!-- Performance -->
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
     <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+
+    <!-- Instant Theme Loader Script -->
+    <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("pdfmaster-theme") || "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
 
     <script type="application/ld+json">
       {
@@ -216,11 +221,7 @@
 
     <nav class="navbar" role="navigation" aria-label="Main navigation">
       <div class="nav-inner">
-        <a
-          href="/"
-          class="nav-logo"
-          aria-label="PDFMaster Home"
-        >
+        <a href="/" class="nav-logo" aria-label="PDFMaster Home">
           <img
             src="/assets/apple-touch-icon.png"
             alt="PDFMaster"
@@ -527,10 +528,14 @@
     <main class="main" id="main">
       <section id="sec-tools" aria-labelledby="tools-heading">
         <div class="sec-hdr rev">
-          <h2 class="sec-title" id="tools-heading">Tutorials &amp; In-Depth Guides</h2>
+          <h2 class="sec-title" id="tools-heading">
+            Tutorials &amp; In-Depth Guides
+          </h2>
         </div>
         <p class="sec-desc rev">
-          Practical step-by-step tutorials, technical deep-dives, and document privacy guides written by our engineering team. All tools operate 100% in your browser with complete privacy.
+          Practical step-by-step tutorials, technical deep-dives, and document
+          privacy guides written by our engineering team. All tools operate 100%
+          in your browser with complete privacy.
         </p>
 
         <div class="tool-grid">
@@ -538,7 +543,14 @@
           <article class="tool-card rev">
             <div class="tc-banner">
               <div class="tc-icon-wrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
                   <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                   <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                 </svg>
@@ -554,12 +566,16 @@
                 </svg>
               </div>
               <p class="tc-desc">
-                Learn how PDFMaster's 21+ tools run 100% locally in your browser with zero uploads, backed by TLS 1.3 and hybrid Post-Quantum key exchange (X25519MLKEM768).
+                Learn how PDFMaster's 21+ tools run 100% locally in your browser
+                with zero uploads, backed by TLS 1.3 and hybrid Post-Quantum key
+                exchange (X25519MLKEM768).
               </p>
 
               <div class="tc-footer">
                 <span class="tc-count">3 min read</span>
-                <a href="/blog/how-pdfmaster-keeps-your-documents-private" class="tc-cta"
+                <a
+                  href="/blog/how-pdfmaster-keeps-your-documents-private"
+                  class="tc-cta"
                   >Read Guide
                   <svg viewBox="0 0 24 24">
                     <line x1="5" y1="12" x2="19" y2="12" />
@@ -573,7 +589,14 @@
           <article class="tool-card rev">
             <div class="tc-banner teal">
               <div class="tc-icon-wrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                   <path d="M9 12l2 2 4-4" />
                 </svg>
@@ -589,12 +612,16 @@
                 </svg>
               </div>
               <p class="tc-desc">
-                Learn why zero-upload browser PDF tools beat traditional cloud PDF sites on privacy, AI data scraping safety, speed, offline PWA reliability, and zero limits.
+                Learn why zero-upload browser PDF tools beat traditional cloud
+                PDF sites on privacy, AI data scraping safety, speed, offline
+                PWA reliability, and zero limits.
               </p>
 
               <div class="tc-footer">
                 <span class="tc-count">9 min read</span>
-                <a href="/blog/on-device-pdf-tools-vs-cloud-pdf-sites" class="tc-cta"
+                <a
+                  href="/blog/on-device-pdf-tools-vs-cloud-pdf-sites"
+                  class="tc-cta"
                   >Read Guide
                   <svg viewBox="0 0 24 24">
                     <line x1="5" y1="12" x2="19" y2="12" />
@@ -608,8 +635,17 @@
           <article class="tool-card rev">
             <div class="tc-banner amber">
               <div class="tc-icon-wrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+                  />
                   <circle cx="12" cy="13" r="4" />
                 </svg>
               </div>
@@ -624,12 +660,16 @@
                 </svg>
               </div>
               <p class="tc-desc">
-                Learn how to convert PDFs into JPG, PNG, WebP, or BMP images online for free with HD DPI control, page ranges, and smart session recovery — 100% on your device.
+                Learn how to convert PDFs into JPG, PNG, WebP, or BMP images
+                online for free with HD DPI control, page ranges, and smart
+                session recovery — 100% on your device.
               </p>
 
               <div class="tc-footer">
                 <span class="tc-count">7 min read</span>
-                <a href="/blog/how-to-convert-pdf-to-image-online-free" class="tc-cta"
+                <a
+                  href="/blog/how-to-convert-pdf-to-image-online-free"
+                  class="tc-cta"
                   >Read Guide
                   <svg viewBox="0 0 24 24">
                     <line x1="5" y1="12" x2="19" y2="12" />
@@ -643,7 +683,14 @@
           <article class="tool-card rev">
             <div class="tc-banner">
               <div class="tc-icon-wrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 </svg>
               </div>
@@ -658,12 +705,16 @@
                 </svg>
               </div>
               <p class="tc-desc">
-                Learn how to add text or photo watermarks to your PDF online for free. Adjust size, opacity, angle, page range, and positioning with live preview — 100% in your browser.
+                Learn how to add text or photo watermarks to your PDF online for
+                free. Adjust size, opacity, angle, page range, and positioning
+                with live preview — 100% in your browser.
               </p>
 
               <div class="tc-footer">
                 <span class="tc-count">5 min read</span>
-                <a href="/blog/how-to-add-watermark-to-pdf-online-free" class="tc-cta"
+                <a
+                  href="/blog/how-to-add-watermark-to-pdf-online-free"
+                  class="tc-cta"
                   >Read Guide
                   <svg viewBox="0 0 24 24">
                     <line x1="5" y1="12" x2="19" y2="12" />
@@ -693,7 +744,9 @@
                 </svg>
               </div>
               <p class="tc-desc">
-                Step-by-step tutorial on converting photos, screenshots, and camera snaps into professional PDFs on iPhone &amp; Android without uploading.
+                Step-by-step tutorial on converting photos, screenshots, and
+                camera snaps into professional PDFs on iPhone &amp; Android
+                without uploading.
               </p>
 
               <div class="tc-footer">
@@ -713,7 +766,9 @@
             <div class="tc-banner green">
               <div class="tc-icon-wrap">
                 <svg viewBox="0 0 24 24">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path
+                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                  />
                   <polyline points="14 2 14 8 20 8" />
                   <line x1="16" y1="13" x2="8" y2="13" />
                   <line x1="16" y1="17" x2="8" y2="17" />
@@ -731,12 +786,15 @@
                 </svg>
               </div>
               <p class="tc-desc">
-                How to digitize, clean up, and export handwritten study notes into clean, compliant PDFs for school and university portals.
+                How to digitize, clean up, and export handwritten study notes
+                into clean, compliant PDFs for school and university portals.
               </p>
 
               <div class="tc-footer">
                 <span class="tc-count">8 min read</span>
-                <a href="/blog/convert-handwritten-notes-to-pdf-for-submission" class="tc-cta"
+                <a
+                  href="/blog/convert-handwritten-notes-to-pdf-for-submission"
+                  class="tc-cta"
                   >Read Guide
                   <svg viewBox="0 0 24 24">
                     <line x1="5" y1="12" x2="19" y2="12" />
@@ -767,7 +825,8 @@
                 </svg>
               </div>
               <p class="tc-desc">
-                Master converting PDF documents into razor-sharp JPG and PNG images with optimal DPI, compression, and lossless rendering.
+                Master converting PDF documents into razor-sharp JPG and PNG
+                images with optimal DPI, compression, and lossless rendering.
               </p>
 
               <div class="tc-footer">
@@ -802,7 +861,8 @@
                 </svg>
               </div>
               <p class="tc-desc">
-                Master document privacy. Learn how to inspect hidden metadata, wipe author data, and share PDFs securely without leaks.
+                Master document privacy. Learn how to inspect hidden metadata,
+                wipe author data, and share PDFs securely without leaks.
               </p>
 
               <div class="tc-footer">
@@ -880,7 +940,9 @@
                   <li><a href="/pdf-reorder">PDF Reorder</a></li>
                   <li><a href="/rotate-pdf">Rotate PDF</a></li>
                   <li><a href="/delete-pdf-pages">Delete PDF Pages</a></li>
-                  <li><a href="/insert-blank-page-pdf">Insert Blank Page</a></li>
+                  <li>
+                    <a href="/insert-blank-page-pdf">Insert Blank Page</a>
+                  </li>
                 </ul>
               </li>
               <li class="footer__cat-group">
