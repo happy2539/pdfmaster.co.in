@@ -2,7 +2,7 @@
 :root {
   --primary: #e63946;
   --primary-dark: #c1121f;
-  --primary-light: #ff6b7a;
+  --primary-light: #c1121f;
   --accent: #f4a261;
   --bg: #f5f6fa;
   --bg-card: #ffffff;
@@ -33,7 +33,7 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0c0e13;
+  --bg: #111110;
   --bg-card: #13161f;
   --bg-nav: rgba(12, 14, 19, 0.96);
   --text: #edf0f8;
