@@ -74,6 +74,21 @@
 
     <meta name="google-adsense-account" content="ca-pub-9223989888558332" />
 
+    <!-- Instant Theme Loader Script -->
+    <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (prefersDark ? 'dark' : 'light');
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
       {

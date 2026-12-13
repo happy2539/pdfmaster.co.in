@@ -70,6 +70,21 @@
     <link rel="stylesheet" href="/css/festival-theme.css" />
     <link rel="stylesheet" href="/css/related-tools.css" />
 
+    <!-- Instant Theme Loader Script -->
+    <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (prefersDark ? 'dark' : 'light');
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  
     <!-- Synchronous zero-CLS festival theme loader -->
     <script>
       (function() {
