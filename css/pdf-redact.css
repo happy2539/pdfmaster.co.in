@@ -479,9 +479,11 @@ header nav {
   flex-shrink: 0;
 }
 
+.recovery-banner-text .recovery-banner-title,
 .recovery-banner-text h4 {
   font-family: var(--font-heading);
   font-size: 0.94rem;
+  font-weight: 700;
   margin-bottom: 2px;
 }
 

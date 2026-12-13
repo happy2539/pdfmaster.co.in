@@ -8,7 +8,7 @@
     <title>Redact PDF Online Free – Permanent Redaction | PDFMaster</title>
     <meta
       name="description"
-      content="Permanently redact sensitive text, IDs, emails, and regions from PDF files free in your browser. Zero uploads, offline PII auto-scan, and metadata cleanup."
+      content="Permanently redact sensitive text, IDs, emails, and regions from PDF files free in your browser. Zero uploads, client-side PII auto-scan, and metadata cleanup."
     />
     <meta
       name="keywords"
@@ -168,12 +168,33 @@
             "mainEntity": {
               "@id": "https://pdfmaster.co.in/pdf-redact#software"
             },
+            "breadcrumb": {
+              "@id": "https://pdfmaster.co.in/pdf-redact#breadcrumb"
+            },
             "primaryImageOfPage": {
               "@type": "ImageObject",
               "url": "https://pdfmaster.co.in/assets/og-image/pdf-redact.png",
               "width": 1200,
               "height": 630
             }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://pdfmaster.co.in/pdf-redact#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://pdfmaster.co.in/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Redact PDF",
+                "item": "https://pdfmaster.co.in/pdf-redact"
+              }
+            ]
           },
           {
             "@type": "SoftwareApplication",
@@ -200,9 +221,10 @@
             },
             "featureList": [
               "True Permanent Redaction (Removes Underlying Text & Annotations)",
-              "Hybrid Export: Preserves Untouched Pages as Vector PDFs",
-              "Offline PII Auto-Scan (Emails, Phones, Aadhaar, PAN, Cards, IPv4)",
-              "Click & Drag Text Snap Selection or Freehand Area Boxes",
+              "Hybrid Export: Preserves Untouched Pages as Vector PDFs on Standard PDFs",
+              "Client-Side Text Search, Regex & PII Auto-Scan (Emails, Phones, Aadhaar, PAN, Cards, IPv4)",
+              "Scanned-Image OCR Text Recognition with Manual Draw-Box Fallback",
+              "Click & Drag Select Text Mode, 4 Box Colors & Optional Custom Stamp Text",
               "Apply Redaction Box Across All Pages in One Click",
               "Document Metadata & XMP Stream Sanitization",
               "Post-Export Verification Audit",
@@ -223,7 +245,7 @@
                 "@type": "HowToStep",
                 "position": 2,
                 "name": "Mark areas or run Auto-Find PII",
-                "text": "Draw redaction boxes over sensitive areas, drag across text lines in Select Text mode, or run offline Search and PII detection for emails, phone numbers, Aadhaar, PAN, or card numbers."
+                "text": "Draw redaction boxes over sensitive areas, drag across text lines in Select Text mode, or run client-side Search and PII detection for emails, phone numbers, Aadhaar, PAN, card numbers, or IPv4 addresses."
               },
               {
                 "@type": "HowToStep",
@@ -238,18 +260,18 @@
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "Does PDFMaster truly delete redacted text or just place a black box on top?",
+                "name": "Does PDFMaster truly delete redacted text or just cover it up?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "PDFMaster permanently deletes redacted content on redacted pages. Instead of drawing a reversible rectangle over live text, redacted pages are rendered onto an HTML5 canvas, burned with opaque redaction fills, and rebuilt onto clean blank PDF pages containing zero text streams, hidden layers, or link annotations."
+                  "text": "PDFMaster permanently destroys redacted regions on every redacted page. Redacted pages are rendered onto an HTML5 canvas, burned with solid opaque fills, and embedded as PNG images onto brand-new clean pages containing zero text operators, form fields, or clickable annotations—then verified automatically with PDF.js."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Are unredacted documents uploaded to a server during redaction or PII scanning?",
+                "name": "Is my unredacted document ever uploaded to a server?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. Your original unredacted PDF, search terms, PII matches, and exported document never leave your browser. All PDF.js rendering, regex detection, and pdf-lib assembly execute 100% locally in client-side JavaScript."
+                  "text": "Never. Rendering, PII regex scanning, scanned-page OCR, pixel redaction, and PDF assembly all run inside your local browser using client-side JavaScript (PDF.js, pdf-lib, and Tesseract.js). Not a single byte of your unredacted document leaves your computer or phone."
                 }
               },
               {
@@ -257,15 +279,23 @@
                 "name": "What happens to pages I did not redact?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "On unencrypted PDFs, PDFMaster uses hybrid processing: pages with zero redaction marks are copied directly in vector format so selectable text and crisp fonts remain untouched, while only redacted pages are permanently flattened."
+                  "text": "On standard unencrypted PDFs, PDFMaster uses hybrid processing: pages with zero redaction marks are copied directly in vector format via pdf-lib, so selectable text and crisp fonts remain untouched while only redacted pages are flattened. When a PDF is password-unlocked, all pages are rebuilt cleanly to ensure no encrypted original content carries over."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Can Auto-Find PII search scanned image PDFs?",
+                "name": "Can Auto-Find and Select Text read scanned image PDFs?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes, PDFMaster can scan the text from the scanned image that contain texts and it also work on PDFs that contain an embedded text layer. If a page is a flat camera scan with no selectable text, PDFMaster warns you automatically so you can draw redaction boxes manually or run OCR PDF first."
+                  "text": "Yes. When a PDF contains embedded photos or scanned image pages, PDFMaster detects those image regions and runs client-side English OCR (Tesseract.js) in your browser when you scan or switch to Select Text mode. Note that OCR language assets are fetched from CDN on first use, so if you are offline without cached OCR files or a scan is blurry, you can always draw manual redaction boxes over any area in Draw Box mode."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use Redact PDF on a password-protected document?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. If your PDF requires an open password, PDFMaster prompts for your passphrase locally inside the browser, unlocks the document in memory, and lets you redact it cleanly. To re-lock the redacted copy with a password afterward, use our Protect PDF tool."
                 }
               }
             ]
@@ -341,12 +371,7 @@
             class="nav-diwali-pill"
             id="navDiwaliPill"
             aria-label="Happy Diwali"
-          >
-            <!-- <span class="diwali-badge-diya">🪔</span>
-            <span class="diwali-badge-text"
-              ><span class="badge-prefix">Shubh </span>Deepawali</span
-            > -->
-          </div>
+          ></div>
         </div>
 
         <div class="nav-right">
@@ -500,21 +525,8 @@
               >
                 <polyline points="20 6 9 17 4 12" />
               </svg>
-              Offline PII Auto-Scan
+              Client-Side PII Auto-Scan
             </span>
-            <!-- <span class="trust-pill">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-              Low-RAM Streaming Engine
-            </span> -->
           </div>
 
           <!-- Recovery Banner -->
@@ -538,7 +550,9 @@
                 </svg>
               </div>
               <div class="recovery-banner-text">
-                <h4>Unsaved Redaction Session Found</h4>
+                <div class="recovery-banner-title">
+                  Unsaved Redaction Session Found
+                </div>
                 <p id="recoveryFileName">
                   Restore your previous document and redaction marks?
                 </p>
@@ -1224,9 +1238,10 @@
               <div class="faq-a">
                 PDFMaster permanently destroys redacted regions on every
                 redacted page. Redacted pages are rendered onto an HTML5 canvas,
-                burned with solid opaque fills, and embedded into brand-new
-                clean pages containing zero text operators, form fields, or
-                clickable annotations—then verified automatically with PDF.js.
+                burned with solid opaque fills, and embedded as PNG images onto
+                brand-new clean pages containing zero text operators, form
+                fields, or clickable annotations—then verified automatically with
+                <code>PDF.js</code>.
               </div>
             </div>
 
@@ -1245,17 +1260,18 @@
                 </svg>
               </button>
               <div class="faq-a">
-                Never. Rendering, PII regex scanning, pixel redaction, and PDF
-                assembly all run 100% inside your local browser using
-                client-side JavaScript (<code>PDF.js</code> and
-                <code>pdf-lib</code>). Not a single byte of your unredacted
-                document leaves your computer or phone.
+                Never. Rendering, PII regex scanning, scanned-page OCR, pixel
+                redaction, and PDF assembly all run inside your local browser
+                using client-side JavaScript (<code>PDF.js</code>,
+                <code>pdf-lib</code>, and <code>Tesseract.js</code>). Not a
+                single byte of your unredacted document leaves your computer or
+                phone.
               </div>
             </div>
 
             <div class="faq-item">
               <button type="button" class="faq-q" aria-expanded="false">
-                Why did Auto-Find say my PDF is a scanned image?
+                What happens to pages I did not redact?
                 <svg
                   width="18"
                   height="18"
@@ -1268,9 +1284,38 @@
                 </svg>
               </button>
               <div class="faq-a">
-                PDFs created by camera scanners or image exports contain pixels
-                instead of selectable text characters, we process it to make it searchable but if the text is not much clear then You can draw manual redaction boxes
-                right over any part of the scan.
+                On standard unencrypted PDFs, PDFMaster uses hybrid processing:
+                pages with zero redaction marks are copied directly in vector
+                format via <code>pdf-lib</code>, so selectable text and crisp
+                fonts remain untouched while only redacted pages are flattened.
+                When a PDF is password-unlocked, all pages are rebuilt cleanly
+                to ensure no encrypted original content carries over.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false">
+                Can Auto-Find and Select Text read scanned image PDFs?
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <div class="faq-a">
+                Yes. When a PDF contains embedded photos or scanned image pages,
+                PDFMaster detects those image regions and runs client-side
+                English OCR (<code>Tesseract.js</code>) in your browser when you
+                scan or switch to <strong>Select Text</strong> mode. Note that
+                OCR language assets are fetched from CDN on first use, so if you
+                are offline without cached OCR files or a scan is blurry, you
+                can always draw manual redaction boxes over any area in
+                <strong>Draw Box</strong> mode.
               </div>
             </div>
 
@@ -1291,8 +1336,8 @@
               <div class="faq-a">
                 Yes. If your PDF requires an open password, PDFMaster prompts
                 for your passphrase locally inside the browser, unlocks the
-                document in memory, and lets you redact it cleanly. Need to
-                re-lock the redacted copy afterward? Use our
+                document in memory, and lets you redact it cleanly. To re-lock
+                the redacted copy with a password afterward, use our
                 <a
                   href="/protect-pdf"
                   style="color: var(--accent); text-decoration: underline"
@@ -1345,18 +1390,6 @@
           </svg>
         </div>
         <span class="rt-label">Compress PDF</span>
-      </a>
-
-      <a href="/pdf-redact" class="rt-link">
-        <div class="rt-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <path d="M14 2v6h6" />
-            <path d="M8 13h8" stroke-width="4" />
-            <path d="M8 18h5" />
-          </svg>
-        </div>
-        <span class="rt-label">PDF Redact</span>
       </a>
 
       <a href="/merge-pdf" class="rt-link">
@@ -1696,7 +1729,7 @@
         </div>
         <div class="footer__bottom">
           <p class="footer__copy">
-            &copy; 2026 <a href="/">PDFMaster All right reserved</a>
+            &copy; 2026 <a href="/">PDFMaster All rights reserved</a>
           </p>
         </div>
       </div>
@@ -1711,7 +1744,7 @@
       aria-labelledby="pwdModalTitle"
     >
       <div class="modal-card">
-        <h3 class="modal-title" id="pwdModalTitle">Password-Protected PDF</h3>
+        <div class="modal-title" id="pwdModalTitle">Password-Protected PDF</div>
         <p class="modal-sub">
           Enter the document password to unlock and redact it locally in your
           browser.
