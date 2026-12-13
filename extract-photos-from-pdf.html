@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en-US" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,7 +16,10 @@
       content="extract photos from pdf, extract images from pdf, pdf photo extractor, pdf image extractor, rip images from pdf, download photos from pdf, extract pictures from pdf, high resolution pdf photo extractor, save photos from pdf without software, extract jpg from pdf, client side pdf image extractor, no upload pdf extractor"
     />
 
-    <meta name="robots" content="index, follow" />
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
     <meta name="author" content="PDFMaster" />
     <meta name="theme-color" content="#e8372a" />
 
@@ -38,13 +41,23 @@
     />
     <meta property="og:url" content="https://pdfmaster.co.in/extract-photos-from-pdf" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="PDFMaster" />
     <meta
       property="og:image"
-      content="https://pdfmaster.co.in/assets/apple-touch-icon.png"
+      content="https://pdfmaster.co.in/assets/og-image/extract-photos-from-pdf.png"
     />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
+    <meta
+      property="og:image:secure_url"
+      content="https://pdfmaster.co.in/assets/og-image/extract-photos-from-pdf.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="PDFMaster Extract Photos from PDF lossless client-side extractor"
+    />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -58,7 +71,11 @@
     />
     <meta
       name="twitter:image"
-      content="https://pdfmaster.co.in/assets/apple-touch-icon.png"
+      content="https://pdfmaster.co.in/assets/og-image/extract-photos-from-pdf.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="PDFMaster Extract Photos from PDF lossless client-side extractor"
     />
 
     <!-- Performance -->
@@ -88,47 +105,75 @@
         "@graph": [
           {
             "@type": "WebPage",
-            "@id": "https://pdfmaster.co.in/extract-photos-from-pdf",
+            "@id": "https://pdfmaster.co.in/extract-photos-from-pdf#webpage",
             "url": "https://pdfmaster.co.in/extract-photos-from-pdf",
             "name": "Extract Photos from PDF Online Free | PDFMaster",
+            "inLanguage": "en-US",
             "description": "Extract photos and images from PDF online for free in original quality. Lossless JPEG & PNG stream extraction, page ranges, and ZIP export. 100% private.",
             "isPartOf": {
               "@type": "WebSite",
               "@id": "https://pdfmaster.co.in/#website",
-              "url": "https://pdfmaster.co.in",
+              "url": "https://pdfmaster.co.in/",
               "name": "PDFMaster",
               "description": "Free, Private, Client-Side PDF & Image Tools"
             },
+            "mainEntity": {
+              "@id": "https://pdfmaster.co.in/extract-photos-from-pdf#software"
+            },
             "breadcrumb": {
-              "@type": "BreadcrumbList",
-              "itemListElement": [
-                {
-                  "@type": "ListItem",
-                  "position": 1,
-                  "name": "Home",
-                  "item": "https://pdfmaster.co.in/"
-                },
-                {
-                  "@type": "ListItem",
-                  "position": 2,
-                  "name": "Extract Photos from PDF",
-                  "item": "https://pdfmaster.co.in/extract-photos-from-pdf"
-                }
-              ]
+              "@id": "https://pdfmaster.co.in/extract-photos-from-pdf#breadcrumb"
+            },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://pdfmaster.co.in/assets/og-image/extract-photos-from-pdf.png",
+              "width": 1200,
+              "height": 630
             }
           },
           {
+            "@type": "BreadcrumbList",
+            "@id": "https://pdfmaster.co.in/extract-photos-from-pdf#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://pdfmaster.co.in/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Extract Photos from PDF",
+                "item": "https://pdfmaster.co.in/extract-photos-from-pdf"
+              }
+            ]
+          },
+          {
             "@type": "SoftwareApplication",
-            "name": "PDF Photo & Image Extractor",
-            "applicationCategory": "MultimediaApplication, UtilitiesApplication",
-            "operatingSystem": "Any",
-            "browserRequirements": "Requires JavaScript. Requires HTML5.",
+            "@id": "https://pdfmaster.co.in/extract-photos-from-pdf#software",
+            "name": "PDFMaster Extract Photos from PDF",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "All",
+            "browserRequirements": "Requires JavaScript. Requires HTML5 Canvas.",
+            "isAccessibleForFree": true,
             "url": "https://pdfmaster.co.in/extract-photos-from-pdf",
+            "image": "https://pdfmaster.co.in/assets/og-image/extract-photos-from-pdf.png",
+            "screenshot": "https://pdfmaster.co.in/assets/og-image/extract-photos-from-pdf.png",
             "description": "Free online browser tool to extract embedded photos, illustrations, and raster graphics from PDF documents in original resolution without recompression. Includes dual-engine lossless extraction, custom page range selection, transparent PNG alpha preservation, smart duplicate filtering, and batch ZIP download.",
             "offers": {
               "@type": "Offer",
               "price": "0",
-              "priceCurrency": "USD"
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "PDFMaster",
+              "url": "https://pdfmaster.co.in/",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://pdfmaster.co.in/assets/apple-touch-icon.png"
+              }
             },
             "featureList": [
               "Dual-Engine Extraction: Direct Lossless Raw JPEG Stream Engine + PDF.js Comprehensive Object Engine",
@@ -147,6 +192,8 @@
           {
             "@type": "HowTo",
             "name": "How to Extract Photos and Images from a PDF",
+            "inLanguage": "en-US",
+            "url": "https://pdfmaster.co.in/extract-photos-from-pdf#how-to",
             "description": "Step-by-step guide to extracting high-resolution embedded photos from any PDF document for free using PDFMaster.",
             "step": [
               {
@@ -528,6 +575,21 @@
             </svg>
           </span>
           Why PDFMaster
+        </a>
+        <a href="#security">
+          <span class="nav-icon">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </span>
+          Security &amp; Privacy
         </a>
         <a href="#faqs">
           <span class="nav-icon">
@@ -1263,6 +1325,51 @@
       </div>
     </section>
 
+    <!-- ════════════════════════ FILE SECURITY SECTION ════════════════════════ -->
+    <section class="howto-section" id="security" style="border-bottom: 1px solid var(--border)">
+      <div class="container">
+        <div class="section-badge">Security Architecture</div>
+        <h2 class="section-title">How Your Files &amp; Photos Stay 100% Private</h2>
+        <p class="section-desc">
+          PDFMaster extracts embedded images strictly inside your browser sandbox—zero uploads, zero cloud queues, and automatic memory cleanup.
+        </p>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-number">01</div>
+            <h3>Zero-Upload Local Parsing</h3>
+            <p>
+              Both raw stream extraction and <code>PDF.js</code> object decoding run locally inside your browser tab. Not a single byte of your PDF or extracted images leaves your device.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-number">02</div>
+            <h3>On-Device SHA-256 Hashing</h3>
+            <p>
+              Duplicate logo and watermark detection uses your browser's Web Crypto API (<code>crypto.subtle.digest</code>) to hash image bytes locally—with zero remote indexing or asset logging.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-number">03</div>
+            <h3>Private IndexedDB Recovery</h3>
+            <p>
+              Your active PDF and extracted session cache locally in browser-sandboxed <code>IndexedDB</code> storage so you can recover work offline—and clear it anytime with one click.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-number">04</div>
+            <h3>Immediate Canvas Disposal</h3>
+            <p>
+              After encoding each PNG/JPEG Blob, offscreen canvases are immediately reset (<code>width = 0</code>) and temporary Object URLs are revoked via <code>URL.revokeObjectURL()</code>. Need to re-lock sensitive PDFs later? Use <a href="/protect-pdf" style="color: var(--accent); text-decoration: underline">Protect PDF</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ════════════════════════ FAQ SECTION ════════════════════════ -->
     <section class="faq-section" id="faqs">
       <div class="container">
@@ -1316,7 +1423,7 @@
             </summary>
             <div class="faq-a">
               <p>
-                Our <strong>PDF to Photo</strong> tool converts full PDF pages into document page images (including text paragraphs, headings, page numbers, and margins). Our <strong>Photo from PDF Extractor</strong> tool extracts the individual standalone photos, graphics, and illustrations embedded inside the file at their maximum native resolution, excluding page margins and body text.
+                Our <a href="/pdf-to-photo" style="color: var(--accent); text-decoration: underline"><strong>PDF to Photo</strong></a> tool converts full PDF pages into document page images (including text paragraphs, headings, page numbers, and margins). Our <strong>Photo from PDF Extractor</strong> tool extracts the individual standalone photos, graphics, and illustrations embedded inside the file at their maximum native resolution, excluding page margins and body text.
               </p>
             </div>
           </details>
@@ -1604,19 +1711,6 @@
           </svg>
         </div>
         <span class="rt-label">Unlock PDF</span>
-      </a>
-
-      <a href="/extract-photos-from-pdf" class="rt-link">
-        <div class="rt-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" />
-            <circle cx="8.5" cy="8.5" r="1.5" />
-            <path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
-            <path d="M16 3h5v5" />
-            <path d="M21 3l-7 7" />
-          </svg>
-        </div>
-        <span class="rt-label">Extract Photos from PDF</span>
       </a>
 
       <a href="/pdf-reorder" class="rt-link">
