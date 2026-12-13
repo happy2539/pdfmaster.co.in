@@ -65,11 +65,12 @@
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
     <!-- Fonts -->
-    <link href="assets/fonts/fonts.css" rel="stylesheet" />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/pdf-compiler.css" />
-    <link rel="stylesheet" href="css/festival-theme.css" />
+    <link rel="stylesheet" href="/css/pdf-compiler.css" />
+    <link rel="stylesheet" href="/css/festival-theme.css" />
+    <link rel="stylesheet" href="/css/related-tools.css" />
 
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -82,9 +83,9 @@
     <script src="assets/vendor/pdf-lib.min.js" defer></script>
     <script src="assets/vendor/Sortable.min.js" defer></script>
 
-    <!-- Synchronous zero-CLS festival theme loader -->
+    <!-- Synchronous zero-CLS theme & festival loader -->
     <script>
-      (function() {
+      (function () {
         try {
           var t = localStorage.getItem("pdfmaster_festival_theme");
           if (t) {
@@ -99,7 +100,6 @@
               var e = new Date(p.endDate).getTime();
               if (!isNaN(e) && e < now) schedActive = false;
             }
-
             if (schedActive) {
               document.documentElement.setAttribute("data-festival", p.theme);
               var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
@@ -111,17 +111,26 @@
               document.documentElement.removeAttribute("data-festival");
             }
           }
-        } catch(e) {}
-        var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
-        document.documentElement.setAttribute("data-theme", savedTheme);
+          var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
       })();
     </script>
-
     <!-- Google Tag Manager (Activity-Only) -->
     <script>
       (function () {
         var gtmLoaded = false;
-        var evts = ["mousemove", "mousedown", "touchstart", "keydown", "scroll", "wheel", "click"];
+        var evts = [
+          "mousemove",
+          "mousedown",
+          "touchstart",
+          "keydown",
+          "scroll",
+          "wheel",
+          "click",
+        ];
         function loadGTM() {
           if (gtmLoaded) return;
           gtmLoaded = true;
@@ -279,18 +288,31 @@
     <!-- End Google Tag Manager (noscript) -->
 
     <!-- Cascading Falling Sparkles Canvas Layer -->
-    <canvas id="festivalCanvas" class="festival-canvas" aria-hidden="true"></canvas>
+    <canvas
+      id="festivalCanvas"
+      class="festival-canvas"
+      aria-hidden="true"
+    ></canvas>
 
     <!-- ═══════════════ NAVBAR ═══════════════ -->
     <header>
       <!-- Shimmering Diwali Toran Garland Border along bottom of Navbar -->
-      <div class="diwali-toran-border" id="diwaliToranBorder" aria-hidden="true"></div>
+      <div
+        class="diwali-toran-border"
+        id="diwaliToranBorder"
+        aria-hidden="true"
+      ></div>
 
       <nav class="container">
         <!-- Brand Wrap: Left Diya + Logo + Diwali Pill -->
         <div class="nav-brand-wrap">
           <!-- Animated Dancing Diya on Left Side of Navbar -->
-          <div class="nav-diya-left" id="navDiyaLeft" aria-hidden="true" title="Happy Diwali"></div>
+          <div
+            class="nav-diya-left"
+            id="navDiyaLeft"
+            aria-hidden="true"
+            title="Happy Diwali"
+          ></div>
 
           <a href="/" class="nav-logo" aria-label="PDFMaster Home">
             <img
@@ -303,18 +325,34 @@
           </a>
 
           <!-- In-Nav Diwali Festive Badge -->
-          <div class="nav-diwali-pill" id="navDiwaliPill" aria-label="Happy Diwali">
+          <div
+            class="nav-diwali-pill"
+            id="navDiwaliPill"
+            aria-label="Happy Diwali"
+          >
             <span class="diwali-badge-diya">🪔</span>
-            <span class="diwali-badge-text"><span class="badge-prefix">Shubh </span>Deepawali</span>
+            <span class="diwali-badge-text"
+              ><span class="badge-prefix">Shubh </span>Deepawali</span
+            >
           </div>
         </div>
 
         <div class="nav-right">
           <!-- Animated Diwali Sparkler (Anar Sparkler Fountain) with shooting sparks -->
-          <div class="nav-cracker-slot" id="navCrackerSlot" aria-hidden="true" title="Diwali Sparkler Fountain ✨ Click to burst sparks!"></div>
+          <div
+            class="nav-cracker-slot"
+            id="navCrackerSlot"
+            aria-hidden="true"
+            title="Diwali Sparkler Fountain ✨ Click to burst sparks!"
+          ></div>
 
           <!-- Animated Standing Diya on Right Side of Navbar -->
-          <div class="nav-diya-slot" id="navDiyaSlot" aria-hidden="true" title="Happy Diwali"></div>
+          <div
+            class="nav-diya-slot"
+            id="navDiyaSlot"
+            aria-hidden="true"
+            title="Happy Diwali"
+          ></div>
 
           <button
             type="button"
@@ -421,7 +459,11 @@
     <div class="side-menu" id="sideMenu">
       <div class="side-menu-head">
         <span class="side-menu-title">Navigate</span>
-        <button class="close-btn" id="closeMenuBtn" aria-label="Close navigation menu">
+        <button
+          class="close-btn"
+          id="closeMenuBtn"
+          aria-label="Close navigation menu"
+        >
           <svg
             class="lucide lucide-x"
             xmlns="http://www.w3.org/2000/svg"
@@ -440,20 +482,231 @@
         </button>
       </div>
       <nav class="side-nav">
-        <a href="/"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Home</a>
-        <a href="/#tools"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>All Tools</a>
-        <a href="/#features"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>Features</a>
-        <a href="/about"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>About</a>
-        <a href="/contact"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>Contact</a>
-        <a href="/subscribe"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2" ry="2"/><line x1="4" y1="10" x2="12" y2="14"/><line x1="20" y1="10" x2="12" y2="14"/></svg></span>Subscribe</a>
+        <a href="/"
+          ><span class="nav-icon"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" /></svg></span
+          >Home</a
+        >
+        <a href="/#tools"
+          ><span class="nav-icon"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" /></svg></span
+          >All Tools</a
+        >
+        <a href="/#features"
+          ><span class="nav-icon"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polygon
+                points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"
+              /></svg></span
+          >Features</a
+        >
+        <a href="/about"
+          ><span class="nav-icon"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4" />
+              <path d="M12 8h.01" /></svg></span
+          >About</a
+        >
+        <a href="/contact"
+          ><span class="nav-icon"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect width="20" height="16" x="2" y="4" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg></span
+          >Contact</a
+        >
+        <a href="/subscribe"
+          ><span class="nav-icon"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="8" width="18" height="12" rx="2" ry="2" />
+              <line x1="4" y1="10" x2="12" y2="14" />
+              <line x1="20" y1="10" x2="12" y2="14" /></svg></span
+          >Subscribe</a
+        >
 
         <div class="side-nav-heading">On This Page</div>
-        <a href="#what-is-it"><span class="nav-icon"><svg class="lucide lucide-lightbulb" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>What is it?</a>
-        <a href="#features"><span class="nav-icon"><svg class="lucide lucide-zap" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>Features</a>
-        <a href="#how-to-use"><span class="nav-icon"><svg class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>How to Use</a>
-        <a href="#benefits"><span class="nav-icon"><svg class="lucide lucide-award" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span>Benefits</a>
-        <a href="#faqs"><span class="nav-icon"><svg class="lucide lucide-help-circle" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>FAQs</a>
-        <a href="#related-tools"><span class="nav-icon"><svg class="lucide lucide-wrench" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>Related Tools</a>
+        <a href="#what-is-it"
+          ><span class="nav-icon"
+            ><svg
+              class="lucide lucide-lightbulb"
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"
+              />
+              <path d="M9 18h6" />
+              <path d="M10 22h4" /></svg></span
+          >What is it?</a
+        >
+        <a href="#features"
+          ><span class="nav-icon"
+            ><svg
+              class="lucide lucide-zap"
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polygon
+                points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"
+              /></svg></span
+          >Features</a
+        >
+        <a href="#how-to-use"
+          ><span class="nav-icon"
+            ><svg
+              class="lucide lucide-book-open"
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+              <path
+                d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"
+              /></svg></span
+          >How to Use</a
+        >
+        <a href="#benefits"
+          ><span class="nav-icon"
+            ><svg
+              class="lucide lucide-award"
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="8" r="6" />
+              <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" /></svg></span
+          >Benefits</a
+        >
+        <a href="#faqs"
+          ><span class="nav-icon"
+            ><svg
+              class="lucide lucide-help-circle"
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <path d="M12 17h.01" /></svg></span
+          >FAQs</a
+        >
+        <a href="#related-tools"
+          ><span class="nav-icon"
+            ><svg
+              class="lucide lucide-wrench"
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
+              /></svg></span
+          >Related Tools</a
+        >
       </nav>
     </div>
 
@@ -481,28 +734,90 @@
         </div>
         <h1>Merge PDF Online – <em>Free PDF Combiner</em></h1>
         <p>
-          Combine multiple PDF files into one clean document instantly.
-          Reorder files, select page ranges, and merge PDFs securely in your browser.
+          Combine multiple PDF files into one clean document instantly. Reorder
+          files, select page ranges, and merge PDFs securely in your browser.
         </p>
         <div class="tool-pills">
           <span class="tool-pill">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
             100% Private
           </span>
           <span class="tool-pill">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
             On-Device Processing
           </span>
           <span class="tool-pill">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /></svg>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
+              />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
             Unlimited Files
           </span>
           <span class="tool-pill">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
             Always Free
           </span>
           <span class="tool-pill">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></svg>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l4 2" />
+            </svg>
             Last File Recovery (IndexedDB)
           </span>
         </div>
@@ -515,19 +830,46 @@
         <div class="tool-card-head">
           <div class="card-title-group">
             <div class="card-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
-                <polyline points="14 2 14 8 20 8"/>
-                <path d="M12 11v6M9 14h6"/>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
+                />
+                <polyline points="14 2 14 8 20 8" />
+                <path d="M12 11v6M9 14h6" />
               </svg>
             </div>
-            <span>Merge PDF Workspace <span id="fileCountBadge" style="color: var(--text-muted); font-weight: 500; font-size: 0.85rem"></span></span>
+            <span
+              >Merge PDF Workspace
+              <span
+                id="fileCountBadge"
+                style="
+                  color: var(--text-muted);
+                  font-weight: 500;
+                  font-size: 0.85rem;
+                "
+              ></span
+            ></span>
           </div>
 
           <div class="sort-btns">
-            <button class="sort-btn" id="sortByName" type="button">Sort A–Z</button>
-            <button class="sort-btn" id="sortBySize" type="button">Sort by Size</button>
-            <button class="sort-btn" id="sortByPages" type="button">Sort by Pages</button>
+            <button class="sort-btn" id="sortByName" type="button">
+              Sort A–Z
+            </button>
+            <button class="sort-btn" id="sortBySize" type="button">
+              Sort by Size
+            </button>
+            <button class="sort-btn" id="sortByPages" type="button">
+              Sort by Pages
+            </button>
           </div>
         </div>
 
@@ -535,29 +877,66 @@
           <!-- Dropzone -->
           <div class="upload-area" id="uploadArea">
             <div class="upload-icon" aria-hidden="true">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="17 8 12 3 7 8"/>
-                <line x1="12" y1="3" x2="12" y2="15"/>
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
               </svg>
             </div>
-            <div class="upload-title">Drop PDF files here or click to browse</div>
-            <div class="upload-sub">Select multiple PDFs · Drag to reorder · 100% Client-side with IndexedDB Session Recovery</div>
+            <div class="upload-title">
+              Drop PDF files here or click to browse
+            </div>
+            <div class="upload-sub">
+              Select multiple PDFs · Drag to reorder · 100% Client-side with
+              IndexedDB Session Recovery
+            </div>
             <button class="upload-browse-btn" type="button" id="browseBtn">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <path d="M12 5v14M5 12h14"/>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <path d="M12 5v14M5 12h14" />
               </svg>
               Choose PDF Files
             </button>
-            <input type="file" id="fileInput" multiple accept=".pdf,application/pdf" />
+            <input
+              type="file"
+              id="fileInput"
+              multiple
+              accept=".pdf,application/pdf"
+            />
           </div>
 
           <!-- Duplicate Warning -->
           <div class="dup-warn" id="dupWarn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-              <line x1="12" x2="12" y1="9" y2="13"/>
-              <line x1="12" x2="12.01" y1="17" y2="17"/>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"
+              />
+              <line x1="12" x2="12" y1="9" y2="13" />
+              <line x1="12" x2="12.01" y1="17" y2="17" />
             </svg>
             <span id="dupWarnText">Duplicate file detected.</span>
           </div>
@@ -582,35 +961,77 @@
           <div id="fileListContainer">
             <div class="empty-state show" id="emptyState">
               <div class="es-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
-                  <polyline points="14 2 14 8 20 8"/>
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
+                  />
+                  <polyline points="14 2 14 8 20 8" />
                 </svg>
               </div>
-              <p>No PDF files added yet.<br />Upload two or more PDFs above to combine them.</p>
+              <p>
+                No PDF files added yet.<br />Upload two or more PDFs above to
+                combine them.
+              </p>
             </div>
           </div>
 
           <!-- Collapsible Options Accordion -->
           <div class="options-section" id="optionsSection">
-            <button type="button" class="options-toggle-btn" id="optionsToggleBtn">
+            <button
+              type="button"
+              class="options-toggle-btn"
+              id="optionsToggleBtn"
+            >
               <span class="opt-toggle-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-                  <circle cx="12" cy="12" r="3"/>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+                  />
+                  <circle cx="12" cy="12" r="3" />
                 </svg>
                 Advanced Options (Filename, Compression &amp; Metadata)
               </span>
-              <svg class="opt-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="6 9 12 15 18 9"/>
+              <svg
+                class="opt-arrow"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <polyline points="6 9 12 15 18 9" />
               </svg>
             </button>
 
             <div class="options-content">
-              <div class="options-grid" style="margin-bottom: 16px;">
+              <div class="options-grid" style="margin-bottom: 16px">
                 <div class="opt-group">
                   <label for="pdfName">Output Filename</label>
-                  <input type="text" id="pdfName" value="merged_document" placeholder="merged_document" />
+                  <input
+                    type="text"
+                    id="pdfName"
+                    value="merged_document"
+                    placeholder="merged_document"
+                  />
                 </div>
                 <div class="opt-group">
                   <label for="compressionLevel">Compression Level</label>
@@ -623,18 +1044,30 @@
               </div>
 
               <div class="opt-section-title">Document Metadata</div>
-              <div class="options-grid three-col" style="margin-bottom: 16px;">
+              <div class="options-grid three-col" style="margin-bottom: 16px">
                 <div class="opt-group">
                   <label for="metaTitle">Document Title</label>
-                  <input type="text" id="metaTitle" placeholder="e.g. Annual Report 2026" />
+                  <input
+                    type="text"
+                    id="metaTitle"
+                    placeholder="e.g. Annual Report 2026"
+                  />
                 </div>
                 <div class="opt-group">
                   <label for="metaAuthor">Author</label>
-                  <input type="text" id="metaAuthor" placeholder="e.g. John Doe" />
+                  <input
+                    type="text"
+                    id="metaAuthor"
+                    placeholder="e.g. John Doe"
+                  />
                 </div>
                 <div class="opt-group">
                   <label for="metaSubject">Subject</label>
-                  <input type="text" id="metaSubject" placeholder="e.g. Financial Statements" />
+                  <input
+                    type="text"
+                    id="metaSubject"
+                    placeholder="e.g. Financial Statements"
+                  />
                 </div>
               </div>
 
@@ -642,64 +1075,128 @@
               <div class="toggle-row">
                 <div class="toggle-row-info">
                   <strong>Insert blank page between documents</strong>
-                  <span>Adds a blank page separator between each merged PDF file</span>
+                  <span
+                    >Adds a blank page separator between each merged PDF
+                    file</span
+                  >
                 </div>
-                <button class="mini-toggle" id="toggleBlankPage" aria-label="Toggle blank page separator" type="button"></button>
+                <button
+                  class="mini-toggle"
+                  id="toggleBlankPage"
+                  aria-label="Toggle blank page separator"
+                  type="button"
+                ></button>
               </div>
               <div class="toggle-row">
                 <div class="toggle-row-info">
                   <strong>Add page numbers</strong>
-                  <span>Automatically number pages in the merged output document</span>
+                  <span
+                    >Automatically number pages in the merged output
+                    document</span
+                  >
                 </div>
-                <button class="mini-toggle" id="togglePageNumbers" aria-label="Toggle page numbers" type="button"></button>
+                <button
+                  class="mini-toggle"
+                  id="togglePageNumbers"
+                  aria-label="Toggle page numbers"
+                  type="button"
+                ></button>
               </div>
               <div class="toggle-row">
                 <div class="toggle-row-info">
                   <strong>Preserve bookmarks &amp; links</strong>
-                  <span>Keep existing document outline navigation and external links</span>
+                  <span
+                    >Keep existing document outline navigation and external
+                    links</span
+                  >
                 </div>
-                <button class="mini-toggle on" id="toggleBookmarks" aria-label="Toggle bookmark preservation" type="button"></button>
+                <button
+                  class="mini-toggle on"
+                  id="toggleBookmarks"
+                  aria-label="Toggle bookmark preservation"
+                  type="button"
+                ></button>
               </div>
             </div>
           </div>
 
-
-
           <!-- Action Buttons -->
           <div class="action-row" id="actionRow" style="display: none">
-            <button class="btn btn-ghost" id="clearAllBtn" disabled type="button">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="3 6 5 6 21 6"/>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                <path d="M10 11v6M14 11v6"/>
+            <button
+              class="btn btn-ghost"
+              id="clearAllBtn"
+              disabled
+              type="button"
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6M14 11v6" />
               </svg>
               Clear All
             </button>
             <button class="btn btn-secondary" id="addMoreBtn" type="button">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="12" y1="8" x2="12" y2="16"/>
-                <line x1="8" y1="12" x2="16" y2="12"/>
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="16" />
+                <line x1="8" y1="12" x2="16" y2="12" />
               </svg>
               Add More Files
             </button>
-            <button class="btn btn-primary" id="mergePdfBtn" disabled type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
+            <button
+              class="btn btn-primary"
+              id="mergePdfBtn"
+              disabled
+              type="button"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                />
+                <polyline points="14 2 14 8 20 8" />
               </svg>
               Merge &amp; Download PDF
             </button>
             <button
               class="btn btn-primary btn-download-ready"
               id="downloadReadyBtn"
-              style="display: none;"
+              style="display: none"
               type="button"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
               <span id="downloadReadyBtnText">Download PDF</span>
             </button>
@@ -728,53 +1225,113 @@
         <div class="feat-grid">
           <div class="feat-card">
             <div class="feat-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+                />
+                <path
+                  d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                />
               </svg>
             </div>
             <h3>Merge Multiple PDFs</h3>
-            <p>Combine any number of PDF files into a single document in the exact order you choose.</p>
+            <p>
+              Combine any number of PDF files into a single document in the
+              exact order you choose.
+            </p>
           </div>
           <div class="feat-card">
             <div class="feat-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
+                />
                 <polyline points="14 2 14 8 20 8" />
               </svg>
             </div>
             <h3>Selective Page Ranges</h3>
-            <p>Choose exactly which pages from each PDF to include — no need to pre-split your files.</p>
+            <p>
+              Choose exactly which pages from each PDF to include — no need to
+              pre-split your files.
+            </p>
           </div>
           <div class="feat-card">
             <div class="feat-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                />
               </svg>
             </div>
             <h3>Drag &amp; Reorder</h3>
-            <p>Simply drag and drop to rearrange the order of your uploaded PDF documents.</p>
+            <p>
+              Simply drag and drop to rearrange the order of your uploaded PDF
+              documents.
+            </p>
           </div>
           <div class="feat-card">
             <div class="feat-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42l-8.704-8.704z" />
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42l-8.704-8.704z"
+                />
                 <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
               </svg>
             </div>
             <h3>Metadata Editing</h3>
-            <p>Set the title, author, and subject of your merged PDF for professional document management.</p>
+            <p>
+              Set the title, author, and subject of your merged PDF for
+              professional document management.
+            </p>
           </div>
           <div class="feat-card">
             <div class="feat-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                 <path d="M3 3v5h5" />
                 <path d="M12 7v5l4 2" />
               </svg>
             </div>
             <h3>Last File Recovery</h3>
-            <p>Automatically saves your uploaded files and sequence to browser IndexedDB for instant 1-click restore.</p>
+            <p>
+              Automatically saves your uploaded files and sequence to browser
+              IndexedDB for instant 1-click restore.
+            </p>
           </div>
         </div>
       </section>
@@ -794,27 +1351,56 @@
         <div class="feat-grid">
           <div class="feat-card">
             <div class="feat-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
             </div>
             <h3>100% On-Device</h3>
-            <p>Every byte of your PDF stays on your device. Zero server uploads, zero data collection.</p>
+            <p>
+              Every byte of your PDF stays on your device. Zero server uploads,
+              zero data collection.
+            </p>
           </div>
           <div class="feat-card">
             <div class="feat-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
               </svg>
             </div>
             <h3>Lightning Fast</h3>
-            <p>Powered by pdf-lib running natively in your browser — no queue, no wait, instant output.</p>
+            <p>
+              Powered by pdf-lib running natively in your browser — no queue, no
+              wait, instant output.
+            </p>
           </div>
           <div class="feat-card">
             <div class="feat-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
+                />
                 <polyline points="14 2 14 8 20 8" />
                 <line x1="16" x2="8" y1="13" y2="13" />
                 <line x1="16" x2="8" y1="17" y2="17" />
@@ -822,38 +1408,71 @@
               </svg>
             </div>
             <h3>Page Range Selection</h3>
-            <p>Include only the pages you need from each PDF, saving time on pre-processing.</p>
+            <p>
+              Include only the pages you need from each PDF, saving time on
+              pre-processing.
+            </p>
           </div>
           <div class="feat-card">
             <div class="feat-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <path d="m8 16 4 4 4-4" />
                 <path d="m8 8 4-4 4 4" />
                 <line x1="12" x2="12" y1="4" y2="20" />
               </svg>
             </div>
             <h3>Drag to Reorder</h3>
-            <p>Intuitive drag-and-drop reordering so the final document follows your exact sequence.</p>
+            <p>
+              Intuitive drag-and-drop reordering so the final document follows
+              your exact sequence.
+            </p>
           </div>
           <div class="feat-card">
             <div class="feat-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                 <path d="M3 3v5h5" />
                 <path d="M12 7v5l4 2" />
               </svg>
             </div>
             <h3>Session Recovery (IndexedDB)</h3>
-            <p>Never lose your work. Your merge queue and configuration are saved locally for 1-click restore.</p>
+            <p>
+              Never lose your work. Your merge queue and configuration are saved
+              locally for 1-click restore.
+            </p>
           </div>
           <div class="feat-card">
             <div class="feat-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
               </svg>
             </div>
             <h3>Smooth Large File Engine</h3>
-            <p>Handles files over 50MB effortlessly using Low-RAM IndexedDB disk caching and sequential streaming with zero lag.</p>
+            <p>
+              Handles files over 50MB effortlessly using Low-RAM IndexedDB disk
+              caching and sequential streaming with zero lag.
+            </p>
           </div>
         </div>
       </section>
@@ -875,28 +1494,40 @@
             <div class="step-num">1</div>
             <div class="step-body">
               <h4>Upload Your PDFs</h4>
-              <p>Click the upload area or drag and drop your PDF files. Add as many PDFs as needed.</p>
+              <p>
+                Click the upload area or drag and drop your PDF files. Add as
+                many PDFs as needed.
+              </p>
             </div>
           </div>
           <div class="step-item">
             <div class="step-num">2</div>
             <div class="step-body">
               <h4>Reorder &amp; Set Page Ranges</h4>
-              <p>Drag files to rearrange their sequence. Optionally specify a page range for each file.</p>
+              <p>
+                Drag files to rearrange their sequence. Optionally specify a
+                page range for each file.
+              </p>
             </div>
           </div>
           <div class="step-item">
             <div class="step-num">3</div>
             <div class="step-body">
               <h4>Configure Options</h4>
-              <p>Set output filename, metadata, compression preference, or separator pages if desired.</p>
+              <p>
+                Set output filename, metadata, compression preference, or
+                separator pages if desired.
+              </p>
             </div>
           </div>
           <div class="step-item">
             <div class="step-num">4</div>
             <div class="step-body">
               <h4>Merge &amp; Download</h4>
-              <p>Click <strong>Merge &amp; Download PDF</strong>. Your combined PDF downloads instantly in your browser.</p>
+              <p>
+                Click <strong>Merge &amp; Download PDF</strong>. Your combined
+                PDF downloads instantly in your browser.
+              </p>
             </div>
           </div>
         </div>
@@ -910,60 +1541,107 @@
           <div class="sec-label">Benefits</div>
           <h2 class="sec-title">Why Use PDFMaster's Merge PDF?</h2>
           <p class="sec-desc">
-            Hundreds of thousands of users choose PDFMaster for their daily PDF merging needs.
+            Combine contracts, assignments, and reports directly in your browser
+            — with zero uploads, zero watermarks, and zero paywalls.
           </p>
         </div>
         <div class="benefits-grid">
           <div class="benefit-card">
             <div class="benefit-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               </svg>
             </div>
             <div>
               <h4>Total Privacy</h4>
-              <p>Files never leave your device. Zero server uploads, zero risk of data exposure.</p>
+              <p>
+                Files never leave your device. Zero server uploads, zero risk of
+                data exposure.
+              </p>
             </div>
           </div>
           <div class="benefit-card">
             <div class="benefit-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <rect width="20" height="14" x="2" y="5" rx="2" />
                 <line x1="2" x2="22" y1="10" y2="10" />
               </svg>
             </div>
             <div>
               <h4>Free Forever</h4>
-              <p>No subscription, no credits, no paywalls. 100% free forever.</p>
+              <p>
+                No subscription, no credits, no paywalls. 100% free forever.
+              </p>
             </div>
           </div>
           <div class="benefit-card">
             <div class="benefit-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <circle cx="12" cy="12" r="10" />
                 <line x1="2" x2="22" y1="12" y2="12" />
               </svg>
             </div>
             <div>
               <h4>Works Offline</h4>
-              <p>Once loaded in your browser, the tool works completely offline without internet.</p>
+              <p>
+                Once loaded in your browser, the tool works completely offline
+                without internet.
+              </p>
             </div>
           </div>
           <div class="benefit-card">
             <div class="benefit-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
                 <path d="M12 18h.01" />
               </svg>
             </div>
             <div>
               <h4>Any Device</h4>
-              <p>Fully responsive design — works on mobile, tablet, laptop, and desktop.</p>
+              <p>
+                Fully responsive design — works on mobile, tablet, laptop, and
+                desktop.
+              </p>
             </div>
           </div>
           <div class="benefit-card">
             <div class="benefit-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                 <path d="M3 3v5h5" />
                 <path d="M12 7v5l4 2" />
@@ -971,18 +1649,31 @@
             </div>
             <div>
               <h4>Smart Session Recovery</h4>
-              <p>Restore your files and merge settings instantly from local IndexedDB—saving your precious time for free.</p>
+              <p>
+                Restore your files and merge settings instantly from local
+                IndexedDB—saving your precious time for free.
+              </p>
             </div>
           </div>
           <div class="benefit-card">
             <div class="benefit-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
               </svg>
             </div>
             <div>
               <h4>Zero Tab Crashes</h4>
-              <p>Smart memory management caches combined files over 50MB into local disk storage to prevent RAM spikes and browser freezing.</p>
+              <p>
+                Smart memory management caches combined files over 50MB into
+                local disk storage to prevent RAM spikes and browser freezing.
+              </p>
             </div>
           </div>
         </div>
@@ -1003,7 +1694,8 @@
               <span class="faq-arrow">▾</span>
             </div>
             <div class="faq-answer">
-              Yes. PDFMaster is 100% free with no hidden fees, no premium plan required, and no limit on the number of PDFs you can merge.
+              Yes. PDFMaster is 100% free with no hidden fees, no premium plan
+              required, and no limit on the number of PDFs you can merge.
             </div>
           </div>
           <div class="faq-item">
@@ -1012,7 +1704,16 @@
               <span class="faq-arrow">▾</span>
             </div>
             <div class="faq-answer">
-              Unlike ordinary web tools that load all files into system RAM at once and crash your browser tab, PDFMaster features an intelligent <strong>Tiered Low-RAM Architecture</strong>. When the combined size of your selected files exceeds 50 MB, raw PDF data is cached directly into your browser's local IndexedDB disk storage instead of overloading your system RAM. During compilation, each file is loaded, pages are extracted, and memory is immediately reclaimed before reading the next file. This guarantees silky-smooth operation, real-time progress feedback, and zero browser crashes even when compiling hundreds of megabytes of documents.
+              Unlike ordinary web tools that load all files into system RAM at
+              once and crash your browser tab, PDFMaster features an intelligent
+              <strong>Tiered Low-RAM Architecture</strong>. When the combined
+              size of your selected files exceeds 50 MB, raw PDF data is cached
+              directly into your browser's local IndexedDB disk storage instead
+              of overloading your system RAM. During compilation, each file is
+              loaded, pages are extracted, and memory is immediately reclaimed
+              before reading the next file. This guarantees silky-smooth
+              operation, real-time progress feedback, and zero browser crashes
+              even when compiling hundreds of megabytes of documents.
             </div>
           </div>
           <div class="faq-item">
@@ -1021,7 +1722,9 @@
               <span class="faq-arrow">▾</span>
             </div>
             <div class="faq-answer">
-              Absolutely. All PDF processing happens entirely on your device using browser-native JavaScript. Your files are never uploaded to any server, ensuring complete privacy and security.
+              Absolutely. All PDF processing happens entirely on your device
+              using browser-native JavaScript. Your files are never uploaded to
+              any server, ensuring complete privacy and security.
             </div>
           </div>
           <div class="faq-item">
@@ -1030,7 +1733,10 @@
               <span class="faq-arrow">▾</span>
             </div>
             <div class="faq-answer">
-              There is no hard limit on the number of files. PDFMaster's Low-RAM architecture streams documents sequentially from local storage, allowing you to merge large batches of files smoothly without exhausting your system memory.
+              There is no hard limit on the number of files. PDFMaster's Low-RAM
+              architecture streams documents sequentially from local storage,
+              allowing you to merge large batches of files smoothly without
+              exhausting your system memory.
             </div>
           </div>
           <div class="faq-item">
@@ -1039,7 +1745,9 @@
               <span class="faq-arrow">▾</span>
             </div>
             <div class="faq-answer">
-              Yes! Each uploaded file has a "From page" and "To page" input. Enter your desired range and only those pages will be included in the merged output. Leave blank to include all pages.
+              Yes! Each uploaded file has a "From page" and "To page" input.
+              Enter your desired range and only those pages will be included in
+              the merged output. Leave blank to include all pages.
             </div>
           </div>
           <div class="faq-item">
@@ -1048,16 +1756,25 @@
               <span class="faq-arrow">▾</span>
             </div>
             <div class="faq-answer">
-              Yes. PDFMaster is fully responsive and works on all modern mobile browsers including Chrome on Android and Safari on iOS.
+              Yes. PDFMaster is fully responsive and works on all modern mobile
+              browsers including Chrome on Android and Safari on iOS.
             </div>
           </div>
           <div class="faq-item">
             <div class="faq-question">
-              Can I restore my last merged files if I accidentally close the tab?
+              Can I restore my last merged files if I accidentally close the
+              tab?
               <span class="faq-arrow">▾</span>
             </div>
             <div class="faq-answer">
-              Yes. PDFMaster includes a built-in recovery mode powered by your browser's local IndexedDB storage. Your uploaded files, sequence order, and page ranges are saved 100% locally on your device. If your browser unexpectedly closes, simply click the <strong>Recovery icon</strong> in the header to resume right where you left off. This saves your precious time, requires no re-uploading, and is completely free without paying any hard-earned money.
+              Yes. PDFMaster includes a built-in recovery mode powered by your
+              browser's local IndexedDB storage. Your uploaded files, sequence
+              order, and page ranges are saved 100% locally on your device. If
+              your browser unexpectedly closes, simply click the
+              <strong>Recovery icon</strong> in the header to resume right where
+              you left off. This saves your precious time, requires no
+              re-uploading, and is completely free without paying any
+              hard-earned money.
             </div>
           </div>
         </div>
@@ -1066,86 +1783,416 @@
       <div class="sec-divider"></div>
 
       <!-- Related Tools -->
-      <section class="content-section" id="related-tools">
+      <section class="content-section rt-section" id="related-tools">
         <div class="sec-head">
           <div class="sec-label">Related Tools</div>
           <h2 class="sec-title">More Free PDF Tools</h2>
         </div>
-        <div class="related-grid">
-          <a href="/pdf-to-photo" class="related-card">
-            <div class="related-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-                <circle cx="9" cy="9" r="2" />
-                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+        <div class="rt-grid">
+          <a href="/photo-to-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <circle cx="9" cy="10" r="1.6" />
+                <path d="m4 18 5.5-5.5a2 2 0 0 1 2.8 0L18 18" />
               </svg>
             </div>
-            <div>
-              <h4>PDF to Photo</h4>
-              <span>Convert pages to images</span>
-            </div>
+            <span class="rt-label">Photo to PDF</span>
           </a>
-          <a href="/photo-to-pdf" class="related-card">
-            <div class="related-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-                <circle cx="12" cy="13" r="3" />
+
+          <a href="/pdf-to-photo" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="M21 15l-5-5L5 21" />
               </svg>
             </div>
-            <div>
-              <h4>Photo to PDF</h4>
-              <span>Convert photos to PDF</span>
-            </div>
+            <span class="rt-label">PDF to Photo</span>
           </a>
-          <a href="/split-pdf" class="related-card">
-            <div class="related-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <circle cx="6" cy="6" r="3"/>
-                <circle cx="6" cy="18" r="3"/>
-                <line x1="20" y1="4" x2="8.12" y2="15.88"/>
-                <line x1="14.47" y1="14.48" x2="20" y2="20"/>
-                <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+
+          <a href="/compress-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 14h6v6" />
+                <path d="M20 10h-6V4" />
+                <path d="M14 10l7-7" />
+                <path d="M3 21l7-7" />
               </svg>
             </div>
-            <div>
-              <h4>Split PDF</h4>
-              <span>Extract &amp; split pages</span>
-            </div>
+            <span class="rt-label">Compress PDF</span>
           </a>
-          <a href="/delete-pdf-pages" class="related-card">
-            <div class="related-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>
+
+          <a href="/pdf-redact" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                />
+                <path d="M14 2v6h6" />
+                <path d="M8 13h8" stroke-width="4" />
+                <path d="M8 18h5" />
               </svg>
             </div>
-            <div>
-              <h4>Delete PDF Pages</h4>
-              <span>Remove unwanted pages</span>
-            </div>
+            <span class="rt-label">PDF Redact</span>
           </a>
-          <a href="/rotate-pdf" class="related-card">
-            <div class="related-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+          <a href="/merge-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 2L2 7l10 5 10-5z" />
+                <path d="M2 12l10 5 10-5" />
+                <path d="M2 17l10 5 10-5" />
+              </svg>
+            </div>
+            <span class="rt-label">PDF Compiler</span>
+          </a>
+
+          <a href="/insert-blank-page-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                />
+                <path d="M14 2v6h6" />
+                <path d="M12 12v6" />
+                <path d="M9 15h6" />
+              </svg>
+            </div>
+            <span class="rt-label">Insert Blank Page to PDF</span>
+          </a>
+
+          <a href="/page-number-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h6" />
+                <path d="M14 2v5h5" />
+                <path d="M19 10V7l-5-5" />
+                <path d="M8 9h5" />
+                <path d="M8 13h3" />
+                <path d="M15 13v8" />
+                <path d="M19 13v8" />
+                <path d="M13.5 15.5h7" />
+                <path d="M13.5 18.5h7" />
+              </svg>
+            </div>
+            <span class="rt-label">Page Number PDF</span>
+          </a>
+
+          <a href="/pdf-editor" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M12.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v9.5"
+                />
+                <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                <path
+                  d="M13.4 15.6a1 1 0 1 0-3-3l-5 5a2 2 0 0 0-.5.9l-.8 2.9a.5.5 0 0 0 .6.6l2.9-.8a2 2 0 0 0 .9-.5z"
+                />
+              </svg>
+            </div>
+            <span class="rt-label">PDF Editor</span>
+          </a>
+
+          <a href="/ocr-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                />
+                <path d="M14 2v6h6" />
+                <path d="M9 12.5h6" />
+                <path d="M12 12.5V19" />
+              </svg>
+            </div>
+            <span class="rt-label">OCR PDF</span>
+          </a>
+
+          <a href="/pdf-metadata" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h7" />
+                <path d="M14 2v5h5" />
+                <path d="M19 9V7l-5-5" />
+                <path d="M8 9h3" />
+                <path d="M8 13h2" />
+                <path d="M13 15.5V12h3.5l5 5-3.5 3.5-5-5Z" />
+                <circle cx="15.5" cy="14.5" r="0.5" fill="currentColor" />
+              </svg>
+            </div>
+            <span class="rt-label">PDF Metadata Viewer &amp; Remover</span>
+          </a>
+
+          <a href="/sign-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z" />
+              </svg>
+            </div>
+            <span class="rt-label">eSign PDF</span>
+          </a>
+
+          <a href="/scan-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                <path d="M9 8h6" />
+                <path d="M7 12h10" />
+                <path d="M9 16h3" />
+              </svg>
+            </div>
+            <span class="rt-label">Scan PDF</span>
+          </a>
+
+          <a href="/watermark-pdf-add" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+            </div>
+            <span class="rt-label">Watermark PDF</span>
+          </a>
+
+          <a href="/delete-pdf-pages" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"
+                />
+              </svg>
+            </div>
+            <span class="rt-label">Delete PDF Pages</span>
+          </a>
+
+          <a href="/protect-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
+            <span class="rt-label">Protect PDF</span>
+          </a>
+
+          <a href="/unlock-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+              </svg>
+            </div>
+            <span class="rt-label">Unlock PDF</span>
+          </a>
+
+          <a href="/extract-photos-from-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"
+                />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
+                <path d="M16 3h5v5" />
+                <path d="M21 3l-7 7" />
+              </svg>
+            </div>
+            <span class="rt-label">Extract Photos from PDF</span>
+          </a>
+
+          <a href="/pdf-reorder" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 7h16" />
+                <path d="m16 3 4 4-4 4" />
+                <path d="M20 17H4" />
+                <path d="m8 13-4 4 4 4" />
+              </svg>
+            </div>
+            <span class="rt-label">PDF Reorder</span>
+          </a>
+
+          <a href="/split-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M16 3h5v5" />
+                <path d="M8 3H3v5" />
+                <path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3" />
+                <path d="M15 9l6-6" />
+              </svg>
+            </div>
+            <span class="rt-label">PDF Split</span>
+          </a>
+
+          <a href="/rotate-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <polyline points="23 4 23 10 17 10"></polyline>
                 <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
               </svg>
             </div>
-            <div>
-              <h4>Rotate PDF</h4>
-              <span>Rotate pages permanently</span>
-            </div>
+            <span class="rt-label">Rotate PDF</span>
           </a>
-          <a href="/compare-pdf" class="related-card">
-            <div class="related-icon">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                <circle cx="12" cy="12" r="3" />
+
+          <a href="/compare-pdf" class="rt-link">
+            <div class="rt-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3" />
+                <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3" />
+                <path d="M12 2v20" />
               </svg>
             </div>
-            <div>
-              <h4>Compare PDF</h4>
-              <span>Visual &amp; text diffs</span>
-            </div>
+            <span class="rt-label">Compare PDF</span>
           </a>
         </div>
       </section>
@@ -1188,6 +2235,26 @@
                   />
                 </svg>
               </a>
+
+              <a
+  href="https://www.instagram.com/pdfmaster.co.in"
+  target="_blank"
+  rel="noopener"
+  class="footer__social-link"
+  aria-label="Instagram profile"
+>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+  >
+    <path
+      fill-rule="evenodd"
+      d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"
+    />
+  </svg>
+</a>
             </div>
           </div>
           <div class="footer__col footer__col--tools">
@@ -1201,7 +2268,9 @@
                   <li><a href="/pdf-reorder">PDF Reorder</a></li>
                   <li><a href="/rotate-pdf">Rotate PDF</a></li>
                   <li><a href="/delete-pdf-pages">Delete PDF Pages</a></li>
-                  <li><a href="/insert-blank-page-pdf">Insert Blank Page</a></li>
+                  <li>
+                    <a href="/insert-blank-page-pdf">Insert Blank Page</a>
+                  </li>
                 </ul>
               </li>
               <li class="footer__cat-group">
@@ -1226,6 +2295,7 @@
               <li class="footer__cat-group">
                 <span class="footer__cat-header">Security &amp; Optimize</span>
                 <ul class="footer__cat-items">
+                  <li><a href="/pdf-redact">Redact PDF</a></li>
                   <li><a href="/sign-pdf">Sign PDF</a></li>
                   <li><a href="/protect-pdf">Protect PDF</a></li>
                   <li><a href="/unlock-pdf">Unlock PDF</a></li>
@@ -1279,9 +2349,15 @@
         <div class="loading-modal-icon">
           <div class="spinner"></div>
         </div>
-        <h3 class="loading-modal-title" id="modalLoadingTitle">Loading PDF Files…</h3>
+        <h3 class="loading-modal-title" id="modalLoadingTitle">
+          Loading PDF Files…
+        </h3>
         <p class="loading-modal-msg" id="loadingTxt">Reading files…</p>
-        <div class="loading-modal-meta" id="loadingMeta" style="display: none"></div>
+        <div
+          class="loading-modal-meta"
+          id="loadingMeta"
+          style="display: none"
+        ></div>
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
         </div>
@@ -1294,13 +2370,26 @@
 
     <!-- Back to Top -->
     <button class="b2t" id="b2t" aria-label="Back to top" type="button">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <polyline points="18 15 12 9 6 15"/>
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+      >
+        <polyline points="18 15 12 9 6 15" />
       </svg>
     </button>
 
     <!-- Hidden file input for "Add More" -->
-    <input type="file" id="addMoreInput" multiple accept=".pdf,application/pdf" style="display: none" />
+    <input
+      type="file"
+      id="addMoreInput"
+      multiple
+      accept=".pdf,application/pdf"
+      style="display: none"
+    />
 
     <script src="/js/universal-popup.js" defer></script>
     <script src="/js/conversion-tracker.js" defer></script>

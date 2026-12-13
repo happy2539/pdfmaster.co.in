@@ -14,11 +14,8 @@ function applyTheme(t) {
   );
 }
 (function () {
-  const saved = localStorage.getItem(THEME_KEY);
-  const pref = window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-  applyTheme(saved || pref);
+  const saved = localStorage.getItem(THEME_KEY) || "light";
+  applyTheme(saved);
 })();
 themeBtn.addEventListener("click", () =>
   applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"),

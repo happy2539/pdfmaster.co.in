@@ -33,7 +33,7 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0c0e13;
+  --bg: #111110;
   --bg-card: #13161f;
   --bg-nav: rgba(12, 14, 19, 0.96);
   --text: #edf0f8;

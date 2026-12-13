@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v88";
+const CACHE_VERSION = "v95";
 const CACHE_PREFIX = "pdfmaster-";
 
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
@@ -75,6 +75,8 @@ const PRECACHE_URLS = [
   "/assets/favicon-32x32.png",
   "/assets/favicon.ico",
   "/assets/founder.png",
+  "/assets/sweety-ui-ux-designer-of-pdfmaster.png",
+  "/assets/og-image/pdf-redact.png",
   "/assets/site.webmanifest",
   "/manifest.json",
   "/blog/css/convert-handwritten-notes.css",
@@ -97,9 +99,11 @@ const PRECACHE_URLS = [
   "/blog/style.css",
   "/css/404.css",
   "/css/about.css",
+  "/css/categorized-footer.css",
   "/css/compress-pdf.css",
   "/css/contact.css",
   "/css/delete-pdf-pages.css",
+  "/css/extract-photos-from-pdf.css",
   "/css/faq.css",
   "/css/happy-gupta-founder-of-pdfmaster.css",
   "/css/index.css",
@@ -108,10 +112,12 @@ const PRECACHE_URLS = [
   "/css/page-number-pdf.css",
   "/css/pdf-compiler.css",
   "/css/protect-pdf.css",
+  "/css/related-tools.css",
   "/css/unlock-pdf.css",
   "/css/pdf-editor.css",
   "/css/compare-pdf.css",
   "/css/pdf-metadata.css",
+  "/css/pdf-redact.css",
   "/css/pdf-reorder.css",
   "/css/pdf-split.css",
   "/css/pdf-to-photo.css",
@@ -119,6 +125,7 @@ const PRECACHE_URLS = [
   "/css/privacy-policy.css",
   "/css/rotate-pdf.css",
   "/css/scan-pdf.css",
+  "/css/sign-pdf.css",
   "/css/subscribe.css",
   "/css/terms.css",
   "/css/thank-you.css",
@@ -179,6 +186,14 @@ const PRECACHE_URLS = [
   "/js/unlock-pdf.js",
   "/js/pdf-editor.js",
   "/js/pdf-metadata.js",
+  "/js/pdf-redact/state.js",
+  "/js/pdf-redact/device.js",
+  "/js/pdf-redact/storage.js",
+  "/js/pdf-redact/text-engine.js",
+  "/js/pdf-redact/pdf-engine.js",
+  "/js/pdf-redact/overlay.js",
+  "/js/pdf-redact/export-engine.js",
+  "/js/pdf-redact/main.js",
   "/js/pdf-reorder.js",
   "/js/pdf-split.js",
   "/js/pdf-to-photo.js",

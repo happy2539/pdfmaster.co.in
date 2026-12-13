@@ -94,6 +94,18 @@
 
     <meta name="google-adsense-account" content="ca-pub-9223989888558332" />
 
+    <!-- Instant Theme Loader Script -->
+    <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("pdfmaster-theme") || "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+
     <!-- GTM deferred: loads on first user interaction to eliminate TBT impact -->
     <script>
       (function () {
@@ -624,7 +636,7 @@
                   Absolutely! We love hearing from users. Select
                   <strong>"Feature Request"</strong>
                   in the form's subject dropdown and describe what you'd like to
-                  see. Popular requests get prioritised on our roadmap.
+                  see. Popular requests help shape future improvements to PDFMaster.
                 </div>
               </div>
             </div>
@@ -636,10 +648,11 @@
               </button>
               <div class="faq-a" id="faq-4">
                 <div class="faq-a-inner">
-                  We are working on an API and enterprise offering. If you
-                  represent a business with high-volume needs, please reach out
-                  via support@pdfmaster.co.in with details about your use case
-                  and we'll be in touch.
+                  PDFMaster does not currently offer a public API or enterprise
+                  plan — all tools are built as free, in-browser utilities. If
+                  you represent an organization with specific workflow questions
+                  or feedback, please reach out via support@pdfmaster.co.in and
+                  we'll be glad to reply.
                 </div>
               </div>
             </div>
@@ -669,7 +682,7 @@
             <div class="cta-left">
               <h2>While You're Here — Try Our Tools</h2>
               <p>
-                Over 20+ free PDF and image tools, running entirely in your
+                21+ free PDF and image tools, running entirely in your
                 browser. No uploads, no accounts, no limits.
               </p>
               <a href="/#tools" class="btn-white">Browse All Tools →</a>
@@ -785,6 +798,26 @@
                   />
                 </svg>
               </a>
+
+              <a
+  href="https://www.instagram.com/pdfmaster.co.in"
+  target="_blank"
+  rel="noopener"
+  class="footer__social-link"
+  aria-label="Instagram profile"
+>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+  >
+    <path
+      fill-rule="evenodd"
+      d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"
+    />
+  </svg>
+</a>
             </div>
           </div>
           <div class="footer__col footer__col--tools">
@@ -823,6 +856,7 @@
               <li class="footer__cat-group">
                 <span class="footer__cat-header">Security &amp; Optimize</span>
                 <ul class="footer__cat-items">
+                  <li><a href="/pdf-redact">Redact PDF</a></li>
                   <li><a href="/sign-pdf">Sign PDF</a></li>
                   <li><a href="/protect-pdf">Protect PDF</a></li>
                   <li><a href="/unlock-pdf">Unlock PDF</a></li>

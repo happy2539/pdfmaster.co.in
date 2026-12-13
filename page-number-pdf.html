@@ -65,6 +65,7 @@
 
     <!-- Stylesheet -->
     <link rel="stylesheet" href="/css/page-number-pdf.css?v=57.0" />
+    <link rel="stylesheet" href="/css/related-tools.css"/>
 
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -72,6 +73,18 @@
     <script src="/js/sw-register.js" defer></script>
 
     <meta name="google-adsense-account" content="ca-pub-9223989888558332" />
+
+    <!-- Instant Theme Loader Script -->
+    <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("pdfmaster-theme") || "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -193,7 +206,7 @@
                 "name": "Are my confidential PDF documents uploaded to any remote server?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. All PDF parsing, font embedding, and file creation happen entirely on your local machine using client-side WebAssembly and JavaScript (pdf-lib and PDF.js). Your documents never leave your browser, ensuring complete privacy and GDPR compliance."
+                  "text": "No. All PDF parsing, font embedding, and file creation happen entirely on your local machine using client-side JavaScript (pdf-lib and PDF.js). Your documents never leave your browser, ensuring complete privacy and GDPR compliance."
                 }
               },
               {
@@ -1758,7 +1771,7 @@
               confidential files to external cloud servers,
               <strong
                 >PDFMaster executes 100% locally in your browser sandbox</strong
-              >. Powered by high-performance WebAssembly engines (<strong
+              >. Powered by client-side JavaScript engines (<strong
                 >pdf-lib</strong
               >
               and <strong>PDF.js</strong>), your sensitive agreements, student
@@ -2539,8 +2552,8 @@
             </button>
             <div class="faq-answer">
               No. All PDF parsing, font embedding, and file creation happen
-              entirely on your local machine using client-side WebAssembly and
-              JavaScript (pdf-lib and PDF.js). Your documents never leave your
+              entirely on your local machine using client-side JavaScript
+              (pdf-lib and PDF.js). Your documents never leave your
               browser, ensuring complete privacy and GDPR compliance.
             </div>
           </div>
@@ -2701,7 +2714,7 @@
     </div>
 
     <!-- Related Tools Section -->
-    <div class="section" id="related-tools" style="background: var(--surface)">
+    <div class="section rt-section" id="related-tools" style="background: var(--surface)">
       <div class="container">
         <div class="section__header">
           <div class="section__tag">
@@ -2725,136 +2738,255 @@
           </p>
         </div>
 
-        <div class="tools-grid-mini">
-          <a href="/compress-pdf" class="tool-card-mini">
-            <div class="tool-card-mini__icon">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <polyline points="4 14 10 14 10 20" />
-                <polyline points="20 10 14 10 14 4" />
-                <line x1="14" y1="10" x2="21" y2="3" />
-                <line x1="3" y1="21" x2="10" y2="14" />
-              </svg>
-            </div>
-            <div>
-              <h4>Compress PDF</h4>
-              <p>Shrink file size up to 90%</p>
-            </div>
-          </a>
+       <div class="rt-grid">
 
-          <a href="/rotate-pdf" class="tool-card-mini">
-            <div class="tool-card-mini__icon">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <polyline points="23 4 23 10 17 10" />
-                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-              </svg>
-            </div>
-            <div>
-              <h4>Rotate PDF</h4>
-              <p>Rotate pages 90° or 180°</p>
-            </div>
-          </a>
-
-          <a href="/delete-pdf-pages" class="tool-card-mini">
-            <div class="tool-card-mini__icon">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <polyline points="3 6 5 6 21 6" />
-                <path
-                  d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
-                />
-              </svg>
-            </div>
-            <div>
-              <h4>Delete PDF Pages</h4>
-              <p>Remove unwanted pages</p>
-            </div>
-          </a>
-
-          <a href="/split-pdf" class="tool-card-mini">
-            <div class="tool-card-mini__icon">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <circle cx="6" cy="6" r="3" />
-                <circle cx="6" cy="18" r="3" />
-                <line x1="20" y1="4" x2="8.12" y2="15.88" />
-                <line x1="14.47" y1="14.48" x2="20" y2="20" />
-                <line x1="8.12" y1="8.12" x2="12" y2="12" />
-              </svg>
-            </div>
-            <div>
-              <h4>Split PDF</h4>
-              <p>Extract pages or ranges</p>
-            </div>
-          </a>
-
-          <a href="/pdf-reorder" class="tool-card-mini">
-            <div class="tool-card-mini__icon">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                <path d="M3 3v5h5" />
-              </svg>
-            </div>
-            <div>
-              <h4>PDF Reorder</h4>
-              <p>Rearrange page order</p>
-            </div>
-          </a>
-
-          <a href="/merge-pdf" class="tool-card-mini">
-            <div class="tool-card-mini__icon">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
-                <path
-                  d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"
-                />
-              </svg>
-            </div>
-            <div>
-              <h4>PDF Compiler</h4>
-              <p>Merge multiple PDFs into one</p>
-            </div>
-          </a>
+      <a href="/photo-to-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="9" cy="10" r="1.6" />
+            <path d="m4 18 5.5-5.5a2 2 0 0 1 2.8 0L18 18" />
+          </svg>
         </div>
+        <span class="rt-label">Photo to PDF</span>
+      </a>
+
+      <a href="/pdf-to-photo" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="M21 15l-5-5L5 21" />
+          </svg>
+        </div>
+        <span class="rt-label">PDF to Photo</span>
+      </a>
+
+      <a href="/compress-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 14h6v6" />
+            <path d="M20 10h-6V4" />
+            <path d="M14 10l7-7" />
+            <path d="M3 21l7-7" />
+          </svg>
+        </div>
+        <span class="rt-label">Compress PDF</span>
+      </a>
+
+      <a href="/pdf-redact" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6" />
+            <path d="M8 13h8" stroke-width="4" />
+            <path d="M8 18h5" />
+          </svg>
+        </div>
+        <span class="rt-label">PDF Redact</span>
+      </a>
+
+      <a href="/merge-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5z" />
+            <path d="M2 12l10 5 10-5" />
+            <path d="M2 17l10 5 10-5" />
+          </svg>
+        </div>
+        <span class="rt-label">PDF Compiler</span>
+      </a>
+
+      <a href="/insert-blank-page-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6" />
+            <path d="M12 12v6" />
+            <path d="M9 15h6" />
+          </svg>
+        </div>
+        <span class="rt-label">Insert Blank Page to PDF</span>
+      </a>
+
+      <a href="/page-number-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h6" />
+            <path d="M14 2v5h5" />
+            <path d="M19 10V7l-5-5" />
+            <path d="M8 9h5" />
+            <path d="M8 13h3" />
+            <path d="M15 13v8" />
+            <path d="M19 13v8" />
+            <path d="M13.5 15.5h7" />
+            <path d="M13.5 18.5h7" />
+          </svg>
+        </div>
+        <span class="rt-label">Page Number PDF</span>
+      </a>
+
+      <a href="/pdf-editor" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v9.5" />
+            <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+            <path d="M13.4 15.6a1 1 0 1 0-3-3l-5 5a2 2 0 0 0-.5.9l-.8 2.9a.5.5 0 0 0 .6.6l2.9-.8a2 2 0 0 0 .9-.5z" />
+          </svg>
+        </div>
+        <span class="rt-label">PDF Editor</span>
+      </a>
+
+      <a href="/ocr-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6" />
+            <path d="M9 12.5h6" />
+            <path d="M12 12.5V19" />
+          </svg>
+        </div>
+        <span class="rt-label">OCR PDF</span>
+      </a>
+
+      <a href="/pdf-metadata" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h7" />
+            <path d="M14 2v5h5" />
+            <path d="M19 9V7l-5-5" />
+            <path d="M8 9h3" />
+            <path d="M8 13h2" />
+            <path d="M13 15.5V12h3.5l5 5-3.5 3.5-5-5Z" />
+            <circle cx="15.5" cy="14.5" r="0.5" fill="currentColor" />
+          </svg>
+        </div>
+        <span class="rt-label">PDF Metadata Viewer &amp; Remover</span>
+      </a>
+
+      <a href="/sign-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z" />
+          </svg>
+        </div>
+        <span class="rt-label">eSign PDF</span>
+      </a>
+
+      <a href="/scan-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+            <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+            <path d="M9 8h6" />
+            <path d="M7 12h10" />
+            <path d="M9 16h3" />
+          </svg>
+        </div>
+        <span class="rt-label">Scan PDF</span>
+      </a>
+
+      <a href="/watermark-pdf-add" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+          </svg>
+        </div>
+        <span class="rt-label">Watermark PDF</span>
+      </a>
+
+      <a href="/delete-pdf-pages" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" />
+          </svg>
+        </div>
+        <span class="rt-label">Delete PDF Pages</span>
+      </a>
+
+      <a href="/protect-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <span class="rt-label">Protect PDF</span>
+      </a>
+
+      <a href="/unlock-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+          </svg>
+        </div>
+        <span class="rt-label">Unlock PDF</span>
+      </a>
+
+      <a href="/extract-photos-from-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
+            <path d="M16 3h5v5" />
+            <path d="M21 3l-7 7" />
+          </svg>
+        </div>
+        <span class="rt-label">Extract Photos from PDF</span>
+      </a>
+
+      <a href="/pdf-reorder" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16" />
+            <path d="m16 3 4 4-4 4" />
+            <path d="M20 17H4" />
+            <path d="m8 13-4 4 4 4" />
+          </svg>
+        </div>
+        <span class="rt-label">PDF Reorder</span>
+      </a>
+
+      <a href="/split-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 3h5v5" />
+            <path d="M8 3H3v5" />
+            <path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3" />
+            <path d="M15 9l6-6" />
+          </svg>
+        </div>
+        <span class="rt-label">PDF Split</span>
+      </a>
+
+      <a href="/rotate-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </div>
+        <span class="rt-label">Rotate PDF</span>
+      </a>
+
+      <a href="/compare-pdf" class="rt-link">
+        <div class="rt-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3" />
+            <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3" />
+            <path d="M12 2v20" />
+          </svg>
+        </div>
+        <span class="rt-label">Compare PDF</span>
+      </a>
+
+    </div>
+        
       </div>
     </div>
 
@@ -2895,6 +3027,26 @@
                   />
                 </svg>
               </a>
+
+              <a
+  href="https://www.instagram.com/pdfmaster.co.in"
+  target="_blank"
+  rel="noopener"
+  class="footer__social-link"
+  aria-label="Instagram profile"
+>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+  >
+    <path
+      fill-rule="evenodd"
+      d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"
+    />
+  </svg>
+</a>
             </div>
           </div>
           <div class="footer__col footer__col--tools">
@@ -2933,6 +3085,7 @@
               <li class="footer__cat-group">
                 <span class="footer__cat-header">Security &amp; Optimize</span>
                 <ul class="footer__cat-items">
+                  <li><a href="/pdf-redact">Redact PDF</a></li>
                   <li><a href="/sign-pdf">Sign PDF</a></li>
                   <li><a href="/protect-pdf">Protect PDF</a></li>
                   <li><a href="/unlock-pdf">Unlock PDF</a></li>

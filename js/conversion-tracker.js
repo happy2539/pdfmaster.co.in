@@ -12,7 +12,7 @@
  *  - Client browser, hardware & device specifications
  *
  * Designed to be 100% fail-safe and completely decoupled from core PDF logic.
- * Automatically hooks all 19 tools across PDFMaster with zero configuration.
+ * Automatically hooks all 21 tools across PDFMaster with zero configuration.
  */
 (function () {
   "use strict";
@@ -266,7 +266,7 @@
   }
 
   /**
-   * Extract or normalize tool name across all 19 tools
+   * Extract or normalize tool name across all 21 tools
    */
   function resolveToolName(explicitTool) {
     if (
@@ -287,6 +287,7 @@
     if (path.includes("page-number-pdf")) return "Page Number PDF";
     if (path.includes("pdf-editor")) return "PDF Editor";
     if (path.includes("pdf-metadata")) return "PDF Metadata";
+    if (path.includes("pdf-redact")) return "Redact PDF";
     if (path.includes("pdf-reorder")) return "PDF Reorder";
     if (path.includes("pdf-to-photo")) return "PDF to Photo";
     if (path.includes("photo-to-pdf")) return "Photo to PDF";
@@ -314,6 +315,7 @@
     if (title.includes("Reorder")) return "PDF Reorder";
     if (title.includes("Watermark")) return "Watermark PDF";
     if (title.includes("Metadata")) return "PDF Metadata";
+    if (title.includes("Redact")) return "Redact PDF";
     if (title.includes("Extract")) return "Extract Photos from PDF";
     if (title.includes("Protect")) return "Protect PDF";
     if (title.includes("Unlock")) return "Unlock PDF";

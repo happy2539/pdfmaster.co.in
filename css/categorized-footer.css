@@ -181,8 +181,12 @@ footer.site-footer,
   margin: 0 !important;
 }
 
+.site-footer .footer__col li,
 .site-footer .footer__cat-items li {
   list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.6 !important;
 }
 
 /* Footer Bottom Row */

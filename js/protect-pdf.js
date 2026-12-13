@@ -99,15 +99,8 @@
   }
 
   function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved) {
-      applyTheme(saved);
-    } else {
-      const prefersDark =
-        window.matchMedia &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches;
-      applyTheme(prefersDark ? "dark" : "light");
-    }
+    const saved = localStorage.getItem(THEME_KEY) || "light";
+    applyTheme(saved);
 
     if (themeToggle) {
       themeToggle.addEventListener("click", () => {
@@ -451,7 +444,7 @@
         <span>Encrypting Document…</span>
       `;
 
-      showToast("Applying military-grade AES-256 encryption…");
+      showToast(`Applying ${state.algorithm || "AES-256"} encryption…`);
 
       const rawBytes = new Uint8Array(state.arrayBuffer);
 
@@ -492,7 +485,7 @@
       ) {
         window.PDFMasterPopup.show({
           title: "Thank You for Using PDF<span>Master</span>!",
-          desc: `Your document has been locked and secured with military-grade <strong>${state.algorithm}</strong> encryption in <strong>Fully Secured Mode</strong>. Processed 100% locally with <strong>zero server uploads</strong>.`,
+          desc: `Your document has been locked and secured with <strong>${state.algorithm}</strong> encryption in <strong>Fully Secured Mode</strong>. Processed 100% locally with <strong>zero server uploads</strong>.`,
           fileName: outputName,
           fileType: "pdf",
           fileDetails: `${state.pageCount} pages • ${formatBytes(blob.size)} • 100% Private`,

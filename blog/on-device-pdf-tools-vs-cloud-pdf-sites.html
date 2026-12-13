@@ -129,14 +129,11 @@
     <script>
       (function () {
         try {
-          var t = localStorage.getItem("pdfmaster-theme");
-          if (!t) {
-            t = window.matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light";
-          }
+          var t = localStorage.getItem("pdfmaster-theme") || "light";
           document.documentElement.setAttribute("data-theme", t);
-        } catch (e) {}
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
       })();
     </script>
 
@@ -767,7 +764,8 @@
             </nav>
 
             <span class="eyebrow"
-              >Zero-Upload Privacy Guide · Client-Side WebAssembly &amp; PWA</span
+              >Zero-Upload Privacy Guide · Client-Side WebAssembly &amp;
+              PWA</span
             >
             <h1>
               On-Device PDF Tools vs Cloud PDF Sites: Edit &amp; Convert PDFs
@@ -885,7 +883,7 @@
                 </div>
                 <div class="toc-item">
                   <a href="#all-21-local-tools"
-                    >Everything You Can Do With All 21 Local Tools</a
+                    >Everything You Can Do With 21+ Local Tools</a
                   >
                 </div>
                 <div class="toc-item">
@@ -939,7 +937,9 @@
               <!-- Featured Toolkit CTA -->
               <div class="tool-cta-card">
                 <div class="tool-cta-left">
-                  <span class="tool-cta-tag">100% Client-Side Browser Suite</span>
+                  <span class="tool-cta-tag"
+                    >100% Client-Side Browser Suite</span
+                  >
                   <h3>Try On-Device PDF Tools with Zero Uploads</h3>
                   <p>
                     Merge, split, compress, sign, watermark, or run OCR inside
@@ -1099,7 +1099,9 @@
                         <td class="col-pdfmaster">
                           Complete privacy. No files leaves your device
                         </td>
-                        <td>At risk. File sit on the third-party infrastructure</td>
+                        <td>
+                          At risk. File sit on the third-party infrastructure
+                        </td>
                       </tr>
                       <tr>
                         <td><strong>Offline Access</strong></td>
@@ -1210,16 +1212,28 @@
                             >&#10003; Service Worker + PWA</span
                           >
                         </td>
-                        <td><span class="badge-no">&#10005; Web requires net</span></td>
-                        <td><span class="badge-no">&#10005; Requires net</span></td>
-                        <td><span class="badge-no">&#10005; Requires net</span></td>
+                        <td>
+                          <span class="badge-no"
+                            >&#10005; Web requires net</span
+                          >
+                        </td>
+                        <td>
+                          <span class="badge-no">&#10005; Requires net</span>
+                        </td>
+                        <td>
+                          <span class="badge-no">&#10005; Requires net</span>
+                        </td>
                         <td>Desktop Creator app only (Windows)</td>
-                        <td><span class="badge-no">&#10005; Requires net</span></td>
+                        <td>
+                          <span class="badge-no">&#10005; Requires net</span>
+                        </td>
                       </tr>
                       <tr>
                         <td><strong>1-Click Session Recovery</strong></td>
                         <td class="col-pdfmaster">
-                          <span class="badge-yes">&#10003; Local IndexedDB</span>
+                          <span class="badge-yes"
+                            >&#10003; Local IndexedDB</span
+                          >
                         </td>
                         <td><span class="badge-no">&#10005; No</span></td>
                         <td><span class="badge-no">&#10005; No</span></td>
@@ -1307,17 +1321,16 @@
               </div>
             </section>
 
-            <!-- SECTION 5: EVERYTHING YOU CAN DO WITH ALL 21 LOCAL TOOLS -->
+            <!-- SECTION 5: EVERYTHING YOU CAN DO WITH 21+ LOCAL TOOLS -->
             <section class="content-block" id="all-21-local-tools">
               <span class="eyebrow">Complete Local Suite</span>
               <h2 class="section-title">
-                Everything You Can Do With All 21 Local Tools
+                Everything You Can Do With 21+ Local Tools
               </h2>
               <p>
-                We have expanded our tools list to 21 just for your convenience
-                so that you don’t need to install bulky apps or software in your
-                device or risk your files on any server. All 21 of our tools
-                runs within your own browser;
+                PDFMaster offers 21+ tools in one place so you don’t need to
+                install bulky apps or software on your device or risk your files
+                on any server. Every tool runs within your own browser:
               </p>
 
               <ul class="clean-list">
@@ -1331,8 +1344,7 @@
                     <a href="/split-pdf" class="inline-link"
                       >split large documents</a
                     >,
-                    <a href="/pdf-reorder" class="inline-link"
-                      >reorder pages</a
+                    <a href="/pdf-reorder" class="inline-link">reorder pages</a
                     >,
                     <a href="/rotate-pdf" class="inline-link"
                       >rotate sideways scans</a
@@ -1364,7 +1376,7 @@
                     <a href="/compress-pdf" class="inline-link"
                       >Compress heavy PDF files</a
                     >
-                    without losing quality,
+                    with smart compression presets,
                     <a href="/watermark-pdf-add" class="inline-link"
                       >add custom watermarks</a
                     >, and
@@ -1378,8 +1390,8 @@
 
               <h3 class="sub-heading">Take Back Control of Your Documents</h3>
               <p>
-                Privacy shouldn't be a premium feature, and you shouldn't have to
-                wonder whether a remote server actually deleted your personal
+                Privacy shouldn't be a premium feature, and you shouldn't have
+                to wonder whether a remote server actually deleted your personal
                 files. By switching to an on-device workflow, you get faster
                 speeds, no file size headaches, and the peace of mind that your
                 documents belong only to you.
@@ -1408,7 +1420,9 @@
                   <div class="toolkit-pills">
                     <a href="/merge-pdf" class="toolkit-pill">Merge PDF</a>
                     <a href="/split-pdf" class="toolkit-pill">Split PDF</a>
-                    <a href="/pdf-reorder" class="toolkit-pill">Reorder Pages</a>
+                    <a href="/pdf-reorder" class="toolkit-pill"
+                      >Reorder Pages</a
+                    >
                     <a href="/rotate-pdf" class="toolkit-pill">Rotate PDF</a>
                     <a href="/delete-pdf-pages" class="toolkit-pill"
                       >Delete Pages</a
@@ -1538,13 +1552,7 @@
                         stroke-linecap="round"
                         stroke-linejoin="round"
                       >
-                        <rect
-                          x="3"
-                          y="4"
-                          width="18"
-                          height="16"
-                          rx="2"
-                        ></rect>
+                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
                         <circle cx="9" cy="10" r="2"></circle>
                         <path d="M15 8h2"></path>
                         <path d="M15 12h2"></path>
@@ -1556,8 +1564,8 @@
                   <p>
                     Aadhaar cards, PAN cards, passports, and driver's licenses
                     carry permanent identity numbers. Use local
-                    <a href="/pdf-to-photo" class="inline-link">PDF to Photo</a>,
-                    <a href="/scan-pdf" class="inline-link">Scan PDF</a>, or
+                    <a href="/pdf-to-photo" class="inline-link">PDF to Photo</a
+                    >, <a href="/scan-pdf" class="inline-link">Scan PDF</a>, or
                     <a href="/watermark-pdf-add" class="inline-link"
                       >Watermark PDF</a
                     >
@@ -1575,13 +1583,7 @@
                         stroke-linecap="round"
                         stroke-linejoin="round"
                       >
-                        <rect
-                          x="2"
-                          y="5"
-                          width="20"
-                          height="14"
-                          rx="2"
-                        ></rect>
+                        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
                         <line x1="2" y1="10" x2="22" y2="10"></line>
                       </svg>
                     </span>
@@ -1608,7 +1610,9 @@
                         stroke-linejoin="round"
                       >
                         <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
-                        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                        <path
+                          d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"
+                        ></path>
                       </svg>
                     </span>
                     <h3>Contracts, NDAs &amp; Agreements</h3>
@@ -1637,7 +1641,9 @@
                         stroke-linecap="round"
                         stroke-linejoin="round"
                       >
-                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path
+                          d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"
+                        ></path>
                         <path
                           d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"
                         ></path>
@@ -1749,7 +1755,7 @@
                     <div class="diff-row diff-row-pm">
                       <span class="diff-label">PDFMaster</span>
                       Has near-zero server processing costs per file, allowing
-                      you to offer <strong>21 full-featured tools</strong>
+                      you to offer <strong>21+ full-featured tools</strong>
                       without frustrating upload caps or paywalls.
                     </div>
                   </div>
@@ -1778,7 +1784,8 @@
                   <div class="diff-card-head">
                     <span class="diff-num">06</span>
                     <h3>
-                      Service Worker Powered Speed &amp; True Offline Reliability
+                      Service Worker Powered Speed &amp; True Offline
+                      Reliability
                     </h3>
                   </div>
                   <div class="diff-rows">
@@ -1791,8 +1798,8 @@
                       <span class="diff-label">PDFMaster</span>
                       Uses <strong>Service Workers</strong> to cache core
                       application assets right on your device. Once visited,
-                      tools load instantaneously and continue working smoothly
-                      even in Airplane Mode or on unstable connections.
+                      tools load quickly and continue working smoothly even in
+                      Airplane Mode or on unstable connections.
                     </div>
                   </div>
                 </div>
@@ -2030,11 +2037,11 @@
                   </button>
                   <div class="faq-a">
                     <p>
-                      Yes. PDFMaster uses a Service Worker to cache core scripts,
-                      stylesheets, and local WebAssembly processing engines
-                      right on your device. Once visited, tools launch rapidly
-                      and continue running smoothly offline—whether you are on
-                      a flight, train, or spotty mobile network.
+                      Yes. PDFMaster uses a Service Worker to cache core
+                      scripts, stylesheets, and local WebAssembly processing
+                      engines right on your device. Once visited, tools launch
+                      rapidly and continue running smoothly offline—whether you
+                      are on a flight, train, or spotty mobile network.
                     </p>
                   </div>
                 </div>
@@ -2087,8 +2094,9 @@
                   </button>
                   <div class="faq-a">
                     <p>
-                      Our <a href="/ocr-pdf" class="inline-link">OCR PDF</a>
-                      tool runs local WebAssembly optical character recognition
+                      Our
+                      <a href="/ocr-pdf" class="inline-link">OCR PDF</a> tool
+                      runs local WebAssembly optical character recognition
                       directly inside your browser tab. It generates searchable
                       sandwich PDFs (keeping the original scan look with a
                       selectable text layer) or plain text (<span
@@ -2138,8 +2146,8 @@
                   <span class="related-tag">Step-by-Step Guide</span>
                   <strong>Convert PDF to Image Online Free</strong>
                   <span class="related-desc"
-                    >Export JPG, PNG, WebP, or BMP pages with HD DPI presets
-                    and IndexedDB session recovery.</span
+                    >Export JPG, PNG, WebP, or BMP pages with HD DPI presets and
+                    IndexedDB session recovery.</span
                   >
                 </a>
                 <a
@@ -2248,6 +2256,26 @@
                   />
                 </svg>
               </a>
+
+              <a
+                href="https://www.instagram.com/pdfmaster.co.in"
+                target="_blank"
+                rel="noopener"
+                class="footer__social-link"
+                aria-label="Instagram profile"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"
+                  />
+                </svg>
+              </a>
             </div>
           </div>
           <div class="footer__col footer__col--tools">
@@ -2288,6 +2316,7 @@
               <li class="footer__cat-group">
                 <span class="footer__cat-header">Security &amp; Optimize</span>
                 <ul class="footer__cat-items">
+                  <li><a href="/pdf-redact">Redact PDF</a></li>
                   <li><a href="/sign-pdf">Sign PDF</a></li>
                   <li><a href="/protect-pdf">Protect PDF</a></li>
                   <li><a href="/unlock-pdf">Unlock PDF</a></li>

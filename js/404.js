@@ -7,12 +7,12 @@ const STORAGE_KEY = "pdfmaster-theme";
 
 // Restore saved preference or default to light
 (function () {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) html.setAttribute("data-theme", saved);
+  const saved = localStorage.getItem(STORAGE_KEY) || "light";
+  html.setAttribute("data-theme", saved);
 })();
 
 function toggleTheme() {
-  const next = html.getAttribute("data-theme") === "light" ? "dark" : "light";
+  const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
   html.setAttribute("data-theme", next);
   localStorage.setItem(STORAGE_KEY, next);
 }

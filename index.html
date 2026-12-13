@@ -8,7 +8,7 @@
 
     <meta
       name="description"
-      content="Free PDF tool website with no upload. Convert images to PDF instantly in your browser. 100% private, client-side PDF tools with 20+ features."
+      content="Free PDF tool website with no upload. Convert images to PDF instantly in your browser. 100% private, 21+ client-side PDF tools."
     />
 
     <meta
@@ -82,6 +82,43 @@
         this.rel = 'stylesheet';
       "
     />
+
+    <!-- Synchronous zero-CLS theme & festival loader -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("pdfmaster_festival_theme");
+          if (t) {
+            var p = JSON.parse(t);
+            var now = Date.now();
+            var schedActive = p && p.active && p.theme && p.theme !== "none";
+            if (schedActive && p.startDate) {
+              var s = new Date(p.startDate).getTime();
+              if (!isNaN(s) && s > now) schedActive = false;
+            }
+            if (schedActive && p.endDate) {
+              var e = new Date(p.endDate).getTime();
+              if (!isNaN(e) && e < now) schedActive = false;
+            }
+            if (schedActive) {
+              document.documentElement.setAttribute("data-festival", p.theme);
+              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
+                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                return;
+              }
+            } else {
+              document.documentElement.removeAttribute("data-festival");
+            }
+          }
+          var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+
     <noscript>
       <link href="assets/fonts/fonts.css" rel="stylesheet" />
     </noscript>
@@ -101,38 +138,6 @@
     <!-- CSS -->
     <link rel="stylesheet" href="css/index.css" />
     <link rel="stylesheet" href="css/festival-theme.css" />
-
-    <!-- Synchronous zero-CLS festival theme loader -->
-    <script>
-      (function() {
-        try {
-          var t = localStorage.getItem("pdfmaster_festival_theme");
-          if (t) {
-            var p = JSON.parse(t);
-            var now = Date.now();
-            var schedActive = p && p.active && p.theme && p.theme !== "none";
-            if (schedActive && p.startDate) {
-              var s = new Date(p.startDate).getTime();
-              if (!isNaN(s) && s > now) schedActive = false;
-            }
-            if (schedActive && p.endDate) {
-              var e = new Date(p.endDate).getTime();
-              if (!isNaN(e) && e < now) schedActive = false;
-            }
-
-            if (schedActive) {
-              document.documentElement.setAttribute("data-festival", p.theme);
-              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
-              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
-                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
-              }
-            } else {
-              document.documentElement.removeAttribute("data-festival");
-            }
-          }
-        } catch(e) {}
-      })();
-    </script>
 
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -431,6 +436,48 @@
 
           <div class="tools-grid" id="tGrid">
             <!-- ────── AVAILABLE TOOLS ────── -->
+            <div class="tcard" data-cat="edit av">
+              <div class="tcard-top">
+                <div class="ticon">
+                  <svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <line x1="7" y1="9" x2="17" y2="9" />
+                    <rect x="7" y="12" width="10" height="4" fill="currentColor" />
+                  </svg>
+                </div>
+                <span class="tbadge tbadge-live">New</span>
+              </div>
+              <h3>Redact PDF (Permanent)</h3>
+              <p>
+                Permanently erase sensitive text, IDs, emails, and regions from
+                PDFs in your browser with offline PII auto-scan and metadata cleanup.
+              </p>
+              <a href="/pdf-redact" class="tcard-btn tcard-btn-live">
+                Use Tool
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </a>
+            </div>
+
             <div class="tcard" data-cat="conv av">
               <div class="tcard-top">
                 <div class="ticon">
@@ -455,7 +502,7 @@
                     <line x1="9" y1="14" x2="13" y2="14" />
                   </svg>
                 </div>
-                <span class="tbadge tbadge-live">New</span>
+                <span class="tbadge tbadge-live">Live</span>
               </div>
               <h3>Scan PDF (Doc Scanner)</h3>
               <p>
@@ -994,7 +1041,7 @@
               </div>
               <h3>Protect PDF (PDF Locker)</h3>
               <p>
-                Lock and encrypt your PDF files with unbreakable AES-256
+                Lock and encrypt your PDF files with strong AES-256
                 passwords and restrict printing, copying, or modifying.
               </p>
               <a href="/protect-pdf" class="tcard-btn tcard-btn-live">
@@ -1656,6 +1703,26 @@
                   />
                 </svg>
               </a>
+
+              <a
+  href="https://www.instagram.com/pdfmaster.co.in"
+  target="_blank"
+  rel="noopener"
+  class="footer__social-link"
+  aria-label="Instagram profile"
+>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+  >
+    <path
+      fill-rule="evenodd"
+      d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"
+    />
+  </svg>
+</a>
             </div>
           </div>
           <div class="footer__col footer__col--tools">
@@ -1685,15 +1752,16 @@
                 <span class="footer__cat-header">Convert &amp; Extract</span>
                 <ul class="footer__cat-items">
                   <li><a href="/scan-pdf">Scan PDF</a></li>
-                  <li><a href="/ocr-pdf">OCR PDF</a></li>
                   <li><a href="/photo-to-pdf">Photo to PDF</a></li>
                   <li><a href="/pdf-to-photo">PDF to Photo</a></li>
+                  <li><a href="/ocr-pdf">OCR PDF</a></li>
                   <li><a href="/extract-photos-from-pdf">Extract Photos</a></li>
                 </ul>
               </li>
               <li class="footer__cat-group">
                 <span class="footer__cat-header">Security &amp; Optimize</span>
                 <ul class="footer__cat-items">
+                  <li><a href="/pdf-redact">Redact PDF</a></li>
                   <li><a href="/sign-pdf">Sign PDF</a></li>
                   <li><a href="/protect-pdf">Protect PDF</a></li>
                   <li><a href="/unlock-pdf">Unlock PDF</a></li>

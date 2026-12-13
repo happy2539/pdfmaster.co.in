@@ -123,15 +123,8 @@
   }
 
   function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved) {
-      applyTheme(saved);
-    } else {
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)",
-      ).matches;
-      applyTheme(prefersDark ? "dark" : "light");
-    }
+    const saved = localStorage.getItem(THEME_KEY) || "light";
+    applyTheme(saved);
   }
 
   // Expose namespace

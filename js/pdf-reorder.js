@@ -67,11 +67,8 @@ function applyTheme(theme) {
 }
 
 (function initTheme() {
-  const saved = localStorage.getItem("pdfmaster-theme");
-  const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-  applyTheme(saved || preferred);
+  const saved = localStorage.getItem("pdfmaster-theme") || "light";
+  applyTheme(saved);
 })();
 
 if (themeToggle) {
