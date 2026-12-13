@@ -1065,7 +1065,7 @@ section:nth-child(even) {
 .section-desc {
   font-size: 1rem;
   color: var(--text-2);
-  max-width: auto;
+  max-width: none;
   /* line-height: 1.7; */
 }
 

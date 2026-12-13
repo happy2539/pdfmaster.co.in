@@ -99,15 +99,8 @@
   }
 
   function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved) {
-      applyTheme(saved);
-    } else {
-      const prefersDark =
-        window.matchMedia &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches;
-      applyTheme(prefersDark ? "dark" : "light");
-    }
+    const saved = localStorage.getItem(THEME_KEY) || "light";
+    applyTheme(saved);
 
     if (themeToggle) {
       themeToggle.addEventListener("click", () => {

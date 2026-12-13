@@ -19,9 +19,12 @@
 
     <script>
       (function () {
-        const THEME_KEY = "pdfmaster-theme";
-        const savedTheme = localStorage.getItem(THEME_KEY) || "light";
-        document.documentElement.setAttribute("data-theme", savedTheme);
+        try {
+          var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
       })();
     </script>
 
@@ -562,10 +565,7 @@
           }
         }
 
-        var prefersDark =
-          window.matchMedia &&
-          window.matchMedia("(prefers-color-scheme: dark)").matches;
-        var initial = getStored() || (prefersDark ? "dark" : "light");
+        var initial = getStored() || "light";
         applyTheme(initial);
 
         function applyTheme(theme) {

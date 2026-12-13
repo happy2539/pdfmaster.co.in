@@ -55,6 +55,18 @@
     <!-- Fonts -->
     <link href="assets/fonts/fonts.css" rel="stylesheet" />
 
+    <!-- Instant Theme Loader Script -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+
     <!-- CSS -->
     <link rel="stylesheet" href="https://pdfmaster.co.in/css/404.css" />
     <link rel="stylesheet" href="/css/404.css" />

@@ -48,6 +48,18 @@
 
     <link href="assets/fonts/fonts.css" rel="stylesheet" />
 
+    <!-- Instant Theme Loader Script -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+
     <link rel="stylesheet" href="css/subscribe.css" />
 
     <meta name="apple-mobile-web-app-capable" content="yes" />

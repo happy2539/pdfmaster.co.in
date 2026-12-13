@@ -68,14 +68,9 @@
       rel="stylesheet"
     />
 
-    <!-- CSS -->
-    <link rel="stylesheet" href="/css/pdf-to-photo.css?v=1.1" />
-    <link rel="stylesheet" href="/css/festival-theme.css?v=1.1" />
-    <link rel="stylesheet" href="/css/related-tools.css"/>
-
-    <!-- Synchronous zero-CLS festival theme loader -->
+    <!-- Synchronous zero-CLS theme & festival loader -->
     <script>
-      (function() {
+      (function () {
         try {
           var t = localStorage.getItem("pdfmaster_festival_theme");
           if (t) {
@@ -90,32 +85,29 @@
               var e = new Date(p.endDate).getTime();
               if (!isNaN(e) && e < now) schedActive = false;
             }
-
             if (schedActive) {
               document.documentElement.setAttribute("data-festival", p.theme);
               var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
               if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
                 document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                return;
               }
             } else {
               document.documentElement.removeAttribute("data-festival");
             }
           }
-        } catch(e) {}
+          var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
       })();
     </script>
 
-    <!-- Instant Theme Loader Script -->
-    <script>
-    (function () {
-      try {
-        var theme = localStorage.getItem("pdfmaster-theme") || "light";
-        document.documentElement.setAttribute("data-theme", theme);
-      } catch (e) {
-        document.documentElement.setAttribute("data-theme", "light");
-      }
-    })();
-  </script>
+    <!-- CSS -->
+    <link rel="stylesheet" href="/css/pdf-to-photo.css?v=1.1" />
+    <link rel="stylesheet" href="/css/festival-theme.css?v=1.1" />
+    <link rel="stylesheet" href="/css/related-tools.css"/>
 
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -1897,8 +1889,6 @@
       </a>
 
     </div>
-        
-      </div>
       </div>
     </section>
 

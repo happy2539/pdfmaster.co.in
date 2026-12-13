@@ -83,17 +83,41 @@
       "
     />
 
-    <!-- Instant Theme Loader Script -->
+    <!-- Synchronous zero-CLS theme & festival loader -->
     <script>
-    (function () {
-      try {
-        var theme = localStorage.getItem("pdfmaster-theme") || "light";
-        document.documentElement.setAttribute("data-theme", theme);
-      } catch (e) {
-        document.documentElement.setAttribute("data-theme", "light");
-      }
-    })();
-  </script>
+      (function () {
+        try {
+          var t = localStorage.getItem("pdfmaster_festival_theme");
+          if (t) {
+            var p = JSON.parse(t);
+            var now = Date.now();
+            var schedActive = p && p.active && p.theme && p.theme !== "none";
+            if (schedActive && p.startDate) {
+              var s = new Date(p.startDate).getTime();
+              if (!isNaN(s) && s > now) schedActive = false;
+            }
+            if (schedActive && p.endDate) {
+              var e = new Date(p.endDate).getTime();
+              if (!isNaN(e) && e < now) schedActive = false;
+            }
+            if (schedActive) {
+              document.documentElement.setAttribute("data-festival", p.theme);
+              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
+                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                return;
+              }
+            } else {
+              document.documentElement.removeAttribute("data-festival");
+            }
+          }
+          var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
 
     <noscript>
       <link href="assets/fonts/fonts.css" rel="stylesheet" />
@@ -114,38 +138,6 @@
     <!-- CSS -->
     <link rel="stylesheet" href="css/index.css" />
     <link rel="stylesheet" href="css/festival-theme.css" />
-
-    <!-- Synchronous zero-CLS festival theme loader -->
-    <script>
-      (function() {
-        try {
-          var t = localStorage.getItem("pdfmaster_festival_theme");
-          if (t) {
-            var p = JSON.parse(t);
-            var now = Date.now();
-            var schedActive = p && p.active && p.theme && p.theme !== "none";
-            if (schedActive && p.startDate) {
-              var s = new Date(p.startDate).getTime();
-              if (!isNaN(s) && s > now) schedActive = false;
-            }
-            if (schedActive && p.endDate) {
-              var e = new Date(p.endDate).getTime();
-              if (!isNaN(e) && e < now) schedActive = false;
-            }
-
-            if (schedActive) {
-              document.documentElement.setAttribute("data-festival", p.theme);
-              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
-              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
-                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
-              }
-            } else {
-              document.documentElement.removeAttribute("data-festival");
-            }
-          }
-        } catch(e) {}
-      })();
-    </script>
 
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />

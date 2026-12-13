@@ -2,16 +2,10 @@
 <html lang="en">
   <head>
     <script>
-      // Apply saved/system theme before first paint to avoid a flash of the wrong theme.
+      // Apply saved theme before first paint to avoid a flash of the wrong theme.
       (function () {
         try {
-          var saved = localStorage.getItem("pdfmaster-theme");
-          var theme =
-            saved ||
-            (window.matchMedia &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light");
+          var theme = localStorage.getItem("pdfmaster-theme") || "light";
           document.documentElement.setAttribute("data-theme", theme);
         } catch (e) {
           document.documentElement.setAttribute("data-theme", "light");
@@ -2004,8 +1998,6 @@
       </a>
 
     </div>
-        
-      </div>
         </div>
       </section>
 

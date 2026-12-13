@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v94";
+const CACHE_VERSION = "v95";
 const CACHE_PREFIX = "pdfmaster-";
 
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
@@ -99,9 +99,11 @@ const PRECACHE_URLS = [
   "/blog/style.css",
   "/css/404.css",
   "/css/about.css",
+  "/css/categorized-footer.css",
   "/css/compress-pdf.css",
   "/css/contact.css",
   "/css/delete-pdf-pages.css",
+  "/css/extract-photos-from-pdf.css",
   "/css/faq.css",
   "/css/happy-gupta-founder-of-pdfmaster.css",
   "/css/index.css",
@@ -110,6 +112,7 @@ const PRECACHE_URLS = [
   "/css/page-number-pdf.css",
   "/css/pdf-compiler.css",
   "/css/protect-pdf.css",
+  "/css/related-tools.css",
   "/css/unlock-pdf.css",
   "/css/pdf-editor.css",
   "/css/compare-pdf.css",
@@ -122,6 +125,7 @@ const PRECACHE_URLS = [
   "/css/privacy-policy.css",
   "/css/rotate-pdf.css",
   "/css/scan-pdf.css",
+  "/css/sign-pdf.css",
   "/css/subscribe.css",
   "/css/terms.css",
   "/css/thank-you.css",

@@ -193,11 +193,7 @@
     }
   }
 
-  const savedTheme =
-    localStorage.getItem(THEME_KEY) ||
-    (window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light");
+  const savedTheme = localStorage.getItem(THEME_KEY) || "light";
   applyTheme(savedTheme);
 
   if (themeToggle) {

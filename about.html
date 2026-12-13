@@ -85,6 +85,18 @@
       <link href="assets/fonts/fonts.css" rel="stylesheet" />
     </noscript>
 
+    <!-- Instant Theme Loader Script -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+
     <!-- CSS -->
     <link rel="stylesheet" href="/css/about.css" />
 
