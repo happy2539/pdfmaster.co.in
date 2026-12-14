@@ -1349,8 +1349,29 @@
       });
     }
 
-    function applySearch(rawVal, { showDropdown = false } = {}) {
+    function syncUrlQueryParam(rawVal) {
+      if (typeof window === "undefined" || !window.history?.replaceState) return;
+      const url = new URL(window.location.href);
+      if (!url.searchParams.has("q")) return;
+      const trimmed = String(rawVal || "").trim();
+      if (trimmed) {
+        url.searchParams.set("q", trimmed);
+      } else {
+        url.searchParams.delete("q");
+      }
+      window.history.replaceState(
+        null,
+        "",
+        url.pathname + url.search + url.hash,
+      );
+    }
+
+    function applySearch(
+      rawVal,
+      { showDropdown = false, syncUrl = true } = {},
+    ) {
       syncInputs(rawVal);
+      if (syncUrl) syncUrlQueryParam(rawVal);
       // When typing a query, search across ALL tools so category filters never hide a valid match
       const effectiveCat = rawVal.trim() ? "all" : activeCategory;
       if (rawVal.trim() && activeCategory !== "all") {
@@ -1455,6 +1476,7 @@
         setActiveCategoryTab(nextCat);
         if (currentQuery.trim()) {
           syncInputs("");
+          syncUrlQueryParam("");
           closeDropdown();
         }
         renderGrid(searchTools("", activeCategory));
@@ -1493,6 +1515,16 @@
         heroInput?.select();
       }
     });
+
+    // Hydrate SearchAction / deep-linked "?q=..." queries automatically on load
+    const initialQuery = new URLSearchParams(window.location.search).get("q");
+    if (initialQuery && initialQuery.trim()) {
+      applySearch(initialQuery.trim(), { showDropdown: false, syncUrl: false });
+      document.getElementById("tools")?.scrollIntoView({
+        behavior: "instant",
+        block: "start",
+      });
+    }
   }
 
   if (typeof document !== "undefined") {

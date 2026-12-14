@@ -8,35 +8,49 @@
 
     <meta
       name="description"
-      content="Free PDF tool website with no upload. Convert images to PDF instantly in your browser. 100% private, 21+ client-side PDF tools."
+      content="21+ free PDF tools running directly in your browser with zero file uploads. Merge, compress, split, OCR, redact, sign, lock, and convert PDFs privately."
     />
 
     <meta
       name="keywords"
-      content="PDFMaster, JPG to PDF, image to PDF, PDF converter free, client side PDF tools, no upload PDF converter, secure PDF tools"
+      content="PDFMaster, online PDF tools, no upload PDF converter, client side PDF tools, merge PDF, compress PDF, split PDF, redact PDF, OCR PDF, sign PDF, protect PDF, unlock PDF, photo to PDF, PDF to JPG"
     />
 
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
     <meta name="author" content="PDFMaster" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
 
     <link rel="canonical" href="https://pdfmaster.co.in" />
-    <link rel="manifest" href="manifest.json" />
+    <link rel="manifest" href="/manifest.json" />
 
     <!-- Favicon -->
-    <link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
-    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="icon" href="/assets/favicon.ico" type="image/x-icon" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 
     <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta
       property="og:title"
       content="PDFMaster – Free Online PDF Tools & Converter (No Upload)"
     />
     <meta
       property="og:description"
-      content="PDFMaster website. Private, fast, and secure PDF tools in your browser."
+      content="21+ free on-device PDF tools running in your browser with zero uploads. Merge, compress, split, OCR, redact, sign, protect, and convert PDFs privately."
     />
     <meta property="og:url" content="https://pdfmaster.co.in" />
-    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PDFMaster" />
     <meta
       property="og:image"
@@ -45,6 +59,10 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
+    <meta
+      property="og:image:alt"
+      content="PDFMaster – 21+ Free On-Device PDF Tools with Zero Uploads"
+    />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -54,11 +72,15 @@
     />
     <meta
       name="twitter:description"
-      content="PDFMaster, Free, private PDF tools. No uploads, fully browser-based."
+      content="21+ free PDF tools processed directly inside your browser with zero server uploads. No accounts, no limits, no watermarks."
     />
     <meta
       name="twitter:image"
       content="https://pdfmaster.co.in/assets/og-image/homepage.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="PDFMaster – 21+ Free On-Device PDF Tools with Zero Uploads"
     />
 
     <!-- Performance -->
@@ -137,18 +159,6 @@
       <link href="assets/fonts/fonts.css" rel="stylesheet" />
     </noscript>
 
-    <!-- Lighthouse contrast fixes -->
-    <style>
-      /* btn-red: make text bold so WCAG large-text threshold (3:1) applies */
-      .btn-red {
-        font-weight: 600;
-      }
-      /* sstat-lbl: was #525c6e (2.86:1 on dark hero) → lighten to pass 4.5:1 */
-      .sstat-lbl {
-        color: #9db0c4 !important;
-      }
-    </style>
-
     <!-- CSS -->
     <link rel="stylesheet" href="css/index.css" />
     <link rel="stylesheet" href="css/festival-theme.css" />
@@ -190,23 +200,283 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "url": "https://pdfmaster.co.in",
-        "name": "PDFMaster",
-        "description": "PDFMaster, Free, private PDF tools running entirely in your browser.",
-        "publisher": {
-          "@type": "Organization",
-          "name": "PDFMaster",
-          "logo": {
-            "@type": "ImageObject",
-            "url": "https://pdfmaster.co.in/assets/apple-touch-icon.png"
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://pdfmaster.co.in/#organization",
+            "name": "PDFMaster",
+            "url": "https://pdfmaster.co.in/",
+            "email": "support@pdfmaster.co.in",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://pdfmaster.co.in/assets/apple-touch-icon.png",
+              "width": 180,
+              "height": 180
+            },
+            "founder": {
+              "@id": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster#person"
+            },
+            "sameAs": [
+              "https://github.com/happy2539/pdfmaster.co.in"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster#person",
+            "name": "Happy Gupta",
+            "jobTitle": "Founder & Lead Developer",
+            "url": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster",
+            "worksFor": {
+              "@id": "https://pdfmaster.co.in/#organization"
+            },
+            "sameAs": [
+              "https://github.com/happy2539",
+              "https://instagram.com/guptamrhappy_"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://pdfmaster.co.in/#website",
+            "url": "https://pdfmaster.co.in",
+            "name": "PDFMaster",
+            "description": "21+ free client-side PDF tools running directly in your browser with zero file uploads.",
+            "inLanguage": "en",
+            "publisher": {
+              "@id": "https://pdfmaster.co.in/#organization"
+            },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://pdfmaster.co.in/?q={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://pdfmaster.co.in/#software",
+            "name": "PDFMaster",
+            "url": "https://pdfmaster.co.in",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript, HTML5 Canvas, Web Crypto API, and IndexedDB",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            },
+            "screenshot": {
+              "@type": "ImageObject",
+              "url": "https://pdfmaster.co.in/assets/og-image/homepage.png",
+              "width": 1200,
+              "height": 630
+            },
+            "publisher": {
+              "@id": "https://pdfmaster.co.in/#organization"
+            },
+            "author": {
+              "@id": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster#person"
+            },
+            "featureList": [
+              "21+ Client-Side PDF & Image Tools",
+              "Zero PDF Server Uploads (On-Device Processing)",
+              "Compress PDF to Target KB Limits with Live Quality Preview",
+              "Permanent Text Redaction with Post-Export Verification",
+              "Local WebAssembly OCR Across 15+ Languages",
+              "AES-256 PDF Encryption & Local Password Removal",
+              "Installable Offline PWA & IndexedDB Session Recovery"
+            ],
+            "description": "Free, private suite of 21+ browser-based PDF tools for merging, splitting, compressing, redacting, signing, locking, unlocking, OCR, and image conversion without uploading documents."
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://pdfmaster.co.in/#webpage",
+            "url": "https://pdfmaster.co.in",
+            "name": "PDFMaster – Free Online PDF Tools & Converter (No Upload)",
+            "description": "21+ free PDF tools running directly in your browser with zero file uploads. Merge, compress, split, OCR, redact, sign, lock, and convert PDFs privately.",
+            "inLanguage": "en",
+            "isPartOf": {
+              "@id": "https://pdfmaster.co.in/#website"
+            },
+            "about": {
+              "@id": "https://pdfmaster.co.in/#software"
+            },
+            "mainEntity": {
+              "@id": "https://pdfmaster.co.in/#tools-list"
+            },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://pdfmaster.co.in/assets/og-image/homepage.png",
+              "width": 1200,
+              "height": 630
+            },
+            "publisher": {
+              "@id": "https://pdfmaster.co.in/#organization"
+            },
+            "author": {
+              "@id": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster#person"
+            }
+          },
+          {
+            "@type": "ItemList",
+            "@id": "https://pdfmaster.co.in/#tools-list",
+            "name": "PDFMaster Complete PDF Toolkit",
+            "numberOfItems": 21,
+            "itemListOrder": "https://schema.org/ItemListOrderAscending",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Redact PDF (Permanent)",
+                "url": "https://pdfmaster.co.in/pdf-redact",
+                "description": "Permanently erase sensitive text, IDs, emails, and regions from PDFs in your browser with offline PII auto-scan and metadata cleanup."
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Scan PDF (Doc Scanner)",
+                "url": "https://pdfmaster.co.in/scan-pdf",
+                "description": "Snap or upload photos, auto-detect and refine page edges, remove shadows, and create crisp scanned PDFs locally."
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Photo to PDF Converter",
+                "url": "https://pdfmaster.co.in/photo-to-pdf",
+                "description": "Combine multiple photos into a single PDF document for photo albums, reports, and portfolios."
+              },
+              {
+                "@type": "ListItem",
+                "position": 4,
+                "name": "PDF to JPG Converter",
+                "url": "https://pdfmaster.co.in/pdf-to-photo",
+                "description": "Transform PDF documents into high-quality JPG or PNG images with customisable quality settings."
+              },
+              {
+                "@type": "ListItem",
+                "position": 5,
+                "name": "PDF Compiler",
+                "url": "https://pdfmaster.co.in/merge-pdf",
+                "description": "Merge multiple PDF files into one comprehensive document while maintaining formatting and quality."
+              },
+              {
+                "@type": "ListItem",
+                "position": 6,
+                "name": "PDF Metadata Viewer & Remover",
+                "url": "https://pdfmaster.co.in/pdf-metadata",
+                "description": "Strip and view all hidden metadata from PDF files to protect your privacy before sharing documents publicly."
+              },
+              {
+                "@type": "ListItem",
+                "position": 7,
+                "name": "Split PDF",
+                "url": "https://pdfmaster.co.in/split-pdf",
+                "description": "Split large PDF files into smaller documents and extract specific pages or custom page ranges."
+              },
+              {
+                "@type": "ListItem",
+                "position": 8,
+                "name": "PDF Reorder",
+                "url": "https://pdfmaster.co.in/pdf-reorder",
+                "description": "Rearrange PDF pages in any order with a drag-and-drop interface."
+              },
+              {
+                "@type": "ListItem",
+                "position": 9,
+                "name": "Delete PDF Pages",
+                "url": "https://pdfmaster.co.in/delete-pdf-pages",
+                "description": "Remove unwanted pages, blank sheets, or page ranges with visual previews and low-RAM streaming."
+              },
+              {
+                "@type": "ListItem",
+                "position": 10,
+                "name": "Rotate PDF Pages",
+                "url": "https://pdfmaster.co.in/rotate-pdf",
+                "description": "Permanently rotate individual pages, specific ranges, or entire documents 90°, 180°, or 270°."
+              },
+              {
+                "@type": "ListItem",
+                "position": 11,
+                "name": "Compress PDF",
+                "url": "https://pdfmaster.co.in/compress-pdf",
+                "description": "Reduce PDF file size with low-RAM streaming, live quality comparison, and target size limits (100KB–200KB)."
+              },
+              {
+                "@type": "ListItem",
+                "position": 12,
+                "name": "Page Number PDF",
+                "url": "https://pdfmaster.co.in/page-number-pdf",
+                "description": "Add custom page numbers, headers, and footers with duplex facing pages and cover page exclusions."
+              },
+              {
+                "@type": "ListItem",
+                "position": 13,
+                "name": "Insert Blank Page into PDF",
+                "url": "https://pdfmaster.co.in/insert-blank-page-pdf",
+                "description": "Add blank sheets, lined notes pages, or spacer leaves anywhere in your PDF with visual placement."
+              },
+              {
+                "@type": "ListItem",
+                "position": 14,
+                "name": "Protect PDF (PDF Locker)",
+                "url": "https://pdfmaster.co.in/protect-pdf",
+                "description": "Lock and encrypt your PDF files with strong AES-256 passwords and restrict printing, copying, or modifying."
+              },
+              {
+                "@type": "ListItem",
+                "position": 15,
+                "name": "Unlock PDF (Password Remover)",
+                "url": "https://pdfmaster.co.in/unlock-pdf",
+                "description": "Permanently remove open passwords, encryption, and printing/copying restrictions from your PDF files locally."
+              },
+              {
+                "@type": "ListItem",
+                "position": 16,
+                "name": "Extract Photos from PDF",
+                "url": "https://pdfmaster.co.in/extract-photos-from-pdf",
+                "description": "Extract embedded JPG and PNG photos in original resolution with duplicate grouping and batch ZIP export."
+              },
+              {
+                "@type": "ListItem",
+                "position": 17,
+                "name": "OCR PDF (Searchable Text)",
+                "url": "https://pdfmaster.co.in/ocr-pdf",
+                "description": "Convert scanned PDFs and images to searchable, selectable text with local WebAssembly OCR and TXT export."
+              },
+              {
+                "@type": "ListItem",
+                "position": 18,
+                "name": "eSign PDF",
+                "url": "https://pdfmaster.co.in/sign-pdf",
+                "description": "eSign PDF documents locally by drawing, typing, or uploading signatures with automatic paper background removal."
+              },
+              {
+                "@type": "ListItem",
+                "position": 19,
+                "name": "PDF Editor",
+                "url": "https://pdfmaster.co.in/pdf-editor",
+                "description": "Add text, shapes, highlights, images, and signatures to your PDF privately without uploads."
+              },
+              {
+                "@type": "ListItem",
+                "position": 20,
+                "name": "Watermark PDF",
+                "url": "https://pdfmaster.co.in/watermark-pdf-add",
+                "description": "Add text or image watermarks to PDF files with custom position, diagonal or tiled pattern, and Unicode support."
+              },
+              {
+                "@type": "ListItem",
+                "position": 21,
+                "name": "Compare PDF",
+                "url": "https://pdfmaster.co.in/compare-pdf",
+                "description": "Compare two PDF files side by side with synchronized scrolling, visual pixel diff overlay, and text change detection."
+              }
+            ]
           }
-        },
-        "author": {
-          "@type": "Person",
-          "name": "Happy Gupta",
-          "jobTitle": "Founder & Lead Developer"
-        }
+        ]
       }
     </script>
     <link rel="stylesheet" href="/css/categorized-footer.css" />
@@ -1604,8 +1874,8 @@
             <div class="sec-label">Why Us</div>
             <h2>Built for Speed, Privacy &amp; Reliability</h2>
             <p>
-              Professional-grade tools designed with your privacy and
-              productivity as the top priority.
+              Browser-based PDF utilities designed to handle private documents
+              without leaving your device.
             </p>
           </div>
           <div class="feat-grid">
@@ -1652,8 +1922,8 @@
               ></span>
               <h3>Lightning Fast</h3>
               <p>
-                Instant results powered by modern browser APIs — no waiting for
-                server roundtrips.
+                Results render directly in the browser tab without upload queues
+                or server roundtrips.
               </p>
             </div>
             <div class="fcard">
@@ -1699,8 +1969,8 @@
               ></span>
               <h3>All Devices</h3>
               <p>
-                Fully responsive — works beautifully on desktop, tablet or any
-                smartphone.
+                Responsive layout built to work cleanly across desktop monitors,
+                tablets, and phones.
               </p>
             </div>
             <div class="fcard">
@@ -1809,11 +2079,10 @@
         <div class="container">
           <div class="sec-head">
             <div class="sec-label">Use Cases</div>
-            <h2>Real Workflows Across Every Document Task</h2>
+            <h2>Common Document Tasks</h2>
             <p>
-              Combine PDFMaster's browser-local tools to finish common daily
-              workflows — from portal-ready compression to NDA redaction and
-              signing — without uploading a file.
+              Practical ways people use PDFMaster directly in their browser
+              without sending files to external servers.
             </p>
           </div>
 
@@ -1844,9 +2113,9 @@
               </div>
               <h3>Exams, Visas &amp; Govt Portal Uploads</h3>
               <p>
-                Turn phone captures into clean A4 scans with shadows removed,
-                shrink PDFs to strict 100 KB, 200 KB, or 500 KB upload limits
-                with live quality preview, and clear hidden document metadata.
+                Turn phone photos into flat A4 scans without shadows, shrink PDFs
+                to strict 100 KB, 200 KB, or 500 KB limits with a live preview,
+                and clear hidden metadata.
               </p>
             </article>
 
@@ -1873,9 +2142,9 @@
               </div>
               <h3>Contracts, NDAs &amp; Onboarding Packets</h3>
               <p>
-                Inspect draft changes side-by-side before signing, permanently
-                scrub PII or account IDs with post-export verification, apply
-                electronic signatures, and lock sensitive copies with AES-256.
+                Check draft changes side by side, permanently black out account
+                numbers or personal details, place an electronic signature, and
+                lock copies with AES-256 encryption.
               </p>
             </article>
 
@@ -1902,9 +2171,9 @@
               </div>
               <h3>Handwritten Notes, Theses &amp; Chapters</h3>
               <p>
-                Convert lecture snapshots into multi-page handouts, compile
-                scattered lab reports into one indexed packet, make scanned
-                readings searchable with local OCR, and annotate key sections.
+                Convert lecture photos into clean handouts, merge scattered lab
+                sheets into one PDF, make scanned pages searchable with OCR, and
+                add annotations or highlights.
               </p>
             </article>
 
@@ -1933,9 +2202,9 @@
               </div>
               <h3>Bank Statements, Invoices &amp; Tax Audits</h3>
               <p>
-                Unlock password-protected financial statements you own locally,
-                extract specific quarterly page ranges, add status watermarks,
-                and stamp continuous page or Bates numbers before filing.
+                Unlock password-protected statements you own, pull out
+                quarterly page ranges, apply status watermarks, and stamp page
+                numbers before archiving.
               </p>
             </article>
 
@@ -1964,10 +2233,9 @@
               </div>
               <h3>Medical Packets &amp; Cleanups Offline</h3>
               <p>
-                Straighten upside-down scans permanently, strip blank fax
-                sheets, drag pages into clean chronological sequence, or insert
-                typed note dividers — without private records leaving your
-                device.
+                Rotate sideways scans permanently, delete blank sheets, drag
+                pages into order, or insert note dividers while keeping personal
+                records offline.
               </p>
             </article>
 
@@ -1995,9 +2263,9 @@
               </div>
               <h3>High-DPI Renders &amp; Asset Extraction</h3>
               <p>
-                Render deck slides into crisp PNG or JPEG stills bundled as a
-                ZIP, recover original embedded photographs from legacy brochures
-                without quality loss, or assemble lookbooks straight from images.
+                Export PDF slides as PNG or JPEG images in a ZIP archive, pull
+                original embedded photos without re-encoding, or bundle artwork
+                sheets into a booklet.
               </p>
             </article>
           </div>
@@ -2011,8 +2279,8 @@
             <div class="sec-label">Comparison</div>
             <h2>PDFMaster vs. Cloud PDF Websites</h2>
             <p>
-              Side-by-side breakdown of on-device browser processing against
-              traditional server-upload PDF platforms.
+              How running tools directly in your browser compares to uploading
+              files to cloud PDF websites.
             </p>
           </div>
 
@@ -2218,11 +2486,10 @@
         <div class="container">
           <div class="cta-inner">
             <div class="cta-left">
-              <h2>Your Privacy Comes First — Always</h2>
+              <h2>Private PDF Tools, Straight in Your Browser</h2>
               <p>
-                Unlike most online PDF tools, PDFMaster processes everything
-                directly in your browser. No file uploads, no cloud storage, no
-                data collection. Just powerful tools that respect you.
+                Every tool runs directly inside your browser tab. No server
+                uploads, no cloud copies left behind, and no account wall.
               </p>
               <a href="#tools" class="btn-white">Try It Free →</a>
             </div>
@@ -2246,7 +2513,7 @@
                 </div>
                 <div class="cpoint-txt">
                   <h3>Zero Server Uploads</h3>
-                  <p>Files stay on your device — always and entirely.</p>
+                  <p>Files stay on your device from start to save.</p>
                 </div>
               </div>
               <div class="cpoint">
@@ -2267,8 +2534,8 @@
                   </svg>
                 </div>
                 <div class="cpoint-txt">
-                  <h3>Instant Results</h3>
-                  <p>No upload queue — processing starts immediately.</p>
+                  <h3>Immediate Processing</h3>
+                  <p>Tasks start locally without upload queues.</p>
                 </div>
               </div>
               <div class="cpoint">
@@ -2291,7 +2558,7 @@
                 </div>
                 <div class="cpoint-txt">
                   <h3>No Account Needed</h3>
-                  <p>Open a tool and start working — that's it.</p>
+                  <p>Open any tool and export clean PDFs directly.</p>
                 </div>
               </div>
             </div>

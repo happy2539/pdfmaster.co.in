@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v107";
+const CACHE_VERSION = "v110";
 const CACHE_PREFIX = "pdfmaster-";
 
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
@@ -414,7 +414,9 @@ async function networkFirstPage(request) {
     }
     return fresh;
   } catch (err) {
-    const cached = await caches.match(request);
+    const cached =
+      (await caches.match(request)) ||
+      (await caches.match(request, { ignoreSearch: true }));
     return cached || (await caches.match(OFFLINE_URL));
   }
 }
