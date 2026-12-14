@@ -762,25 +762,26 @@ header nav {
 }
 
 .upload-icon {
-  width: 60px;
-  height: 60px;
-  background: linear-gradient(
-    135deg,
-    var(--primary) 0%,
-    var(--primary-dark) 100%
-  );
-  border-radius: 16px;
-  margin: 0 auto 16px;
+  width: 76px;
+  height: 76px;
+  background: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
+  border: 1.5px solid var(--brand-primary-border, rgba(185, 28, 28, 0.24));
+  border-radius: 22px;
+  margin: 0 auto 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  box-shadow: 0 8px 20px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.25);
-  transition: transform 0.25s;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.22s ease,
+    background 0.22s ease,
+    border-color 0.22s ease;
 }
 
 .upload-area:hover .upload-icon {
-  transform: translateY(-3px) scale(1.04);
+  transform: translateY(-3px);
+  background: var(--brand-primary-mid, rgba(185, 28, 28, 0.14));
+  border-color: var(--primary);
 }
 
 .upload-title {
@@ -829,7 +830,7 @@ header nav {
   padding: 12px 16px;
   font-size: 0.85rem;
   color: #d97706;
-  margin: 16px 0;
+  margin: 0 0 16px;
   gap: 10px;
   align-items: center;
 }
@@ -847,7 +848,7 @@ header nav {
   display: none;
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
-  margin: 20px 0;
+  margin: 0 0 20px;
 }
 
 .stats-row.show {

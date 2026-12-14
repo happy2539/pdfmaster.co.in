@@ -290,6 +290,22 @@ class PDFCompiler {
       this.handleFiles(e.dataTransfer.files);
     });
 
+    // Also accept OS file drops on the workspace card when #uploadArea is hidden
+    const toolCard = document.querySelector(".tool-card");
+    if (toolCard) {
+      toolCard.addEventListener("dragover", (e) => {
+        if (this.files.length > 0 && e.dataTransfer?.types?.includes("Files")) {
+          e.preventDefault();
+        }
+      });
+      toolCard.addEventListener("drop", (e) => {
+        if (this.files.length > 0 && e.dataTransfer?.files?.length) {
+          e.preventDefault();
+          this.handleFiles(e.dataTransfer.files);
+        }
+      });
+    }
+
     /* Event Delegation for File Actions */
     const fileListContainer = document.getElementById("fileListContainer");
     if (fileListContainer) {
@@ -721,11 +737,15 @@ class PDFCompiler {
   updateButtons() {
     const mergeBtn = document.getElementById("mergePdfBtn");
     const clearBtn = document.getElementById("clearAllBtn");
+    const uploadArea = document.getElementById("uploadArea");
     const actionRow = document.getElementById("actionRow") || document.querySelector(".action-row");
     const sortBtns = document.getElementById("sortBtns") || document.querySelector(".sort-btns");
     const optionsSection = document.getElementById("optionsSection");
     const hasFiles = this.files.length > 0;
 
+    if (uploadArea) {
+      uploadArea.hidden = hasFiles;
+    }
     if (actionRow) {
       actionRow.style.display = hasFiles ? "" : "none";
     }
