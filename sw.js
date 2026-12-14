@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v100";
+const CACHE_VERSION = "v101";
 const CACHE_PREFIX = "pdfmaster-";
 
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
@@ -181,6 +181,7 @@ const PRECACHE_URLS = [
   "/js/faq.js",
   "/js/happy-gupta-founder-of-pdfmaster.js",
   "/js/index.js",
+  "/js/tool-search.js",
   "/js/insert-blank-page-pdf.js",
   "/js/ocr-pdf.js",
   "/js/page-number-pdf.js",

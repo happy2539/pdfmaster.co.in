@@ -341,8 +341,10 @@
     <main id="main-content">
       <!-- ═══════════════ HERO ═══════════════ -->
       <section class="hero">
-        <div class="hero-glow hero-glow-1"></div>
-        <div class="hero-glow hero-glow-2"></div>
+        <div class="hero-glow-wrap" aria-hidden="true">
+          <div class="hero-glow hero-glow-1"></div>
+          <div class="hero-glow hero-glow-2"></div>
+        </div>
         <div class="container">
           <div class="hero-inner">
             <h1>Your All-in-One<br /><em>PDF Toolkit</em></h1>
@@ -422,6 +424,67 @@
               Convert, compress, split, merge and transform PDFs and images —
               entirely in your browser. Your files never leave your device.
             </p>
+
+            <div class="hero-search-wrap" id="heroSearchWrap">
+              <div class="hero-search-box">
+                <span class="hero-search-icon" aria-hidden="true">
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </span>
+                <input
+                  type="search"
+                  id="heroToolSearch"
+                  class="hero-search-input"
+                  placeholder='Search 21+ PDF tools — e.g. "merge", "shrink", "hide text"...'
+                  autocomplete="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  role="combobox"
+                  aria-label="Search PDF tools"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="heroSearchDropdown"
+                />
+                <kbd class="hero-search-kbd" id="heroSearchKbd" aria-hidden="true">/</kbd>
+                <button
+                  type="button"
+                  class="search-clear-btn"
+                  id="heroSearchClear"
+                  aria-label="Clear search"
+                  hidden
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                  >
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div
+                class="hero-search-dropdown"
+                id="heroSearchDropdown"
+                role="listbox"
+                aria-label="Matching PDF tools"
+                hidden
+              ></div>
+            </div>
 
             <div class="hero-btns">
               <a href="#tools" class="btn-red">
@@ -508,6 +571,64 @@
               device, no uploads needed.
             </p>
           </div>
+
+          <div class="tools-toolbar">
+            <div class="tools-filter-tabs" role="tablist" aria-label="Tool categories">
+              <button type="button" class="ftab tools-filter-tab active" data-filter="all" role="tab" aria-selected="true">All Tools</button>
+              <button type="button" class="ftab tools-filter-tab" data-filter="organize" role="tab" aria-selected="false">Organize</button>
+              <button type="button" class="ftab tools-filter-tab" data-filter="edit" role="tab" aria-selected="false">Edit &amp; View</button>
+              <button type="button" class="ftab tools-filter-tab" data-filter="convert" role="tab" aria-selected="false">Convert &amp; OCR</button>
+              <button type="button" class="ftab tools-filter-tab" data-filter="security" role="tab" aria-selected="false">Security &amp; Size</button>
+            </div>
+            <div class="grid-search-box">
+              <span class="grid-search-icon" aria-hidden="true">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </span>
+              <input
+                type="search"
+                id="gridToolSearch"
+                class="grid-search-input"
+                placeholder="Filter toolkit..."
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+                aria-label="Filter toolkit tools"
+              />
+              <button
+                type="button"
+                class="search-clear-btn"
+                id="gridSearchClear"
+                aria-label="Clear filter"
+                hidden
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                >
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="tools-search-status" id="toolsSearchStatus" aria-live="polite" hidden></div>
 
           <div class="tools-grid" id="tGrid">
             <!-- ────── AVAILABLE TOOLS ────── -->
@@ -751,7 +872,7 @@
                 </div>
                 <span class="tbadge tbadge-live">Live</span>
               </div>
-              <h3>PDF Metadata Viewer &amp Remover</h3>
+              <h3>PDF Metadata Viewer &amp; Remover</h3>
               <p>
                 Strip and view all hidden metadata from PDF files to protect
                 your privacy before sharing documents publicly.
@@ -1445,6 +1566,38 @@
               </a>
             </div>
           </div>
+
+          <div class="tools-empty" id="toolsEmptyState" hidden>
+            <div class="tools-empty-icon" aria-hidden="true">
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </div>
+            <h3 id="emptyQueryMsg">No matching tool found.</h3>
+            <p id="emptyFormatHint">
+              Try keywords like "merge", "shrink", "hide text", or "unlock".
+            </p>
+            <div class="tools-empty-actions">
+              <button type="button" class="empty-chip" data-suggest="merge">Merge PDF</button>
+              <button type="button" class="empty-chip" data-suggest="compress">Compress PDF</button>
+              <button type="button" class="empty-chip" data-suggest="photo to pdf">Photo to PDF</button>
+              <button type="button" class="empty-chip" data-suggest="unlock">Unlock PDF</button>
+              <button type="button" class="empty-chip" data-suggest="redact">Redact PDF</button>
+            </div>
+            <button type="button" class="btn-outline empty-reset-btn" id="emptyResetBtn">
+              Show All 21 Tools
+            </button>
+          </div>
         </div>
       </section>
 
@@ -1881,6 +2034,7 @@
     <button class="b2t" id="b2t" aria-label="Back to top"></button>
 
     <script src="js/index.js"></script>
+    <script src="js/tool-search.js" defer></script>
     <script src="js/festival-theme.js" defer></script>
     <script>
       // Reveal animations – deferred until after render
