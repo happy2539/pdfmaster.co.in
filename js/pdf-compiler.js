@@ -112,7 +112,19 @@ if (optionsToggleBtn && optionsSection) {
    MINI TOGGLES
 ═══════════════════════════════════════════════════ */
 document.querySelectorAll(".mini-toggle").forEach((btn) => {
-  btn.addEventListener("click", () => btn.classList.toggle("on"));
+  btn.setAttribute("aria-pressed", btn.classList.contains("on") ? "true" : "false");
+  btn.addEventListener("click", () => {
+    btn.classList.toggle("on");
+    btn.setAttribute("aria-pressed", btn.classList.contains("on") ? "true" : "false");
+  });
+});
+
+document.querySelectorAll(".toggle-row").forEach((row) => {
+  row.addEventListener("click", (e) => {
+    if (e.target.closest(".mini-toggle, a, input, select, button")) return;
+    const btn = row.querySelector(".mini-toggle");
+    if (btn) btn.click();
+  });
 });
 
 
@@ -189,6 +201,7 @@ class PDFCompiler {
     this.files = [];
     this.sortable = null;
     this.dbPromise = null;
+    this.qpdfPromise = null;
     this.saveTimer = null;
     this.isConversionComplete = false;
     this.lastMergedBlob = null;
@@ -253,13 +266,15 @@ class PDFCompiler {
       });
     });
 
-    const toggleBlank = document.getElementById("toggleBlankPage");
-    if (toggleBlank) {
-      toggleBlank.addEventListener("click", () => {
-        this.invalidateMergedPdf();
-        this.scheduleDBSave();
-      });
-    }
+    ["toggleBlankPage", "togglePageNumbers", "toggleBookmarks"].forEach((id) => {
+      const toggleEl = document.getElementById(id);
+      if (toggleEl) {
+        toggleEl.addEventListener("click", () => {
+          this.invalidateMergedPdf();
+          this.scheduleDBSave();
+        });
+      }
+    });
 
     // Global download button click listener: when user clicks any download button, delete recovery session
     document.addEventListener("click", (e) => {
@@ -335,6 +350,244 @@ class PDFCompiler {
     this.updateButtons();
   }
 
+  /** Check head and tail of raw PDF bytes for an encryption dictionary. */
+  isPdfEncryptedBytes(bytes) {
+    try {
+      const dec = new TextDecoder("latin1");
+      const head = dec.decode(bytes.subarray(0, Math.min(bytes.length, 16384)));
+      const tail = dec.decode(
+        bytes.subarray(Math.max(0, bytes.length - 16384)),
+      );
+      return /\/Encrypt\b/.test(head) || /\/Encrypt\b/.test(tail);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /** Lazy-load and instantiate QPDF WebAssembly once per session. */
+  async getQPDF() {
+    if (!this.qpdfPromise) {
+      this.qpdfPromise = (async () => {
+        if (
+          typeof window.createQPDFModule !== "function" &&
+          typeof window.Module !== "function"
+        ) {
+          await new Promise((resolve, reject) => {
+            const existing = document.querySelector(
+              'script[data-qpdf-vendor="true"], script[src*="qpdf.js"]',
+            );
+            if (existing) {
+              if (
+                typeof window.createQPDFModule === "function" ||
+                typeof window.Module === "function"
+              ) {
+                resolve();
+                return;
+              }
+              existing.addEventListener("load", resolve, { once: true });
+              existing.addEventListener(
+                "error",
+                () => reject(new Error("Failed to load QPDF engine.")),
+                { once: true },
+              );
+              return;
+            }
+            const s = document.createElement("script");
+            s.src = "/assets/vendor/qpdf.js";
+            s.async = true;
+            s.dataset.qpdfVendor = "true";
+            s.onload = () => resolve();
+            s.onerror = () => reject(new Error("Failed to load QPDF engine."));
+            document.head.appendChild(s);
+          });
+        }
+
+        const createModule = window.createQPDFModule || window.Module;
+        if (typeof createModule !== "function") {
+          throw new Error("QPDF WASM factory unavailable.");
+        }
+
+        return await createModule({
+          locateFile: (p) =>
+            p.endsWith(".wasm") ? "/assets/vendor/qpdf.wasm" : p,
+          noInitialRun: true,
+          print: () => {},
+          printErr: () => {},
+        });
+      })().catch((err) => {
+        this.qpdfPromise = null;
+        throw err;
+      });
+    }
+    return await this.qpdfPromise;
+  }
+
+  /** Decrypt raw PDF bytes with QPDF WASM and verify with pdf-lib. */
+  async decryptPdfBytes(rawBytes, password = "") {
+    const qpdf = await this.getQPDF();
+    const stamp = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const inPath = `/in_${stamp}.pdf`;
+    const outPath = `/out_${stamp}.pdf`;
+
+    try {
+      qpdf.FS.writeFile(inPath, rawBytes);
+      const exitCode = qpdf.callMain([
+        "--allow-weak-crypto",
+        `--password=${password}`,
+        inPath,
+        "--decrypt",
+        outPath,
+      ]);
+
+      if (exitCode !== 0 && exitCode !== 3) {
+        return null;
+      }
+
+      const outBytes = qpdf.FS.readFile(outPath);
+      if (!outBytes || outBytes.byteLength === 0) {
+        return null;
+      }
+
+      const cleanBuf = outBytes.slice().buffer;
+      const doc = await PDFLib.PDFDocument.load(cleanBuf, {
+        ignoreEncryption: false,
+      });
+      return { buf: cleanBuf, doc };
+    } catch (_) {
+      return null;
+    } finally {
+      try {
+        qpdf.FS.unlink(inPath);
+      } catch (_) {}
+      try {
+        qpdf.FS.unlink(outPath);
+      } catch (_) {}
+    }
+  }
+
+  /** Prompt user for a password and unlock the encrypted PDF locally via QPDF. */
+  promptAndUnlockPdf(file, rawBytes, batchInfo = null) {
+    const modal = document.getElementById("passwordModal");
+    const form = document.getElementById("pdfPasswordForm");
+    const input = document.getElementById("pdfPasswordInput");
+    const eyeBtn = document.getElementById("togglePdfPasswordVis");
+    const errEl = document.getElementById("pdfPasswordError");
+    const nameEl = document.getElementById("lockedPdfName");
+    const metaEl = document.getElementById("lockedPdfMeta");
+    const skipBtn = document.getElementById("skipLockedPdfBtn");
+    const closeBtn = document.getElementById("closePasswordModalBtn");
+    const unlockBtn = document.getElementById("unlockLockedPdfBtn");
+
+    if (!modal || !form || !input) {
+      return Promise.resolve(null);
+    }
+
+    return new Promise((resolve) => {
+      if (nameEl) nameEl.textContent = file.name;
+      if (metaEl) {
+        metaEl.textContent =
+          batchInfo && batchInfo.total > 1
+            ? `${batchInfo.index} of ${batchInfo.total}`
+            : this.fmtSize(file.size);
+      }
+      input.value = "";
+      input.type = "password";
+      if (eyeBtn) eyeBtn.setAttribute("aria-label", "Show password");
+      if (errEl) {
+        errEl.hidden = true;
+        errEl.textContent = "";
+      }
+      if (unlockBtn) {
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = "Unlock & Add PDF";
+      }
+
+      let busy = false;
+      const finish = (result) => {
+        modal.classList.remove("show");
+        form.removeEventListener("submit", onSubmit);
+        skipBtn?.removeEventListener("click", onCancel);
+        closeBtn?.removeEventListener("click", onCancel);
+        eyeBtn?.removeEventListener("click", onToggleVis);
+        document.removeEventListener("keydown", onKeyDown);
+        resolve(result);
+      };
+
+      const onCancel = () => {
+        if (!busy) finish(null);
+      };
+
+      const onKeyDown = (e) => {
+        if (e.key === "Escape") onCancel();
+      };
+
+      const onToggleVis = () => {
+        const showPlain = input.type === "password";
+        input.type = showPlain ? "text" : "password";
+        if (eyeBtn) {
+          eyeBtn.setAttribute(
+            "aria-label",
+            showPlain ? "Hide password" : "Show password",
+          );
+        }
+        input.focus();
+      };
+
+      const showError = (msg) => {
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.hidden = false;
+        }
+        input.focus();
+        input.select();
+      };
+
+      const onSubmit = async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        const password = input.value;
+        if (!password) {
+          showError("Please enter the PDF password.");
+          return;
+        }
+
+        busy = true;
+        if (errEl) errEl.hidden = true;
+        if (unlockBtn) {
+          unlockBtn.disabled = true;
+          unlockBtn.textContent = "Unlocking…";
+        }
+
+        try {
+          const unlocked = await this.decryptPdfBytes(rawBytes, password);
+          if (unlocked) {
+            finish(unlocked);
+            return;
+          }
+          showError("Incorrect password. Please verify and try again.");
+        } catch (err) {
+          console.error("Unlock error:", err);
+          showError("Could not initialize the unlock engine. Please try again.");
+        } finally {
+          busy = false;
+          if (unlockBtn) {
+            unlockBtn.disabled = false;
+            unlockBtn.textContent = "Unlock & Add PDF";
+          }
+        }
+      };
+
+      form.addEventListener("submit", onSubmit);
+      skipBtn?.addEventListener("click", onCancel);
+      closeBtn?.addEventListener("click", onCancel);
+      eyeBtn?.addEventListener("click", onToggleVis);
+      document.addEventListener("keydown", onKeyDown);
+
+      modal.classList.add("show");
+      requestAnimationFrame(() => input.focus());
+    });
+  }
+
   async handleFiles(fileList) {
     const pdfs = Array.from(fileList).filter((f) => {
       if (
@@ -384,6 +637,8 @@ class PDFCompiler {
       }
     }
 
+    let addedCount = 0;
+
     for (let i = 0; i < pdfs.length; i++) {
       const file = pdfs[i];
       const currentPct = Math.round((i / pdfs.length) * 92);
@@ -397,10 +652,69 @@ class PDFCompiler {
 
       try {
         let buf = await file.arrayBuffer();
-        const doc = await PDFLib.PDFDocument.load(buf, {
-          ignoreEncryption: false,
-        });
+        let doc = null;
+        let unlockMode = null;
+
+        try {
+          doc = await PDFLib.PDFDocument.load(buf, {
+            ignoreEncryption: false,
+          });
+        } catch (loadErr) {
+          const u8 = new Uint8Array(buf);
+          const looksEncrypted =
+            /encrypt/i.test(loadErr?.message || "") ||
+            this.isPdfEncryptedBytes(u8);
+
+          if (!looksEncrypted) {
+            throw loadErr;
+          }
+
+          this.setLoadingText(
+            `Checking lock on ${this.truncate(file.name, 26)}…`,
+          );
+          const ownerUnlocked = await this.decryptPdfBytes(u8, "");
+
+          if (ownerUnlocked) {
+            buf = ownerUnlocked.buf;
+            doc = ownerUnlocked.doc;
+            unlockMode = "restrictions";
+          } else {
+            this.showLoadingModal(false);
+            const promptUnlocked = await this.promptAndUnlockPdf(file, u8, {
+              index: i + 1,
+              total: pdfs.length,
+            });
+
+            if (!promptUnlocked) {
+              showToast(`Skipped locked file "${file.name}".`, "info", 3500);
+              if (i < pdfs.length - 1) {
+                this.showLoadingModal(
+                  true,
+                  "Loading PDF Files…",
+                  "Continuing…",
+                  currentPct,
+                );
+              }
+              continue;
+            }
+
+            buf = promptUnlocked.buf;
+            doc = promptUnlocked.doc;
+            unlockMode = "password";
+
+            if (i < pdfs.length - 1) {
+              this.showLoadingModal(
+                true,
+                "Loading PDF Files…",
+                `Unlocked ${this.truncate(file.name, 26)}…`,
+                currentPct,
+              );
+            }
+          }
+        }
+
         const pageCount = doc.getPageCount();
+        const actualSize = buf.byteLength || file.size;
         const fileId =
           "pdf_" +
           Date.now().toString(36) +
@@ -412,7 +726,7 @@ class PDFCompiler {
           await this.saveSingleFileToDB({
             id: fileId,
             name: file.name,
-            size: file.size,
+            size: actualSize,
             pages: pageCount,
             isOffloaded: true,
             buf: buf,
@@ -427,7 +741,7 @@ class PDFCompiler {
           this.files.push({
             id: fileId,
             name: file.name,
-            size: file.size,
+            size: actualSize,
             pages: pageCount,
             isOffloaded: true,
             buf: null, // Zero RAM retention
@@ -439,7 +753,7 @@ class PDFCompiler {
           this.files.push({
             id: fileId,
             name: file.name,
-            size: file.size,
+            size: actualSize,
             pages: pageCount,
             isOffloaded: false,
             buf: buf, // Retained in RAM
@@ -447,19 +761,35 @@ class PDFCompiler {
             toPage: "",
           });
         }
+
+        addedCount++;
+        if (unlockMode === "password") {
+          showToast(`"${file.name}" unlocked and added!`, "success", 3500);
+        } else if (unlockMode === "restrictions") {
+          showToast(
+            `Removed restrictions from "${file.name}" and added!`,
+            "success",
+            3500,
+          );
+        }
       } catch (err) {
         console.error(err);
         showToast(
-          `Could not read "${file.name}". It may be encrypted or damaged.`,
+          `Could not read "${file.name}". It may be damaged.`,
           "error",
           5000,
         );
       }
     }
 
-    this.setLoadingProgress(100);
-    this.setLoadingText("All files loaded successfully!");
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    const loadingModalOpen = document
+      .getElementById("loadingModal")
+      ?.classList.contains("show");
+    if (addedCount > 0 && loadingModalOpen) {
+      this.setLoadingProgress(100);
+      this.setLoadingText("All files loaded successfully!");
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
 
     this.showLoadingModal(false);
     this.invalidateMergedPdf();
@@ -855,9 +1185,12 @@ class PDFCompiler {
 
     try {
       const merged = await PDFLib.PDFDocument.create();
-      const addBlank = document
-        .getElementById("toggleBlankPage")
-        .classList.contains("on");
+      const addBlank = Boolean(
+        document.getElementById("toggleBlankPage")?.classList.contains("on"),
+      );
+      const addPageNumbers = Boolean(
+        document.getElementById("togglePageNumbers")?.classList.contains("on"),
+      );
       const metaTitle = document.getElementById("metaTitle").value.trim();
       const metaAuth = document.getElementById("metaAuthor").value.trim();
       const metaSub = document.getElementById("metaSubject").value.trim();
@@ -895,6 +1228,13 @@ class PDFCompiler {
           fileBuffer = null;
           srcDoc = null;
         }
+      }
+
+      if (addPageNumbers) {
+        this.setLoadingProgress(90);
+        this.setLoadingText("Adding page numbers…");
+        await new Promise((r) => setTimeout(r, 20));
+        await this.stampPageNumbers(merged);
       }
 
       /* Metadata */
@@ -988,6 +1328,103 @@ class PDFCompiler {
         "error",
         6000,
       );
+    }
+  }
+
+  /** Compute unrotated PDF coordinates and draw angle from visual page coordinates. */
+  calcPageNumberCoords(box, rotAngle, vx, vy) {
+    if (rotAngle === 90) {
+      return { x: box.x + box.width - vy, y: box.y + vx, angle: 90 };
+    }
+    if (rotAngle === 180) {
+      return {
+        x: box.x + box.width - vx,
+        y: box.y + box.height - vy,
+        angle: 180,
+      };
+    }
+    if (rotAngle === 270) {
+      return { x: box.x + vy, y: box.y + box.height - vx, angle: 270 };
+    }
+    return { x: box.x + vx, y: box.y + vy, angle: 0 };
+  }
+
+  /** Stamp a circular page-number badge onto every page of the merged PDF. */
+  async stampPageNumbers(merged) {
+    const pages = merged.getPages();
+    const totalPages = pages.length;
+    if (!totalPages) return;
+
+    const font = await merged.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    const textColor = PDFLib.rgb(0.118, 0.161, 0.231);
+    const pillFillColor = PDFLib.rgb(0.965, 0.972, 0.984);
+    const pillBorderColor = PDFLib.rgb(0.82, 0.85, 0.89);
+
+    for (let i = 0; i < totalPages; i++) {
+      const page = pages[i];
+      const media = page.getMediaBox();
+      const crop = page.getCropBox();
+      const left = Math.max(media.x, crop.x);
+      const bottom = Math.max(media.y, crop.y);
+      const right = Math.min(media.x + media.width, crop.x + crop.width);
+      const top = Math.min(media.y + media.height, crop.y + crop.height);
+      const box =
+        right > left && top > bottom
+          ? { x: left, y: bottom, width: right - left, height: top - bottom }
+          : media;
+
+      const rawAngle = page.getRotation()?.angle || 0;
+      const rotAngle = ((rawAngle % 360) + 360) % 360;
+      const isQuarterTurn = rotAngle === 90 || rotAngle === 270;
+      const visW = isQuarterTurn ? box.height : box.width;
+      const visH = isQuarterTurn ? box.width : box.height;
+
+      const label = String(i + 1);
+      const fontSize = Math.max(
+        8,
+        Math.min(10.5, Math.round(Math.min(visW, visH) * 0.022)),
+      );
+      const textWidth = font.widthOfTextAtSize(label, fontSize);
+      const capHeight = font.heightAtSize(fontSize, { descender: false });
+
+      const diameter = Math.min(
+        Math.max(22, Math.ceil(Math.max(textWidth, capHeight) + fontSize * 1.15)),
+        Math.max(14, visW - 12),
+        Math.max(14, visH - 12),
+      );
+      const radius = diameter / 2;
+
+      const marginY = Math.max(10, Math.min(20, Math.round(visH * 0.028)));
+      const vcx = visW / 2;
+      const vcy = marginY + radius;
+
+      const centerPos = this.calcPageNumberCoords(box, rotAngle, vcx, vcy);
+      page.drawCircle({
+        x: centerPos.x,
+        y: centerPos.y,
+        size: radius,
+        color: pillFillColor,
+        opacity: 0.94,
+        borderColor: pillBorderColor,
+        borderWidth: 0.75,
+        borderOpacity: 0.9,
+      });
+
+      const vx = vcx - textWidth / 2;
+      const vy = vcy - capHeight / 2;
+      const textPos = this.calcPageNumberCoords(box, rotAngle, vx, vy);
+      page.drawText(label, {
+        x: textPos.x,
+        y: textPos.y,
+        size: fontSize,
+        font,
+        color: textColor,
+        rotate: PDFLib.degrees(textPos.angle),
+      });
+
+      if (i > 0 && i % 20 === 0) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
     }
   }
 
@@ -1098,6 +1535,14 @@ class PDFCompiler {
           document
             .getElementById("toggleBlankPage")
             ?.classList.contains("on") || false,
+        addPageNumbers:
+          document
+            .getElementById("togglePageNumbers")
+            ?.classList.contains("on") || false,
+        preserveBookmarks:
+          document
+            .getElementById("toggleBookmarks")
+            ?.classList.contains("on") ?? true,
         compressionLevel:
           document.getElementById("compressionLevel")?.value || "medium",
         metaTitle: document.getElementById("metaTitle")?.value || "",
@@ -1232,11 +1677,22 @@ class PDFCompiler {
         ) {
           document.getElementById("pdfName").value = session.pdfName;
         }
-        if (document.getElementById("toggleBlankPage")) {
-          document
-            .getElementById("toggleBlankPage")
-            .classList.toggle("on", !!session.addBlank);
-        }
+        [
+          ["toggleBlankPage", !!session.addBlank],
+          ["togglePageNumbers", !!session.addPageNumbers],
+          [
+            "toggleBookmarks",
+            session.preserveBookmarks !== undefined
+              ? !!session.preserveBookmarks
+              : true,
+          ],
+        ].forEach(([id, active]) => {
+          const btn = document.getElementById(id);
+          if (btn) {
+            btn.classList.toggle("on", active);
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
+          }
+        });
         if (
           document.getElementById("compressionLevel") &&
           session.compressionLevel
