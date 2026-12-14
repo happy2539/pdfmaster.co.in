@@ -344,9 +344,6 @@ class PDFCompiler {
       "Loading PDF Files…",
       `Preparing ${pdfs.length} file${pdfs.length > 1 ? "s" : ""}…`,
       0,
-      useLowRam
-        ? `⚡ Low-RAM Mode (Combined: ${this.fmtSize(combinedTotalSize)} > 50MB)`
-        : `🚀 In-Memory RAM Mode (Combined: ${this.fmtSize(combinedTotalSize)})`,
     );
 
     // If transitioning existing files to Low-RAM mode because combined total now exceeds 50MB:
@@ -473,33 +470,21 @@ class PDFCompiler {
     }
   }
 
-  getEmptyStateHtml() {
-    return `
-      <div class="empty-state show" id="emptyState">
-        <div class="es-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
-            <polyline points="14 2 14 8 20 8"/>
-          </svg>
-        </div>
-        <p>No PDF files added yet.<br />Upload two or more PDFs above to combine them.</p>
-      </div>
-    `;
-  }
-
   render() {
     const container = document.getElementById("fileListContainer");
     if (!container) return;
 
+    const hasFiles = this.files.length > 0;
     const title = document.getElementById("fileCountBadge");
     if (title) {
-      title.textContent = this.files.length
+      title.textContent = hasFiles
         ? `(${this.files.length} file${this.files.length > 1 ? "s" : ""})`
         : "";
     }
 
-    if (!this.files.length) {
-      container.innerHTML = this.getEmptyStateHtml();
+    if (!hasFiles) {
+      container.innerHTML = "";
+      container.hidden = true;
       if (this.sortable) {
         try {
           this.sortable.destroy();
@@ -508,6 +493,7 @@ class PDFCompiler {
       }
       return;
     }
+    container.hidden = false;
 
     const html = this.files
       .map(
@@ -736,10 +722,21 @@ class PDFCompiler {
     const mergeBtn = document.getElementById("mergePdfBtn");
     const clearBtn = document.getElementById("clearAllBtn");
     const actionRow = document.getElementById("actionRow") || document.querySelector(".action-row");
+    const sortBtns = document.getElementById("sortBtns") || document.querySelector(".sort-btns");
+    const optionsSection = document.getElementById("optionsSection");
+    const hasFiles = this.files.length > 0;
+
     if (actionRow) {
-      actionRow.style.display = this.files.length > 0 ? "" : "none";
+      actionRow.style.display = hasFiles ? "" : "none";
     }
-    clearBtn.disabled = this.files.length === 0;
+    if (sortBtns) {
+      sortBtns.hidden = !hasFiles;
+    }
+    if (optionsSection) {
+      optionsSection.hidden = !hasFiles;
+      if (!hasFiles) optionsSection.classList.remove("open");
+    }
+    clearBtn.disabled = !hasFiles;
     mergeBtn.disabled = this.files.length < 2;
     mergeBtn.innerHTML =
       this.files.length < 2
@@ -834,9 +831,6 @@ class PDFCompiler {
       "Merging & Compiling PDFs…",
       "Initializing merge engine…",
       0,
-      useLowRam
-        ? `⚡ Low-RAM Streaming Mode (Total: ${this.fmtSize(totalCombinedSize)})`
-        : `🚀 In-Memory Mode (Total: ${this.fmtSize(totalCombinedSize)})`,
     );
 
     try {
@@ -977,23 +971,14 @@ class PDFCompiler {
     }
   }
 
-  showLoadingModal(show, title = "Processing…", msg = "Please wait…", pct = 0, meta = null) {
+  showLoadingModal(show, title = "Processing…", msg = "Please wait…", pct = 0) {
     const modal = document.getElementById("loadingModal");
     const wrap = document.getElementById("loadingWrap");
     const titleEl = document.getElementById("modalLoadingTitle");
-    const metaEl = document.getElementById("loadingMeta");
 
     if (modal) {
       modal.classList.toggle("show", show);
       if (titleEl) titleEl.textContent = title;
-      if (metaEl) {
-        if (meta) {
-          metaEl.textContent = meta;
-          metaEl.style.display = "inline-flex";
-        } else {
-          metaEl.style.display = "none";
-        }
-      }
     }
     if (wrap) {
       wrap.classList.toggle("show", show);

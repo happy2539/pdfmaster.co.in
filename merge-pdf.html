@@ -877,7 +877,7 @@
             ></span>
           </div>
 
-          <div class="sort-btns">
+          <div class="sort-btns" id="sortBtns" hidden>
             <button class="sort-btn" id="sortByName" type="button">
               Sort A–Z
             </button>
@@ -975,34 +975,10 @@
           </div>
 
           <!-- File List -->
-          <div id="fileListContainer">
-            <div class="empty-state show" id="emptyState">
-              <div class="es-icon" aria-hidden="true">
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path
-                    d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
-                  />
-                  <polyline points="14 2 14 8 20 8" />
-                </svg>
-              </div>
-              <p>
-                No PDF files added yet.<br />Upload two or more PDFs above to
-                combine them.
-              </p>
-            </div>
-          </div>
+          <div id="fileListContainer" hidden></div>
 
           <!-- Collapsible Options Accordion -->
-          <div class="options-section" id="optionsSection">
+          <div class="options-section" id="optionsSection" hidden>
             <button
               type="button"
               class="options-toggle-btn"
@@ -2370,11 +2346,6 @@
           Loading PDF Files…
         </h3>
         <p class="loading-modal-msg" id="loadingTxt">Reading files…</p>
-        <div
-          class="loading-modal-meta"
-          id="loadingMeta"
-          style="display: none"
-        ></div>
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
         </div>
