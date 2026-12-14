@@ -1789,6 +1789,23 @@ header nav {
   line-height: 1.7;
 }
 
+.sec-desc a,
+.feat-card p a,
+.step-body p a,
+.faq-answer a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sec-desc a:hover,
+.feat-card p a:hover,
+.step-body p a:hover,
+.faq-answer a:hover {
+  color: var(--primary-dark);
+}
+
 /* Feature Grid */
 .feat-grid {
   display: grid;
