@@ -2,30 +2,30 @@
    Categorized Footer Styles - PDFMaster
    ========================================================================== */
 
-/* Design tokens matching sign-pdf.html */
+/* Design tokens mapped from /css/brand-colors.css with standalone fallbacks */
 .site-footer {
-  --footer-accent: #e8372a;
-  --footer-accent-light: rgba(232, 55, 42, 0.08);
-  --footer-surface: #ffffff;
-  --footer-surface-2: #f2f1ef;
-  --footer-border: #e4e2de;
-  --footer-text: #1a1917;
-  --footer-text-2: #4a4845;
-  --footer-text-3: #7a7875;
+  --footer-accent: var(--brand-primary, #b91c1c);
+  --footer-accent-light: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
+  --footer-surface: var(--brand-footer-surface, #ffffff);
+  --footer-surface-2: var(--brand-footer-surface-2, #f2f1ef);
+  --footer-border: var(--brand-footer-border, #e4e2de);
+  --footer-text: var(--brand-footer-text, #1a1917);
+  --footer-text-2: var(--brand-footer-text-2, #4a4845);
+  --footer-text-3: var(--brand-footer-text-3, #7a7875);
   --footer-font-heading: "Sora", "Plus Jakarta Sans", sans-serif;
   --footer-font-body: "DM Sans", sans-serif;
 }
 
 [data-theme="dark"] .site-footer,
 html[data-theme="dark"] .site-footer {
-  --footer-accent: #e8372a;
-  --footer-accent-light: rgba(232, 55, 42, 0.12);
-  --footer-surface: #1c1b1a;
-  --footer-surface-2: #252422;
-  --footer-border: #333230;
-  --footer-text: #f0ede8;
-  --footer-text-2: #b5b0a8;
-  --footer-text-3: #7a7875;
+  --footer-accent: var(--brand-primary, #e5484d);
+  --footer-accent-light: var(--brand-primary-soft, rgba(229, 72, 77, 0.12));
+  --footer-surface: var(--brand-footer-surface, #18181b);
+  --footer-surface-2: var(--brand-footer-surface-2, #222227);
+  --footer-border: var(--brand-footer-border, #27272d);
+  --footer-text: var(--brand-footer-text, #f3f2ef);
+  --footer-text-2: var(--brand-footer-text-2, #9f9ea4);
+  --footer-text-3: var(--brand-footer-text-3, #76757c);
 }
 
 /* Footer Container */

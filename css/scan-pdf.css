@@ -6,11 +6,11 @@
 
 /* ===== DESIGN TOKENS ===== */
 :root {
-  --accent: #e8372a;
-  --accent-dark: #c42d21;
-  --accent-light: rgba(232, 55, 42, 0.08);
-  --accent-glow: rgba(232, 55, 42, 0.25);
-  --accent-soft: rgba(232, 55, 42, 0.12);
+  --accent: var(--brand-shared-accent, #b91c1c);
+  --accent-dark: var(--brand-shared-accent-hover, #991b1b);
+  --accent-light: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
+  --accent-glow: var(--brand-primary-glow, rgba(185, 28, 28, 0.24));
+  --accent-soft: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
 
   --shield-green: #10b981;
   --shield-green-bg: rgba(16, 185, 129, 0.12);
@@ -471,12 +471,12 @@ header nav {
 
 .btn-ghost-danger {
   color: var(--accent);
-  border-color: rgba(232, 55, 42, 0.3);
+  border-color: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.3);
   background: var(--accent-light);
 }
 
 .btn-ghost-danger:hover:not(:disabled) {
-  background: rgba(232, 55, 42, 0.16);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.16);
   border-color: var(--accent);
 }
 

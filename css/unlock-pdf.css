@@ -5,10 +5,10 @@
 
 /* ===== DESIGN TOKENS ===== */
 :root {
-  --accent: #e8372a;
-  --accent-dark: #c42d21;
-  --accent-light: rgba(232, 55, 42, 0.08);
-  --accent-glow: rgba(232, 55, 42, 0.25);
+  --accent: var(--brand-shared-accent, #b91c1c);
+  --accent-dark: var(--brand-shared-accent-hover, #991b1b);
+  --accent-light: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
+  --accent-glow: var(--brand-primary-glow, rgba(185, 28, 28, 0.24));
 
   --shield-green: #10b981;
   --shield-green-dark: #059669;
@@ -564,7 +564,7 @@ button {
   gap: 6px;
   background: transparent;
   color: var(--accent);
-  border: 1px solid rgba(232, 55, 42, 0.3);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.3);
   border-radius: var(--radius-sm);
   font-size: 0.82rem;
   font-weight: 600;
@@ -1266,12 +1266,12 @@ button {
 
 .comparison-table th.highlight-col,
 .comparison-table td.highlight-col {
-  background: rgba(232, 55, 42, 0.04);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.04);
 }
 
 [data-theme="dark"] .comparison-table th.highlight-col,
 [data-theme="dark"] .comparison-table td.highlight-col {
-  background: rgba(232, 55, 42, 0.08);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.08);
 }
 
 .comparison-table tr:last-child td {

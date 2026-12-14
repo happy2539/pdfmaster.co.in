@@ -52,10 +52,10 @@ select {
 
 /* ============ DESIGN TOKENS ============ */
 :root {
-  --accent: #e8372a;
-  --accent-hover: #cf2c20;
-  --accent-soft: rgba(232, 55, 42, 0.09);
-  --accent-soft-2: rgba(232, 55, 42, 0.16);
+  --accent: var(--brand-shared-accent, #b91c1c);
+  --accent-hover: var(--brand-shared-accent-hover, #991b1b);
+  --accent-soft: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
+  --accent-soft-2: var(--brand-primary-mid, rgba(185, 28, 28, 0.16));
   --font-head: "Sora", system-ui, sans-serif;
   --font-body: "DM Sans", system-ui, sans-serif;
   --radius-s: 8px;
@@ -972,9 +972,9 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 1.5px solid #e8372a;
-  background: rgba(232, 55, 42, 0.14);
-  color: #e8372a;
+  border: 1.5px solid var(--brand-shared-accent, #b91c1c);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.14);
+  color: var(--brand-shared-accent, #b91c1c);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2184,6 +2184,6 @@ body.editor-active .sig-type-preview-card:hover {
   margin: 4px 0;
 }
 .ctx-item.ctx-danger:not(:disabled):hover {
-  background: rgba(232, 55, 42, 0.12);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.12);
   color: var(--accent);
 }

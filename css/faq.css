@@ -1,19 +1,19 @@
 /* ════════ TOKENS ════════ */
 :root {
-  --primary: #e8372a;
-  --primary-dark: #c62d21;
-  --primary-soft: rgba(232, 55, 42, 0.08);
-  --primary-mid: rgba(232, 55, 42, 0.18);
-  --bg: #fff;
+  --primary: var(--brand-shared-accent, #b91c1c);
+  --primary-dark: var(--brand-shared-accent-hover, #991b1b);
+  --primary-soft: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
+  --primary-mid: var(--brand-primary-mid, rgba(185, 28, 28, 0.16));
+  --bg: var(--brand-bg, #f5f6fa);
   --bg-2: #f7f7f8;
   --bg-3: #efeff1;
-  --surface: #fff;
+  --surface: var(--brand-surface, #ffffff);
   --surface-2: #f7f7f8;
-  --text: #0f0f10;
-  --text-2: #4b5263;
+  --text: var(--brand-text, #14151f);
+  --text-2: var(--brand-text-2, #52596a);
   --text-3: #6b7280;
   --text-4: #8e9aaf;
-  --border: rgba(0, 0, 0, 0.08);
+  --border: var(--brand-border, #e4e7ee);
   --border-2: rgba(0, 0, 0, 0.05);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
@@ -23,22 +23,22 @@
   --nav-h: 68px;
 }
 [data-theme="dark"] {
-  --bg: #0c0c0e;
+  --bg: var(--brand-bg, #f5f6fa);
   --bg-2: #131315;
   --bg-3: #1a1a1d;
-  --surface: #141416;
+  --surface: var(--brand-surface, #ffffff);
   --surface-2: #1c1c1f;
   --text: #f0f0f2;
-  --text-2: #9ba3b8;
+  --text-2: var(--brand-text-2, #52596a);
   --text-3: #8e9aaf;
   --text-4: #525c6e;
-  --border: rgba(255, 255, 255, 0.07);
+  --border: var(--brand-border, #e4e7ee);
   --border-2: rgba(255, 255, 255, 0.04);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
-  --primary-soft: rgba(232, 55, 42, 0.12);
-  --primary-mid: rgba(232, 55, 42, 0.22);
+  --primary-soft: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
+  --primary-mid: var(--brand-primary-mid, rgba(185, 28, 28, 0.16));
 }
 
 /* ════════ RESET ════════ */
@@ -153,8 +153,8 @@ header {
   cursor: pointer;
 }
 .theme-toggle:hover {
-  background: rgba(232, 55, 42, 0.07);
-  border-color: rgba(232, 55, 42, 0.18);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.07);
+  border-color: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.18);
   color: var(--primary);
   transform: scale(1.08);
 }
@@ -311,7 +311,7 @@ header {
   height: 360px;
   background: radial-gradient(
     ellipse,
-    rgba(232, 55, 42, 0.09) 0%,
+    rgba(var(--brand-primary-rgb, 185, 28, 28), 0.09) 0%,
     transparent 70%
   );
   pointer-events: none;
@@ -512,7 +512,7 @@ header {
   background: var(--primary);
   color: #fff;
   border-color: var(--primary);
-  box-shadow: 0 4px 14px rgba(232, 55, 42, 0.3);
+  box-shadow: 0 4px 14px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.3);
 }
 .ctab-count {
   display: inline-flex;
@@ -904,7 +904,7 @@ footer {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 16px rgba(232, 55, 42, 0.4);
+  box-shadow: 0 4px 16px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.4);
   opacity: 0;
   transform: translateY(12px);
   pointer-events: none;

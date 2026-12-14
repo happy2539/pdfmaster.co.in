@@ -2,9 +2,9 @@
          CSS CUSTOM PROPERTIES — DESIGN TOKENS
          ═══════════════════════════════════════════ */
 :root {
-  --accent: #e8372a;
-  --accent-hover: #c62d22;
-  --accent-glow: rgba(232, 55, 42, 0.18);
+  --accent: var(--brand-shared-accent, #b91c1c);
+  --accent-hover: var(--brand-shared-accent-hover, #991b1b);
+  --accent-glow: var(--brand-primary-glow, rgba(185, 28, 28, 0.24));
 
   --font-head: "Sora", sans-serif;
   --font-body: "DM Sans", sans-serif;
@@ -23,18 +23,18 @@
 
 /* ── LIGHT THEME ── */
 html[data-theme="light"] {
-  --bg: #f8fafc;
-  --bg-card: #ffffff;
-  --bg-nav: rgba(255, 255, 255, 0.88);
+  --bg: var(--brand-bg, #f5f6fa);
+  --bg-card: var(--brand-surface, #ffffff);
+  --bg-nav: var(--brand-nav-bg, rgba(245, 246, 250, 0.94));
   --bg-footer: #0f172a;
   --border: rgba(15, 23, 42, 0.09);
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
+  --text-primary: var(--brand-text, #14151f);
+  --text-secondary: var(--brand-text-2, #52596a);
   --text-muted: #94a3b8;
   --text-footer: #cbd5e1;
   --hero-bg: #f1f5f9;
-  --badge-bg: rgba(232, 55, 42, 0.1);
-  --badge-txt: #e8372a;
+  --badge-bg: var(--brand-primary-soft, rgba(185, 28, 28, 0.12));
+  --badge-txt: var(--brand-primary, #b91c1c);
   --toggle-bg: #e2e8f0;
   --toggle-knob: #ffffff;
   --code-bg: #f1f5f9;
@@ -42,20 +42,20 @@ html[data-theme="light"] {
 
 /* ── DARK THEME ── */
 html[data-theme="dark"] {
-  --bg: #07090f;
-  --bg-card: #111827;
-  --bg-nav: rgba(7, 9, 15, 0.9);
+  --bg: var(--brand-bg, #f5f6fa);
+  --bg-card: var(--brand-surface, #ffffff);
+  --bg-nav: var(--brand-nav-bg, rgba(245, 246, 250, 0.94));
   --bg-footer: #030508;
-  --border: rgba(255, 255, 255, 0.07);
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
+  --border: var(--brand-border, #e4e7ee);
+  --text-primary: var(--brand-text, #14151f);
+  --text-secondary: var(--brand-text-2, #52596a);
   --text-muted: #475569;
   --text-footer: #94a3b8;
   --hero-bg: #0d1117;
-  --badge-bg: rgba(232, 55, 42, 0.15);
-  --badge-txt: #f87171;
+  --badge-bg: var(--brand-primary-soft, rgba(185, 28, 28, 0.12));
+  --badge-txt: var(--brand-primary, #b91c1c);
   --toggle-bg: #1e293b;
-  --toggle-knob: #e8372a;
+  --toggle-knob: var(--brand-primary, #e5484d);
   --code-bg: #0d1117;
 }
 
@@ -235,7 +235,7 @@ html[data-theme="dark"] .theme-btn::after {
   white-space: nowrap;
 }
 .nav-home-badge:hover {
-  background: rgba(232, 55, 42, 0.2);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.2);
   transform: translateY(-1px);
 }
 
@@ -264,7 +264,7 @@ html[data-theme="dark"] .theme-btn::after {
   height: 480px;
   background: radial-gradient(
     circle,
-    rgba(232, 55, 42, 0.12) 0%,
+    rgba(var(--brand-primary-rgb, 185, 28, 28), 0.12) 0%,
     transparent 70%
   );
   top: -120px;
@@ -431,12 +431,12 @@ html[data-theme="dark"] .theme-btn::after {
     background var(--transition),
     transform var(--transition),
     box-shadow var(--transition);
-  box-shadow: 0 4px 14px rgba(232, 55, 42, 0.35);
+  box-shadow: 0 4px 14px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.35);
 }
 .btn-red:hover {
   background: var(--accent-hover);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(232, 55, 42, 0.45);
+  box-shadow: 0 6px 20px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.45);
 }
 .btn-outline {
   display: inline-flex;
@@ -476,7 +476,7 @@ html[data-theme="dark"] .theme-btn::after {
 .illus-wrap svg {
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 20px 60px rgba(232, 55, 42, 0.15));
+  filter: drop-shadow(0 20px 60px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.15));
 }
 
 /* Floating badges on illustration */
@@ -836,7 +836,7 @@ footer .logo-text span {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 16px rgba(232, 55, 42, 0.4);
+  box-shadow: 0 4px 16px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.4);
   opacity: 0;
   transform: translateY(12px);
   transition:

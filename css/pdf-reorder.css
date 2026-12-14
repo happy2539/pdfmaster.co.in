@@ -2,10 +2,10 @@
        CSS CUSTOM PROPERTIES – DESIGN SYSTEM
     ============================================= */
 :root {
-  --accent: #e8372a;
-  --accent-dark: #c22d21;
-  --accent-light: #ff6b5e;
-  --accent-alpha: rgba(232, 55, 42, 0.12);
+  --accent: var(--brand-shared-accent, #b91c1c);
+  --accent-dark: var(--brand-shared-accent-hover, #991b1b);
+  --accent-light: var(--brand-primary-light, #ef4444);
+  --accent-alpha: var(--brand-primary-soft, rgba(185, 28, 28, 0.12));
 
   --bg: #ffffff;
   --bg-alt: #f7f7f8;
@@ -210,8 +210,8 @@ h5 {
 
 .recovery-btn:hover,
 .theme-toggle:hover {
-  background: rgba(232, 55, 42, 0.07);
-  border-color: rgba(232, 55, 42, 0.18);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.07);
+  border-color: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.18);
   color: var(--accent);
   transform: scale(1.08);
 }
@@ -238,15 +238,15 @@ h5 {
 @keyframes pulse-badge {
   0% {
     transform: scale(0.9);
-    box-shadow: 0 0 0 0 rgba(232, 55, 42, 0.6);
+    box-shadow: 0 0 0 0 rgba(var(--brand-primary-rgb, 185, 28, 28), 0.6);
   }
   70% {
     transform: scale(1.1);
-    box-shadow: 0 0 0 6px rgba(232, 55, 42, 0);
+    box-shadow: 0 0 0 6px rgba(var(--brand-primary-rgb, 185, 28, 28), 0);
   }
   100% {
     transform: scale(0.9);
-    box-shadow: 0 0 0 0 rgba(232, 55, 42, 0);
+    box-shadow: 0 0 0 0 rgba(var(--brand-primary-rgb, 185, 28, 28), 0);
   }
 }
 
@@ -526,7 +526,7 @@ h5 {
   align-items: center;
   gap: 7px;
   background: var(--accent-alpha);
-  border: 1px solid rgba(232, 55, 42, 0.25);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.25);
   color: var(--accent);
   font-size: 0.78rem;
   font-weight: 600;
@@ -685,7 +685,7 @@ h5 {
     transform var(--transition),
     box-shadow var(--transition);
   pointer-events: none;
-  box-shadow: 0 4px 14px rgba(232, 55, 42, 0.3);
+  box-shadow: 0 4px 14px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.3);
 }
 
 .upload-zone:hover .btn-upload {
@@ -766,14 +766,14 @@ h5 {
   background: var(--accent);
   color: #fff;
   border-color: var(--accent);
-  box-shadow: 0 3px 10px rgba(232, 55, 42, 0.25);
+  box-shadow: 0 3px 10px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.25);
 }
 
 .btn-primary:hover {
   background: var(--accent-dark);
   border-color: var(--accent-dark);
   transform: translateY(-1px);
-  box-shadow: 0 5px 16px rgba(232, 55, 42, 0.35);
+  box-shadow: 0 5px 16px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.35);
 }
 
 .btn-secondary {
@@ -837,7 +837,7 @@ h5 {
 }
 
 .page-thumb.sortable-chosen {
-  box-shadow: 0 8px 24px rgba(232, 55, 42, 0.25);
+  box-shadow: 0 8px 24px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.25);
   border-color: var(--accent);
 }
 
@@ -903,7 +903,7 @@ h5 {
 }
 
 .page-delete-btn:hover {
-  background: rgba(232, 55, 42, 0.15);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.15);
   color: var(--accent);
 }
 
@@ -963,7 +963,7 @@ h5 {
 
 .status-msg.loading {
   background: var(--accent-alpha);
-  border: 1px solid rgba(232, 55, 42, 0.2);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.2);
   color: var(--accent);
 }
 
@@ -990,7 +990,7 @@ h5 {
 .spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(232, 55, 42, 0.3);
+  border: 2px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.3);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
@@ -1051,7 +1051,7 @@ section:nth-child(even) {
   padding: 4px 12px;
   border-radius: 100px;
   margin-bottom: 14px;
-  border: 1px solid rgba(232, 55, 42, 0.2);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.2);
 }
 
 .section-title {
@@ -1589,7 +1589,7 @@ section:nth-child(even) {
   transition:
     background var(--transition),
     transform var(--transition);
-  box-shadow: 0 4px 14px rgba(232, 55, 42, 0.3);
+  box-shadow: 0 4px 14px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.3);
 }
 
 .contact-email-link:hover {
@@ -1757,7 +1757,7 @@ section:nth-child(even) {
   align-items: center;
   justify-content: center;
   font-size: 1.1rem;
-  box-shadow: 0 4px 16px rgba(232, 55, 42, 0.35);
+  box-shadow: 0 4px 16px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.35);
   z-index: 900;
   opacity: 0;
   pointer-events: none;

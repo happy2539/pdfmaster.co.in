@@ -1,8 +1,8 @@
 /* ===== CSS VARIABLES ===== */
 :root {
-  --accent: #e8372a;
-  --accent-dark: #c42d21;
-  --accent-light: #ff5a4e;
+  --accent: var(--brand-shared-accent, #b91c1c);
+  --accent-dark: var(--brand-shared-accent-hover, #991b1b);
+  --accent-light: var(--brand-primary-light, #ef4444);
   --font-head: "Sora", sans-serif;
   --font-body: "DM Sans", sans-serif;
   --radius: 14px;
@@ -13,26 +13,26 @@
   --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.14);
 }
 [data-theme="light"] {
-  --bg: #f7f7f5;
-  --bg-card: #ffffff;
-  --bg-nav: rgba(247, 247, 245, 0.92);
-  --border: #e4e4e0;
-  --text-primary: #1a1a18;
-  --text-secondary: #5a5a56;
+  --bg: var(--brand-bg, #f5f6fa);
+  --bg-card: var(--brand-surface, #ffffff);
+  --bg-nav: var(--brand-nav-bg, rgba(245, 246, 250, 0.94));
+  --border: var(--brand-border, #e4e7ee);
+  --text-primary: var(--brand-text, #14151f);
+  --text-secondary: var(--brand-text-2, #52596a);
   --text-muted: #9a9a94;
   --pill-bg: #f0f0ec;
-  --pill-text: #e8372a;
+  --pill-text: var(--brand-primary, #b91c1c);
 }
 [data-theme="dark"] {
-  --bg: #111110;
-  --bg-card: #1c1c1a;
-  --bg-nav: rgba(17, 17, 16, 0.92);
-  --border: #2e2e2b;
-  --text-primary: #f0f0ec;
-  --text-secondary: #a0a09a;
+  --bg: var(--brand-bg, #f5f6fa);
+  --bg-card: var(--brand-surface, #ffffff);
+  --bg-nav: var(--brand-nav-bg, rgba(245, 246, 250, 0.94));
+  --border: var(--brand-border, #e4e7ee);
+  --text-primary: var(--brand-text, #14151f);
+  --text-secondary: var(--brand-text-2, #52596a);
   --text-muted: #6a6a64;
-  --pill-bg: #2a1a18;
-  --pill-text: #ff6b5e;
+  --pill-bg: var(--brand-primary-soft, rgba(229, 72, 77, 0.12));
+  --pill-text: var(--brand-primary, #b91c1c);
 }
 
 *,
@@ -253,7 +253,7 @@ body {
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: rgba(232, 55, 42, 0.08);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -266,7 +266,7 @@ body {
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  border: 2px solid rgba(232, 55, 42, 0.2);
+  border: 2px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.2);
   animation: ringPulse 2s ease-in-out infinite;
 }
 @keyframes popIn {
@@ -318,7 +318,7 @@ body {
   text-transform: uppercase;
   padding: 6px 14px;
   border-radius: 50px;
-  border: 1px solid rgba(232, 55, 42, 0.15);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.15);
   margin-bottom: 20px;
   animation: fadeUp 0.5s 0.1s ease both;
 }
@@ -386,7 +386,7 @@ body {
 .btn-primary:hover {
   background: var(--accent-dark);
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(232, 55, 42, 0.3);
+  box-shadow: 0 8px 24px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.3);
 }
 .btn-secondary {
   display: inline-flex;
@@ -482,7 +482,7 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: rgba(232, 55, 42, 0.08);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.08);
   display: flex;
   align-items: center;
   justify-content: center;

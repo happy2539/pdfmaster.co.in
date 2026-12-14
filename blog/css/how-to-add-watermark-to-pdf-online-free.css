@@ -5,11 +5,11 @@
 
 /* ============ DESIGN TOKENS ============ */
 :root {
-  --accent: #e8372a;
-  --accent-a: #d1301f; /* AA-accessible shade for text/buttons */
-  --accent-rgb: 232, 55, 42;
-  --accent-soft: rgba(232, 55, 42, 0.08);
-  --accent-hover: #b82516;
+  --accent: var(--brand-shared-accent, #b91c1c);
+  --accent-a: var(--brand-primary, #b91c1c); /* AA-accessible shade for text/buttons */
+  --accent-rgb: var(--brand-primary-rgb, 185, 28, 28);
+  --accent-soft: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
+  --accent-hover: var(--brand-shared-accent-hover, #991b1b);
   --mono-glow: #6ee7b7;
 
   --bg: #fdfcfb;
@@ -60,7 +60,7 @@
   --code-bg: #0b0b0f;
   --code-ink: #e9e8ec;
   --code-line: #242330;
-  --accent-soft: rgba(232, 55, 42, 0.15);
+  --accent-soft: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
 }
 
 /* ============ RESET & BASE ============ */

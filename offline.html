@@ -8,8 +8,9 @@
     <link rel="icon" href="/assets/favicon.ico" type="image/x-icon" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 
-    <!-- Fonts -->
+    <!-- Fonts & Brand Colors -->
     <link href="assets/fonts/fonts.css" rel="stylesheet" />
+    <link href="/css/brand-colors.css" rel="stylesheet" />
 
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -31,36 +32,36 @@
     <style>
       /* ══════════════════ DESIGN SYSTEM & TOKENS ══════════════════ */
       :root {
-        --primary: #e63946;
-        --primary-dark: #c1121f;
-        --primary-light: #ff6b7a;
-        --accent: #f4a261;
-        --bg: #f5f6fa;
-        --bg-card: #ffffff;
-        --bg-nav: rgba(245, 246, 250, 0.94);
-        --text: #14151f;
-        --text-2: #4b5263;
-        --text-muted: #6b7280;
-        --border: #e4e7ee;
-        --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.05);
-        --shadow-md: 0 6px 24px rgba(0, 0, 0, 0.07);
-        --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.1);
+        --primary: var(--brand-shared-accent, #b91c1c);
+        --primary-dark: var(--brand-shared-accent-hover, #991b1b);
+        --primary-light: var(--brand-primary-light, #ef4444);
+        --accent: var(--brand-warm-accent, #f4a261);
+        --bg: var(--brand-bg, #f5f6fa);
+        --bg-card: var(--brand-surface, #ffffff);
+        --bg-nav: var(--brand-nav-bg, rgba(245, 246, 250, 0.94));
+        --text: var(--brand-text, #14151f);
+        --text-2: var(--brand-text-2, #52596a);
+        --text-muted: var(--brand-text-muted, #9099a8);
+        --border: var(--brand-border, #e4e7ee);
+        --shadow-sm: var(--brand-shadow-sm, 0 1px 4px rgba(0, 0, 0, 0.05));
+        --shadow-md: var(--brand-shadow-md, 0 6px 24px rgba(0, 0, 0, 0.07));
+        --shadow-lg: var(--brand-shadow-lg, 0 16px 48px rgba(0, 0, 0, 0.1));
         --radius: 14px;
         --radius-lg: 22px;
         --nav-h: 68px;
       }
 
       [data-theme="dark"] {
-        --bg: #0c0e13;
-        --bg-card: #13161f;
-        --bg-nav: rgba(12, 14, 19, 0.96);
-        --text: #edf0f8;
-        --text-2: #9ba3b8;
-        --text-muted: #8e9aaf;
-        --border: #1e2232;
-        --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.35);
-        --shadow-md: 0 6px 24px rgba(0, 0, 0, 0.45);
-        --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+        --bg: var(--brand-bg, #111113);
+        --bg-card: var(--brand-surface, #18181b);
+        --bg-nav: var(--brand-nav-bg, rgba(17, 17, 19, 0.94));
+        --text: var(--brand-text, #f3f2ef);
+        --text-2: var(--brand-text-2, #9f9ea4);
+        --text-muted: var(--brand-text-muted, #76757c);
+        --border: var(--brand-border, #27272d);
+        --shadow-sm: var(--brand-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.45));
+        --shadow-md: var(--brand-shadow-md, 0 8px 24px rgba(0, 0, 0, 0.5));
+        --shadow-lg: var(--brand-shadow-lg, 0 16px 40px rgba(0, 0, 0, 0.65));
       }
 
       /* ══════════════════ RESET & BASE ══════════════════ */

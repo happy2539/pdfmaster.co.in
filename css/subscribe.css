@@ -1,8 +1,8 @@
 /* ===== CSS VARIABLES ===== */
 :root {
-  --accent: #e8372a;
-  --accent-dark: #c42d21;
-  --accent-light: #ff5a4e;
+  --accent: var(--brand-shared-accent, #b91c1c);
+  --accent-dark: var(--brand-shared-accent-hover, #991b1b);
+  --accent-light: var(--brand-primary-light, #ef4444);
   --font-head: "Sora", sans-serif;
   --font-body: "DM Sans", sans-serif;
   --radius: 14px;
@@ -14,31 +14,31 @@
 }
 
 [data-theme="light"] {
-  --bg: #f7f7f5;
-  --bg-card: #ffffff;
+  --bg: var(--brand-bg, #f5f6fa);
+  --bg-card: var(--brand-surface, #ffffff);
   --bg-input: #ffffff;
-  --bg-nav: rgba(247, 247, 245, 0.92);
-  --border: #e4e4e0;
+  --bg-nav: var(--brand-nav-bg, rgba(245, 246, 250, 0.94));
+  --border: var(--brand-border, #e4e7ee);
   --border-input: #d4d4ce;
-  --text-primary: #1a1a18;
-  --text-secondary: #5a5a56;
+  --text-primary: var(--brand-text, #14151f);
+  --text-secondary: var(--brand-text-2, #52596a);
   --text-muted: #9a9a94;
   --pill-bg: #f0f0ec;
-  --pill-text: #e8372a;
+  --pill-text: var(--brand-primary, #b91c1c);
 }
 
 [data-theme="dark"] {
-  --bg: #111110;
-  --bg-card: #1c1c1a;
+  --bg: var(--brand-bg, #f5f6fa);
+  --bg-card: var(--brand-surface, #ffffff);
   --bg-input: #252523;
-  --bg-nav: rgba(17, 17, 16, 0.92);
-  --border: #2e2e2b;
+  --bg-nav: var(--brand-nav-bg, rgba(245, 246, 250, 0.94));
+  --border: var(--brand-border, #e4e7ee);
   --border-input: #3a3a36;
-  --text-primary: #f0f0ec;
-  --text-secondary: #a0a09a;
+  --text-primary: var(--brand-text, #14151f);
+  --text-secondary: var(--brand-text-2, #52596a);
   --text-muted: #6a6a64;
-  --pill-bg: #2a1a18;
-  --pill-text: #ff6b5e;
+  --pill-bg: var(--brand-primary-soft, rgba(229, 72, 77, 0.12));
+  --pill-text: var(--brand-primary, #b91c1c);
 }
 
 /* ===== RESET ===== */
@@ -272,7 +272,7 @@ body {
   text-transform: uppercase;
   padding: 6px 14px;
   border-radius: 50px;
-  border: 1px solid rgba(232, 55, 42, 0.15);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.15);
   margin-bottom: 20px;
 }
 .hero-title {
@@ -310,7 +310,7 @@ body {
 .benefit-icon {
   width: 22px;
   height: 22px;
-  background: rgba(232, 55, 42, 0.1);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.1);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -412,10 +412,10 @@ input::placeholder {
 input:focus,
 select:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(232, 55, 42, 0.1);
+  box-shadow: 0 0 0 3px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.1);
 }
 input.error {
-  border-color: #e8372a;
+  border-color: var(--brand-shared-accent, #b91c1c);
 }
 .field-error {
   font-size: 0.75rem;
@@ -471,7 +471,7 @@ input.error {
 .submit-btn:hover:not(:disabled) {
   background: var(--accent-dark);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(232, 55, 42, 0.3);
+  box-shadow: 0 6px 20px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.3);
 }
 .submit-btn:active:not(:disabled) {
   transform: translateY(0);
@@ -517,8 +517,8 @@ input.error {
   display: flex;
 }
 .alert-error {
-  background: rgba(232, 55, 42, 0.08);
-  border: 1px solid rgba(232, 55, 42, 0.2);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.08);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.2);
   color: var(--accent);
 }
 .alert svg {
@@ -560,7 +560,7 @@ input.error {
   height: 64px;
   border-radius: 50%;
   background: var(--pill-bg);
-  border: 1px solid rgba(232, 55, 42, 0.18);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.18);
   color: var(--accent);
   display: flex;
   align-items: center;
@@ -568,7 +568,7 @@ input.error {
   margin: 0 auto 18px;
 }
 .status-icon-wrap.is-error {
-  background: rgba(232, 55, 42, 0.1);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.1);
 }
 .status-icon-wrap.is-success {
   background: rgba(46, 125, 50, 0.12);
@@ -591,7 +591,7 @@ input.error {
   text-transform: uppercase;
   padding: 5px 12px;
   border-radius: 50px;
-  border: 1px solid rgba(232, 55, 42, 0.18);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.18);
   margin-bottom: 14px;
 }
 .status-badge.is-success {
@@ -634,7 +634,7 @@ a.submit-btn {
 .status-spinner {
   width: 28px;
   height: 28px;
-  border: 3px solid rgba(232, 55, 42, 0.2);
+  border: 3px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.2);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.75s linear infinite;
@@ -766,7 +766,7 @@ a.submit-btn {
 .perk-icon {
   width: 44px;
   height: 44px;
-  background: rgba(232, 55, 42, 0.08);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.08);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -999,7 +999,7 @@ footer {
   margin: 0 auto 18px;
   border-radius: 50px;
   background: var(--pill-bg);
-  border: 1px solid rgba(232, 55, 42, 0.22);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.22);
   color: var(--text-primary);
   font-family: var(--font-head);
   font-size: 0.92rem;

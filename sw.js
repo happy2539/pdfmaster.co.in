@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v111";
+const CACHE_VERSION = "v112";
 const CACHE_PREFIX = "pdfmaster-";
 
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
@@ -103,6 +103,7 @@ const PRECACHE_URLS = [
   "/blog/style.css",
   "/css/404.css",
   "/css/about.css",
+  "/css/brand-colors.css",
   "/css/categorized-footer.css",
   "/css/compress-pdf.css",
   "/css/contact.css",

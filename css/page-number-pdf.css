@@ -5,10 +5,10 @@
 
 /* ===== DESIGN TOKENS ===== */
 :root {
-  --accent: #e8372a;
-  --accent-dark: #c42d21;
-  --accent-light: rgba(232, 55, 42, 0.08);
-  --accent-glow: rgba(232, 55, 42, 0.25);
+  --accent: var(--brand-shared-accent, #b91c1c);
+  --accent-dark: var(--brand-shared-accent-hover, #991b1b);
+  --accent-light: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
+  --accent-glow: var(--brand-primary-glow, rgba(185, 28, 28, 0.24));
 
   --success-green: #10b981;
   --success-green-dark: #059669;
@@ -205,7 +205,7 @@ ul {
 .recovery-btn:hover {
   background: var(--accent-light);
   color: var(--accent);
-  border-color: rgba(232, 55, 42, 0.25);
+  border-color: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.25);
 }
 
 .theme-toggle svg,
@@ -229,15 +229,15 @@ ul {
 @keyframes pulse-accent {
   0% {
     transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(232, 55, 42, 0.7);
+    box-shadow: 0 0 0 0 rgba(var(--brand-primary-rgb, 185, 28, 28), 0.7);
   }
   70% {
     transform: scale(1.1);
-    box-shadow: 0 0 0 6px rgba(232, 55, 42, 0);
+    box-shadow: 0 0 0 6px rgba(var(--brand-primary-rgb, 185, 28, 28), 0);
   }
   100% {
     transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(232, 55, 42, 0);
+    box-shadow: 0 0 0 0 rgba(var(--brand-primary-rgb, 185, 28, 28), 0);
   }
 }
 
@@ -379,7 +379,7 @@ ul {
   align-items: center;
   gap: 6px;
   background: var(--accent-light);
-  border: 1px solid rgba(232, 55, 42, 0.18);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.18);
   color: var(--accent);
   padding: 6px 14px;
   border-radius: var(--radius-full);
@@ -479,7 +479,7 @@ ul {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(232, 55, 42, 0.18);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.18);
   transition: transform var(--transition);
 }
 
@@ -523,13 +523,13 @@ ul {
   font-weight: 700;
   font-size: 0.95rem;
   transition: all var(--transition);
-  box-shadow: 0 4px 14px rgba(232, 55, 42, 0.3);
+  box-shadow: 0 4px 14px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.3);
 }
 
 .btn-primary:hover {
   background: var(--accent-dark);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(232, 55, 42, 0.45);
+  box-shadow: 0 6px 20px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.45);
 }
 
 .btn-secondary {
@@ -595,7 +595,7 @@ ul {
 .btn-icon:hover:not(:disabled) {
   background: var(--accent-light);
   color: var(--accent);
-  border-color: rgba(232, 55, 42, 0.25);
+  border-color: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.25);
 }
 
 .btn-icon:disabled {
@@ -1231,12 +1231,12 @@ input:checked + .slider-switch:before {
   cursor: pointer;
   transition: all var(--transition);
   background: var(--accent-light);
-  border: 1px solid rgba(232, 55, 42, 0.35);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.35);
   color: var(--accent);
 }
 
 .btn-toggle-include:hover {
-  background: rgba(232, 55, 42, 0.16);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.16);
   border-color: var(--accent);
 }
 
@@ -1473,7 +1473,7 @@ input:checked + .slider-switch:before {
 .btn-number-main:hover:not(:disabled) {
   background: var(--accent-dark);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(232, 55, 42, 0.45);
+  box-shadow: 0 6px 20px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.45);
 }
 
 .btn-number-main:disabled {
@@ -1840,7 +1840,7 @@ input:checked + .slider-switch:before {
   align-items: center;
   gap: 6px;
   background: var(--accent-light);
-  border: 1px solid rgba(232, 55, 42, 0.18);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.18);
   color: var(--accent);
   padding: 4px 12px;
   border-radius: var(--radius-full);
@@ -1942,7 +1942,7 @@ input:checked + .slider-switch:before {
   background: var(--surface);
   padding: 1px 4px;
   border-radius: 2px;
-  border: 0.5px solid rgba(232, 55, 42, 0.25);
+  border: 0.5px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.25);
 }
 
 /* Features Grid */
@@ -1978,7 +1978,7 @@ input:checked + .slider-switch:before {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(232, 55, 42, 0.18);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.18);
 }
 
 .feature-card h3 {
@@ -2270,7 +2270,7 @@ input:checked + .slider-switch:before {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid rgba(232, 55, 42, 0.18);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.18);
 }
 
 .tool-card-mini h4 {

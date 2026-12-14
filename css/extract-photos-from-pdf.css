@@ -6,10 +6,10 @@
 
 /* ===== DESIGN TOKENS ===== */
 :root {
-  --accent: #e8372a;
-  --accent-dark: #c42d21;
-  --accent-light: rgba(232, 55, 42, 0.08);
-  --accent-glow: rgba(232, 55, 42, 0.25);
+  --accent: var(--brand-shared-accent, #b91c1c);
+  --accent-dark: var(--brand-shared-accent-hover, #991b1b);
+  --accent-light: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
+  --accent-glow: var(--brand-primary-glow, rgba(185, 28, 28, 0.24));
 
   --badge-photo: #2563eb;
   --badge-photo-bg: rgba(37, 99, 235, 0.1);
@@ -203,8 +203,8 @@ button {
 
 .theme-toggle:hover,
 .recovery-btn:hover {
-  background: rgba(232, 55, 42, 0.07);
-  border-color: rgba(232, 55, 42, 0.18);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.07);
+  border-color: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.18);
   color: var(--accent);
   transform: scale(1.08);
 }
@@ -231,15 +231,15 @@ button {
 @keyframes pulse-badge {
   0% {
     transform: scale(0.9);
-    box-shadow: 0 0 0 0 rgba(232, 55, 42, 0.6);
+    box-shadow: 0 0 0 0 rgba(var(--brand-primary-rgb, 185, 28, 28), 0.6);
   }
   70% {
     transform: scale(1.1);
-    box-shadow: 0 0 0 6px rgba(232, 55, 42, 0);
+    box-shadow: 0 0 0 6px rgba(var(--brand-primary-rgb, 185, 28, 28), 0);
   }
   100% {
     transform: scale(0.9);
-    box-shadow: 0 0 0 0 rgba(232, 55, 42, 0);
+    box-shadow: 0 0 0 0 rgba(var(--brand-primary-rgb, 185, 28, 28), 0);
   }
 }
 
@@ -601,7 +601,7 @@ button {
   padding: 6px 16px;
   border-radius: var(--radius-full);
   background: var(--accent-light);
-  border: 1px solid rgba(232, 55, 42, 0.2);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.2);
   color: var(--accent);
   font-size: 0.85rem;
   font-weight: 600;
@@ -751,7 +751,7 @@ button {
   font-size: 0.95rem;
   font-weight: 600;
   transition: all var(--transition);
-  box-shadow: 0 3px 12px rgba(232, 55, 42, 0.3);
+  box-shadow: 0 3px 12px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.3);
   cursor: pointer;
   text-decoration: none;
 }
@@ -759,7 +759,7 @@ button {
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-dark);
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(232, 55, 42, 0.4);
+  box-shadow: 0 6px 18px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.4);
 }
 
 .btn-primary:disabled {
@@ -801,7 +801,7 @@ button {
   gap: 6px;
   background: transparent;
   color: var(--accent);
-  border: 1px solid rgba(232, 55, 42, 0.3);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.3);
   border-radius: var(--radius-sm);
   font-size: 0.82rem;
   font-weight: 600;
@@ -893,8 +893,8 @@ button {
 }
 
 @keyframes pulse-border {
-  0% { box-shadow: 0 0 0 0 rgba(232, 55, 42, 0.5); border-color: var(--accent); }
-  50% { box-shadow: 0 0 0 8px rgba(232, 55, 42, 0.15); border-color: var(--accent); }
+  0% { box-shadow: 0 0 0 0 rgba(var(--brand-primary-rgb, 185, 28, 28), 0.5); border-color: var(--accent); }
+  50% { box-shadow: 0 0 0 8px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.15); border-color: var(--accent); }
   100% { box-shadow: var(--shadow-sm); border-color: var(--border); }
 }
 
@@ -1168,7 +1168,7 @@ button {
 
 .stats-item--time {
   background: var(--accent-light);
-  border: 1px solid rgba(232, 55, 42, 0.2);
+  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.2);
   padding: 4px 10px;
   border-radius: 6px;
   color: var(--accent);
@@ -1181,10 +1181,10 @@ button {
 }
 
 .stats-item--time:hover {
-  background: rgba(232, 55, 42, 0.16);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.16);
   border-color: var(--accent);
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(232, 55, 42, 0.15);
+  box-shadow: 0 2px 8px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.15);
 }
 
 .stats-item--time:active {
@@ -1845,13 +1845,13 @@ button {
 }
 
 .comparison-table td.highlight {
-  background: rgba(232, 55, 42, 0.04);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.04);
   font-weight: 600;
   color: var(--accent);
 }
 
 .comparison-table th.highlight {
-  background: rgba(232, 55, 42, 0.04);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.04);
   color: var(--text);
   font-family: var(--font-heading);
   font-weight: 800;

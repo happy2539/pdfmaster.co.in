@@ -2,13 +2,13 @@
 
 /* Colors: light by default, dark when html[data-theme="dark"] */
 .rt-section {
-  --rt-accent: #e8372a;
-  --rt-accent-soft: rgba(232, 55, 42, 0.09);
-  --rt-bg-alt: #f6f7f9;
-  --rt-surface: #ffffff;
-  --rt-text: #181a1f;
-  --rt-text-muted: #5c6270;
-  --rt-border: #e7e8ec;
+  --rt-accent: var(--brand-primary, #b91c1c);
+  --rt-accent-soft: var(--brand-primary-soft, rgba(185, 28, 28, 0.09));
+  --rt-bg-alt: var(--brand-bg, #f6f7f9);
+  --rt-surface: var(--brand-surface, #ffffff);
+  --rt-text: var(--brand-text, #181a1f);
+  --rt-text-muted: var(--brand-text-2, #5c6270);
+  --rt-border: var(--brand-border, #e7e8ec);
   --rt-font-head: "Sora", system-ui, sans-serif;
   --rt-radius-s: 8px;
   --rt-radius-m: 14px;
@@ -17,9 +17,9 @@
 html[data-theme="dark"] .rt-section {
   --rt-bg-alt: transparent;
   --rt-surface: transparent;
-  --rt-text: #eef0f4;
-  --rt-text-muted: #a3a8b5;
-  --rt-border: #2b2d36;
+  --rt-text: var(--brand-text, #f3f2ef);
+  --rt-text-muted: var(--brand-text-2, #9f9ea4);
+  --rt-border: var(--brand-border, #27272d);
 }
 
 /* Section + local reset */
