@@ -967,7 +967,7 @@
 
     // 3. Token-by-token fuzzy/phonetic/semantic scoring
     let matchedTokenCount = 0;
-    let correctionPair = null;
+    const corrections = new Map();
 
     for (const qt of intentTokens) {
       let bestTokScore = 0;
@@ -989,12 +989,12 @@
         score += bestTokScore;
         matchedTokenCount++;
 
-        if (bestMatchInfo.kind === "typo" && !correctionPair && bestMatchInfo.qt !== bestMatchInfo.tt) {
-          correctionPair = `${bestMatchInfo.qt} → ${bestMatchInfo.tt}`;
+        if (bestMatchInfo.kind === "typo" && bestMatchInfo.qt !== bestMatchInfo.tt) {
+          corrections.set(bestMatchInfo.qt, bestMatchInfo.tt);
         }
         if (!bestReason) {
           if (bestMatchInfo.kind === "typo") {
-            bestReason = { type: "typo", label: `Matched "${bestMatchInfo.tt}"` };
+            bestReason = { type: "typo", label: `Showing results for ${bestMatchInfo.tt}` };
           } else if (bestMatchInfo.field === "alias" || bestMatchInfo.field === "keyword") {
             bestReason = { type: "meaning", label: `Keyword: ${bestMatchInfo.tt}` };
           } else {
@@ -1012,11 +1012,6 @@
       else if (matchedTokenCount === 0 && score < 50) score = 0;
     }
 
-    // Upgrade reason label if a typo correction happened without an explicit phrase hit
-    if (correctionPair && (!bestReason || bestReason.type === "typo")) {
-      bestReason = { type: "typo", label: `Typo fix: ${correctionPair}` };
-    }
-
     // 4. Directional disambiguation (e.g. photo->pdf vs pdf->jpg, lock vs unlock)
     score += directionAdjustment(normQuery, entry.href);
 
@@ -1024,6 +1019,7 @@
       entry,
       score: Math.round(score * 10) / 10,
       matchedTokenCount,
+      corrections,
       reason: bestReason,
     };
   }
@@ -1086,9 +1082,20 @@
       results = scored.filter((r) => r.score >= cutoff);
     }
 
+    let correctedQuery = null;
+    if (results.length > 0 && results[0].corrections && results[0].corrections.size > 0) {
+      const candidate = tokenize(normQuery)
+        .map((tok) => results[0].corrections.get(tok) || tok)
+        .join(" ");
+      if (candidate && candidate !== normQuery) {
+        correctedQuery = candidate;
+      }
+    }
+
     return {
       query: rawQuery.trim(),
       normQuery,
+      correctedQuery,
       results,
       unsupportedHint: unsupportedMatch || null,
     };
@@ -1193,20 +1200,17 @@
       }
 
       const totalCount = searchRes.results.length;
-      const topReason = topHits[0].reason;
-      const hintBadge =
-        topReason && topReason.type !== "exact"
-          ? `<span class="hsd-head-hint">${escapeHtml(topReason.label)}</span>`
-          : "";
+      const headLeftHtml = searchRes.correctedQuery
+        ? `<span>Showing results for <strong>${escapeHtml(searchRes.correctedQuery)}</strong></span>`
+        : `<span>${totalCount} matching tool${totalCount !== 1 ? "s" : ""}</span>`;
+      const headRightHtml = searchRes.correctedQuery
+        ? `<span>${totalCount} tool${totalCount !== 1 ? "s" : ""}</span>`
+        : "";
 
       const rowsHtml = topHits
         .map((hit, idx) => {
           const t = hit.entry;
           const iconSvg = iconHtmlByHref.get(t.href) || "";
-          const badgeHtml =
-            hit.reason && hit.reason.type !== "exact"
-              ? `<span class="hsd-reason hsd-reason--${hit.reason.type}">${escapeHtml(hit.reason.label)}</span>`
-              : `<span class="hsd-cat">${escapeHtml(t.categoryLabel)}</span>`;
           return `
             <a
               href="${escapeHtml(t.href)}"
@@ -1219,7 +1223,7 @@
               <span class="hsd-body">
                 <span class="hsd-title-row">
                   <span class="hsd-title">${escapeHtml(t.title)}</span>
-                  ${badgeHtml}
+                  <span class="hsd-cat">${escapeHtml(t.categoryLabel)}</span>
                 </span>
                 <span class="hsd-desc">${escapeHtml(t.desc)}</span>
               </span>
@@ -1231,8 +1235,8 @@
 
       heroDropdown.innerHTML = `
         <div class="hsd-head">
-          <span>${totalCount} matching tool${totalCount !== 1 ? "s" : ""}</span>
-          ${hintBadge}
+          ${headLeftHtml}
+          ${headRightHtml}
         </div>
         <div class="hsd-list">${rowsHtml}</div>
         <div class="hsd-foot">
@@ -1267,29 +1271,14 @@
       const matchedSet = new Set(searchRes.results.map((r) => r.entry.href));
       const isFiltering = Boolean(searchRes.query) || activeCategory !== "all";
 
-      // Remove temporary match badges on cards before updating
-      cardNodes.forEach((c) => {
-        const oldHint = c.querySelector(".tcard-match-tag");
-        if (oldHint) oldHint.remove();
-      });
-
       // Reorder DOM nodes to match relevance order (or original order when unfiltered)
       if (searchRes.query) {
         const orderedCards = searchRes.results
-          .map((r) => ({ card: cardByHref.get(r.entry.href), res: r }))
-          .filter((x) => x.card);
+          .map((r) => cardByHref.get(r.entry.href))
+          .filter(Boolean);
 
-        for (const { card, res } of orderedCards) {
+        for (const card of orderedCards) {
           card.style.display = "flex";
-          if (res.reason && res.reason.type !== "exact") {
-            const btnEl = card.querySelector(".tcard-btn");
-            if (btnEl) {
-              const tag = document.createElement("span");
-              tag.className = "tcard-match-tag";
-              tag.textContent = res.reason.label;
-              card.insertBefore(tag, btnEl);
-            }
-          }
           toolsGrid.appendChild(card);
         }
         for (const card of cardNodes) {
@@ -1317,16 +1306,14 @@
           statusEl.hidden = true;
           statusEl.innerHTML = "";
         } else {
-          const topReason = count > 0 && searchRes.results[0].reason;
-          const extra =
-            searchRes.query && topReason && topReason.type !== "exact"
-              ? ` <span class="status-hint">(${escapeHtml(topReason.label)})</span>`
-              : "";
+          const statusMsg = searchRes.correctedQuery
+            ? `Showing results for <strong>${escapeHtml(searchRes.correctedQuery)}</strong> (${count} of ${INDEX.length} tools)`
+            : searchRes.query
+              ? `Showing results for <strong>${escapeHtml(searchRes.query)}</strong> (${count} of ${INDEX.length} tools)`
+              : `Showing <strong>${count}</strong> of ${INDEX.length} tools`;
           statusEl.hidden = false;
           statusEl.innerHTML = `
-            <span>Showing <strong>${count}</strong> of ${INDEX.length} tools${
-              searchRes.query ? ` for "<strong>${escapeHtml(searchRes.query)}</strong>"` : ""
-            }${extra}</span>
+            <span>${statusMsg}</span>
             <button type="button" class="status-reset-btn" id="toolsResetBtn">Reset</button>
           `;
         }
