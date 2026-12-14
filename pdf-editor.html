@@ -43,18 +43,29 @@
     </script>
     <!-- End Google Tag Manager -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Free PDF Editor Online – Edit PDF Files in Browser | PDFMaster</title>
+    <title>Free PDF Editor Online – Edit PDFs in Browser | PDFMaster</title>
     <meta
       name="description"
       content="Edit PDF files free online in your browser. Add text, shapes, highlights, and signatures with smart IndexedDB file recovery. 100% private, no uploads."
     />
+    <meta
+      name="keywords"
+      content="pdf editor online free, edit pdf in browser, annotate pdf without upload, add text to pdf, sign pdf online free, highlight pdf, client side pdf editor, private pdf markup"
+    />
     <link rel="canonical" href="https://pdfmaster.co.in/pdf-editor" />
-    <meta name="robots" content="index, follow" />
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
+    <meta name="author" content="PDFMaster" />
+    <link rel="manifest" href="/manifest.json" />
     <link rel="icon" href="/assets/favicon.ico" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <meta name="theme-color" content="#e8372a" />
 
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="PDFMaster" />
     <meta
       property="og:title"
       content="Free PDF Editor Online – Edit PDF Files Privately, No Upload"
@@ -68,9 +79,17 @@
       property="og:image"
       content="https://pdfmaster.co.in/assets/og-image/pdf-editor.jpg"
     />
+    <meta
+      property="og:image:secure_url"
+      content="https://pdfmaster.co.in/assets/og-image/pdf-editor.jpg"
+    />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
+    <meta
+      property="og:image:alt"
+      content="PDFMaster Free Online PDF Editor"
+    />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -86,6 +105,10 @@
       name="twitter:image"
       content="https://pdfmaster.co.in/assets/og-image/pdf-editor.jpg"
     />
+    <meta
+      name="twitter:image:alt"
+      content="PDFMaster Free Online PDF Editor"
+    />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -97,146 +120,200 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebPage",
-        "name": "PDF Editor",
-        "url": "https://pdfmaster.co.in/pdf-editor",
-        "description": "Edit PDF files free online, right inside your browser. Add text, shapes, highlights, images, and a signature, then download instantly.",
-        "isPartOf": {
-          "@type": "WebSite",
-          "name": "PDFMaster",
-          "url": "https://pdfmaster.co.in/"
-        }
-      }
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "PDF Editor – PDFMaster",
-        "operatingSystem": "Web",
-        "applicationCategory": "Utility",
-        "description": "Add text, shapes, highlights, images, and signatures to a PDF entirely in your browser with smart IndexedDB session recovery. No file upload, no sign-up, no watermark.",
-        "url": "https://pdfmaster.co.in/pdf-editor",
-        "featureList": [
-          "Client-side PDF Editing",
-          "Text and shape markup",
-          "Freehand drawing and highlighter",
-          "Image and signature insertion",
-          "Background removal for signatures",
-          "Smart IndexedDB session and file recovery",
-          "100% private, no server upload"
-        ],
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
-      }
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
+        "@graph": [
           {
-            "@type": "Question",
-            "name": "Is this PDF editor really free?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Every editing tool on this page is free, with no sign-up, no watermark, and no page or file-size caps beyond what your device's memory can handle."
+            "@type": "WebPage",
+            "@id": "https://pdfmaster.co.in/pdf-editor#webpage",
+            "name": "Free PDF Editor Online – Edit PDFs in Browser | PDFMaster",
+            "url": "https://pdfmaster.co.in/pdf-editor",
+            "inLanguage": "en-US",
+            "description": "Edit PDF files free online, right inside your browser. Add text, shapes, highlights, images, and a signature, then download instantly.",
+            "isPartOf": {
+              "@type": "WebSite",
+              "@id": "https://pdfmaster.co.in/#website",
+              "name": "PDFMaster",
+              "url": "https://pdfmaster.co.in/",
+              "description": "Free, Private, Client-Side PDF Tools"
+            },
+            "mainEntity": {
+              "@id": "https://pdfmaster.co.in/pdf-editor#software"
+            },
+            "breadcrumb": {
+              "@id": "https://pdfmaster.co.in/pdf-editor#breadcrumb"
+            },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://pdfmaster.co.in/assets/og-image/pdf-editor.jpg",
+              "width": 1200,
+              "height": 630
             }
           },
           {
-            "@type": "Question",
-            "name": "Do you upload my PDF to a server?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. Your file is opened and edited using your browser's own memory. It is never sent anywhere, which also means it works without an internet connection once the page has loaded."
+            "@type": "SoftwareApplication",
+            "@id": "https://pdfmaster.co.in/pdf-editor#software",
+            "name": "PDF Editor – PDFMaster",
+            "operatingSystem": "All",
+            "browserRequirements": "Requires JavaScript. Requires HTML5 Canvas.",
+            "applicationCategory": "UtilitiesApplication",
+            "isAccessibleForFree": true,
+            "description": "Add text, shapes, highlights, images, and signatures to a PDF entirely in your browser with smart IndexedDB session recovery. No file upload, no sign-up, no watermark.",
+            "url": "https://pdfmaster.co.in/pdf-editor",
+            "image": "https://pdfmaster.co.in/assets/og-image/pdf-editor.jpg",
+            "screenshot": "https://pdfmaster.co.in/assets/og-image/pdf-editor.jpg",
+            "featureList": [
+              "Client-side PDF Editing",
+              "Text and shape markup",
+              "Freehand drawing and highlighter",
+              "Image and signature insertion",
+              "Background removal for signatures",
+              "Smart IndexedDB session and file recovery",
+              "100% private, no server upload"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "PDFMaster",
+              "url": "https://pdfmaster.co.in/",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://pdfmaster.co.in/assets/apple-touch-icon.png"
+              }
             }
           },
           {
-            "@type": "Question",
-            "name": "Can I edit the existing text inside a PDF?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Not yet. This tool lets you add new text, shapes, images, and a signature on top of your PDF. Rewriting text that is already baked into the file requires rebuilding the whole page layout, which isn't reliably possible from inside a browser."
-            }
+            "@type": "HowTo",
+            "name": "How to Edit a PDF Online Free in 3 Steps",
+            "inLanguage": "en-US",
+            "url": "https://pdfmaster.co.in/pdf-editor#how-to-use",
+            "description": "Step-by-step guide to adding text, shapes, highlights, images, and signatures to any PDF directly in your browser using PDFMaster.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Add your PDF",
+                "text": "Choose a file or drag it into the box above. It loads straight into your browser's own memory."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Mark it up",
+                "text": "Pick a tool from the toolbar, then click or drag on the page to add text, shapes, an image, or your signature."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Download",
+                "text": "Tap \"Download Edited PDF\" to save your changes as a new file, ready to send or print."
+              }
+            ]
           },
           {
-            "@type": "Question",
-            "name": "Will the formatting or quality of my PDF change?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. The original pages are kept exactly as they are; your edits are added as a new, thin layer on top, so text stays sharp and searchable and the file size barely changes."
-            }
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Can I recover my PDF and edits if my tab or browser closes?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. PDFMaster includes a built-in session recovery feature powered by your browser's local IndexedDB storage. Your document and all added annotations (text, shapes, highlights, images, and signatures) are saved 100% locally on your device. Click the Recovery button in the header to restore your work instantly without re-uploading or paying any fee."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is this PDF editor really free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Every editing tool on this page is free, with no sign-up, no watermark, and no page or file-size caps beyond what your device's memory can handle."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do you upload my PDF to a server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Your file is opened and edited using your browser's own memory. It is never sent anywhere, which also means it works without an internet connection once the page has loaded."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I edit the existing text inside a PDF?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Not yet. This tool lets you add new text, shapes, images, and a signature on top of your PDF. Rewriting text that is already baked into the file requires rebuilding the whole page layout, which isn't reliably possible from inside a browser."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Will the formatting or quality of my PDF change?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. The original pages are kept exactly as they are; your edits are added as a new, thin layer on top, so text stays sharp and searchable and the file size barely changes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which devices does this work on?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Any device with a modern browser: Windows, macOS, Linux, Chromebook, Android, or iOS. There's nothing to install."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I add a signature to a PDF with this tool?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Draw a signature with your mouse, trackpad, or finger, then drop it anywhere on the page and resize it to fit."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does the custom color picker and eyedropper tool work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The custom color picker lets you select any color from a visual color palette. The eyedropper tool allows you to pick any color directly from your screen (on supported desktop browsers) to easily match existing elements or colors within your PDF."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does the signature background removal tool work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "When you upload a signature image, we use modern WebAssembly AI (WASM) to detect and remove the background directly in your browser. Since it runs completely client-side, your signature image is never sent to any server, keeping your personal data 100% private."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I crop images after inserting them?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. When you select an inserted image, a 'Crop' button will appear in the toolbar options. Click it to adjust the cropping area and trim unwanted parts of your image directly on the PDF."
+                }
+              }
+            ]
           },
           {
-            "@type": "Question",
-            "name": "Which devices does this work on?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Any device with a modern browser: Windows, macOS, Linux, Chromebook, Android, or iOS. There's nothing to install."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I add a signature to a PDF with this tool?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Draw a signature with your mouse, trackpad, or finger, then drop it anywhere on the page and resize it to fit."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How does the custom color picker and eyedropper tool work?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "The custom color picker lets you select any color from a visual color palette. The eyedropper tool allows you to pick any color directly from your screen (on supported desktop browsers) to easily match existing elements or colors within your PDF."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How does the signature background removal tool work?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "When you upload a signature image, we use modern WebAssembly AI (WASM) to detect and remove the background directly in your browser. Since it runs completely client-side, your signature image is never sent to any server, keeping your personal data 100% private."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I recover my edited PDF and annotations if my tab or browser closes?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. PDFMaster includes a built-in session recovery feature powered by your browser's local IndexedDB storage. Your document and all added annotations (text, shapes, highlights, images, and signatures) are saved 100% locally on your device. Click the Recovery button in the header to restore your work instantly without re-uploading or paying any fee."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I crop images after inserting them?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. When you select an inserted image, a 'Crop' button will appear in the toolbar options. Click it to adjust the cropping area and trim unwanted parts of your image directly on the PDF."
-            }
-          }
-        ]
-      }
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://pdfmaster.co.in/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "PDF Editor",
-            "item": "https://pdfmaster.co.in/pdf-editor"
+            "@type": "BreadcrumbList",
+            "@id": "https://pdfmaster.co.in/pdf-editor#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://pdfmaster.co.in/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "PDF Editor",
+                "item": "https://pdfmaster.co.in/pdf-editor"
+              }
+            ]
           }
         ]
       }
@@ -397,6 +474,7 @@
         <a href="#features">Features</a>
         <a href="#how-to-use">How to Use</a>
         <a href="#benefits">Benefits</a>
+        <a href="#security">Security &amp; Privacy</a>
         <a href="#faqs">FAQs</a>
         <a href="#related-tools">Related Tools</a>
         <a href="#contact">Contact</a>
@@ -1812,7 +1890,7 @@
         </div>
       </div>
 
-      <section id="what-is-it">
+      <section id="what-is-it" class="section-alt">
         <div class="container">
           <div class="section-head">
             <div class="eyebrow">What Is It</div>
@@ -1836,7 +1914,7 @@
         </div>
       </section>
 
-      <section id="features" class="section-alt">
+      <section id="features">
         <div class="container">
           <div class="section-head">
             <div class="eyebrow">Features</div>
@@ -1992,7 +2070,7 @@
         </div>
       </section>
 
-      <section id="how-to-use">
+      <section id="how-to-use" class="section-alt">
         <div class="container">
           <div class="section-head">
             <div class="eyebrow">How to Use</div>
@@ -2027,7 +2105,7 @@
         </div>
       </section>
 
-      <section id="benefits" class="section-alt">
+      <section id="benefits">
         <div class="container">
           <div class="section-head">
             <div class="eyebrow">Benefits</div>
@@ -2190,6 +2268,84 @@
                   Auto-saves your active document and edits in local IndexedDB so you can recover your work in one click after unexpected browser restarts.
                 </p>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="security" class="section-alt">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">File Security</div>
+            <h2>How your PDF stays private on your device</h2>
+            <p>
+              Every edit, signature, and image annotation happens locally inside
+              your browser sandbox &mdash; nothing is ever sent to a server.
+            </p>
+          </div>
+          <div class="feature-grid">
+            <div class="feature-card">
+              <div class="ic">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 2 4 5v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V5l-8-3Z" />
+                </svg>
+              </div>
+              <h3>Local PDF.js &amp; pdf-lib Engine</h3>
+              <p>
+                <code>PDF.js</code> renders pages on local canvases while
+                <code>pdf-lib</code> writes your annotations directly onto the
+                document bytes in memory without remote servers.
+              </p>
+            </div>
+            <div class="feature-card">
+              <div class="ic">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 17s2-1 3.5-1 2 1.5 3.5 1.5S12 15 13.5 15s2.5 2 4 2 3.5-1.5 3.5-1.5" />
+                  <path d="M4 20h16" />
+                </svg>
+              </div>
+              <h3>On-Device Signature WASM AI</h3>
+              <p>
+                Background removal on uploaded signature photos runs locally via
+                WebAssembly, keeping personal signatures strictly on your
+                machine. For dedicated signing workflows, try <a href="/sign-pdf" style="color: var(--accent); text-decoration: underline">Sign PDF</a>.
+              </p>
+            </div>
+            <div class="feature-card">
+              <div class="ic">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <ellipse cx="12" cy="5" rx="9" ry="3" />
+                  <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                  <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                </svg>
+              </div>
+              <h3>Browser-Isolated IndexedDB</h3>
+              <p>
+                Unsaved sessions cache exclusively in your own browser's
+                origin-sandboxed <code>IndexedDB</code> storage. Need permanent
+                text erasure or encryption afterward? Use <a href="/pdf-redact" style="color: var(--accent); text-decoration: underline">Redact PDF</a> or <a href="/protect-pdf" style="color: var(--accent); text-decoration: underline">Protect PDF</a>.
+              </p>
             </div>
           </div>
         </div>
@@ -2526,17 +2682,6 @@
           </svg>
         </div>
         <span class="rt-label">Page Number PDF</span>
-      </a>
-
-      <a href="/pdf-editor" class="rt-link">
-        <div class="rt-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v9.5" />
-            <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-            <path d="M13.4 15.6a1 1 0 1 0-3-3l-5 5a2 2 0 0 0-.5.9l-.8 2.9a.5.5 0 0 0 .6.6l2.9-.8a2 2 0 0 0 .9-.5z" />
-          </svg>
-        </div>
-        <span class="rt-label">PDF Editor</span>
       </a>
 
       <a href="/ocr-pdf" class="rt-link">

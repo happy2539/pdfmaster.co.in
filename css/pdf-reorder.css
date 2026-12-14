@@ -1034,7 +1034,7 @@ section {
   padding: 72px 0;
 }
 
-section:nth-child(even) {
+section:nth-child(odd) {
   background: var(--bg-alt);
 }
 
