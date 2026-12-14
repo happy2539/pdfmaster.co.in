@@ -75,6 +75,13 @@
     <!-- Fonts – async (non-render-blocking) -->
     <link
       rel="preload"
+      href="assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
       href="assets/fonts/fonts.css"
       as="style"
       onload="
@@ -331,17 +338,78 @@
         <div class="hero-glow hero-glow-2"></div>
         <div class="container">
           <div class="hero-inner">
-            <div class="hero-pill">
-              <span class="pill-dot"></span>
-              <p>100% Free · No Registration · On-Device Processing</p>
-            </div>
-            <br />
-            <div class="hero-pill">
-              <span class="pill-dot"></span>
-              <p>Privacy Focused · Lightning Fast · Always Improving</p>
-            </div>
-
             <h1>Your All-in-One<br /><em>PDF Toolkit</em></h1>
+
+            <ul class="hero-trust" aria-label="PDFMaster highlights">
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span>100% Free</span>
+              </li>
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <polyline points="16 11 18 13 22 9" />
+                </svg>
+                <span>No Registration</span>
+              </li>
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span>On-Device Privacy</span>
+              </li>
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+                <span>Lightning Fast</span>
+              </li>
+            </ul>
 
             <p class="hero-sub">
               Convert, compress, split, merge and transform PDFs and images —

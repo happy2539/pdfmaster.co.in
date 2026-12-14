@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v95";
+const CACHE_VERSION = "v97";
 const CACHE_PREFIX = "pdfmaster-";
 
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
@@ -49,6 +49,8 @@ const PRECACHE_URLS = [
   "/assets/fonts/4_rP2Hp2ywxg089UriCZOIHQ.woff2",
   "/assets/fonts/5_rP2Wp2ywxg089UriCZaSExdy3sGt9zz86D3wyKK58VXh.woff2",
   "/assets/fonts/6_rP2Hp2ywxg089UriCZ2IHSeH.woff2",
+  "/assets/fonts/dancing-script-latin-ext.woff2",
+  "/assets/fonts/dancing-script-latin.woff2",
   "/assets/fonts/fonts.css",
   "/assets/vendor/background-removal-1.5.6.esm.js",
   "/assets/vendor/jspdf.umd.min.js",
