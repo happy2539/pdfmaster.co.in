@@ -258,7 +258,7 @@ class PDFCompiler {
     }
 
     /* Option inputs change auto-save */
-    ["pdfName", "metaTitle", "metaAuthor", "metaSubject", "compressionLevel"].forEach((id) => {
+    ["pdfName", "metaTitle", "metaAuthor", "metaSubject"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("input", () => {
         this.invalidateMergedPdf();
@@ -1191,9 +1191,13 @@ class PDFCompiler {
       const addPageNumbers = Boolean(
         document.getElementById("togglePageNumbers")?.classList.contains("on"),
       );
+      const preserveBookmarks =
+        document.getElementById("toggleBookmarks")?.classList.contains("on") ??
+        true;
       const metaTitle = document.getElementById("metaTitle").value.trim();
       const metaAuth = document.getElementById("metaAuthor").value.trim();
       const metaSub = document.getElementById("metaSubject").value.trim();
+      const collectedOutlines = [];
 
       for (let i = 0; i < this.files.length; i++) {
         const fd = this.files[i];
@@ -1215,10 +1219,44 @@ class PDFCompiler {
         for (let p = from - 1; p < to; p++) indices.push(p);
 
         const pages = await merged.copyPages(srcDoc, indices);
-        pages.forEach((p) => merged.addPage(p));
+        const srcPages = srcDoc.getPages();
+        const pageRefMap = new Map();
+        indices.forEach((srcIdx, j) => {
+          const srcPage = srcPages[srcIdx];
+          const copiedPage = pages[j];
+          merged.addPage(copiedPage);
+          if (srcPage?.ref?.tag && copiedPage?.ref) {
+            pageRefMap.set(srcPage.ref.tag, copiedPage.ref);
+          }
+        });
+
+        const namedDests = preserveBookmarks
+          ? this.extractNamedDests(srcDoc)
+          : null;
+        indices.forEach((srcIdx, j) => {
+          this.syncPageLinkAnnots(
+            srcPages[srcIdx],
+            pages[j],
+            srcDoc,
+            pageRefMap,
+            namedDests,
+            merged,
+            preserveBookmarks,
+          );
+        });
+
+        if (preserveBookmarks && pages.length > 0) {
+          const docOutlines = this.collectOutlineItems(
+            srcDoc,
+            pageRefMap,
+            namedDests,
+            merged,
+          );
+          collectedOutlines.push(...docOutlines);
+        }
 
         /* Blank separator */
-        if (addBlank && i < this.files.length - 1) {
+        if (addBlank && i < this.files.length - 1 && pages.length > 0) {
           const [w, h] = [pages[0].getWidth(), pages[0].getHeight()];
           merged.addPage([w, h]);
         }
@@ -1228,6 +1266,10 @@ class PDFCompiler {
           fileBuffer = null;
           srcDoc = null;
         }
+      }
+
+      if (preserveBookmarks && collectedOutlines.length > 0) {
+        this.writeMergedOutlines(merged, collectedOutlines);
       }
 
       if (addPageNumbers) {
@@ -1246,13 +1288,11 @@ class PDFCompiler {
       merged.setCreationDate(new Date());
 
       this.setLoadingProgress(92);
-      this.setLoadingText("Finalising output & compression…");
+      this.setLoadingText("Finalising merged PDF…");
       await new Promise((r) => setTimeout(r, 20));
 
-      const useObjectCompression =
-        document.getElementById("compressionLevel").value !== "none";
       const pdfBytes = await merged.save({
-        useObjectStreams: useObjectCompression,
+        useObjectStreams: true,
         addDefaultPage: false,
       });
 
@@ -1329,6 +1369,357 @@ class PDFCompiler {
         6000,
       );
     }
+  }
+
+  /** Extract named destinations from /Dests and /Names/Dests into a Map. */
+  extractNamedDests(srcDoc) {
+    const destMap = new Map();
+    const { PDFName, PDFDict, PDFArray, PDFString, PDFHexString } = PDFLib;
+    const ctx = srcDoc.context;
+
+    const addEntry = (keyStr, valRaw) => {
+      if (!keyStr || !valRaw) return;
+      const val = ctx.lookup(valRaw);
+      if (val instanceof PDFArray) {
+        destMap.set(keyStr, val);
+      } else if (val instanceof PDFDict) {
+        const d = ctx.lookup(val.get(PDFName.of("D")));
+        if (d instanceof PDFArray) destMap.set(keyStr, d);
+      }
+    };
+
+    const legacyDests = ctx.lookup(srcDoc.catalog.get(PDFName.of("Dests")));
+    if (legacyDests instanceof PDFDict) {
+      for (const [k, v] of legacyDests.entries()) {
+        addEntry(k.decodeText ? k.decodeText() : String(k), v);
+      }
+    }
+
+    const walkNameTree = (nodeRaw) => {
+      const node = ctx.lookup(nodeRaw);
+      if (!(node instanceof PDFDict)) return;
+      const namesArr = ctx.lookup(node.get(PDFName.of("Names")));
+      if (namesArr instanceof PDFArray) {
+        for (let i = 0; i + 1 < namesArr.size(); i += 2) {
+          const keyObj = ctx.lookup(namesArr.get(i));
+          const keyStr =
+            keyObj instanceof PDFString || keyObj instanceof PDFHexString
+              ? keyObj.decodeText()
+              : keyObj instanceof PDFName
+                ? keyObj.decodeText()
+                : "";
+          addEntry(keyStr, namesArr.get(i + 1));
+        }
+      }
+      const kidsArr = ctx.lookup(node.get(PDFName.of("Kids")));
+      if (kidsArr instanceof PDFArray) {
+        for (let i = 0; i < kidsArr.size(); i++) {
+          walkNameTree(kidsArr.get(i));
+        }
+      }
+    };
+
+    const namesDict = ctx.lookup(srcDoc.catalog.get(PDFName.of("Names")));
+    if (namesDict instanceof PDFDict) {
+      walkNameTree(namesDict.get(PDFName.of("Dests")));
+    }
+
+    return destMap;
+  }
+
+  /** Clone scalar/array PDF primitives into target context (no indirect refs). */
+  cloneDestPrimitive(val, srcCtx, targetCtx) {
+    const resolved = srcCtx.lookup(val);
+    if (!resolved) return PDFLib.PDFNull;
+    if (resolved instanceof PDFLib.PDFArray) {
+      const arr = targetCtx.obj([]);
+      for (let i = 0; i < resolved.size(); i++) {
+        arr.push(this.cloneDestPrimitive(resolved.get(i), srcCtx, targetCtx));
+      }
+      return arr;
+    }
+    if (resolved instanceof PDFLib.PDFDict) {
+      const dict = targetCtx.obj({});
+      for (const [k, v] of resolved.entries()) {
+        if (v instanceof PDFLib.PDFRef) continue;
+        dict.set(k, this.cloneDestPrimitive(v, srcCtx, targetCtx));
+      }
+      return dict;
+    }
+    return resolved.clone ? resolved.clone(targetCtx) : resolved;
+  }
+
+  /** Remap a source /Dest or /D array to a merged PDFArray referencing the copied page. */
+  remapDestArray(destRaw, srcDoc, pageRefMap, namedDests, mergedCtx) {
+    const { PDFName, PDFArray, PDFDict, PDFRef, PDFString, PDFHexString } =
+      PDFLib;
+    const srcCtx = srcDoc.context;
+    let resolved = srcCtx.lookup(destRaw);
+
+    if (
+      resolved instanceof PDFString ||
+      resolved instanceof PDFHexString ||
+      resolved instanceof PDFName
+    ) {
+      const key = resolved.decodeText ? resolved.decodeText() : "";
+      resolved = namedDests?.get(key) || null;
+    } else if (resolved instanceof PDFDict) {
+      resolved = srcCtx.lookup(resolved.get(PDFName.of("D")));
+    }
+
+    if (!(resolved instanceof PDFArray) || resolved.size() === 0) return null;
+    const targetRef = resolved.get(0);
+    if (!(targetRef instanceof PDFRef)) return null;
+
+    const mappedPageRef = pageRefMap.get(targetRef.tag);
+    if (!mappedPageRef) return null;
+
+    const outArr = mergedCtx.obj([mappedPageRef]);
+    for (let i = 1; i < resolved.size(); i++) {
+      outArr.push(this.cloneDestPrimitive(resolved.get(i), srcCtx, mergedCtx));
+    }
+    return outArr;
+  }
+
+  /** Resolve outline/link destination or action cleanly for the merged document. */
+  extractRemappedActionOrDest(srcDict, srcDoc, pageRefMap, namedDests, mergedCtx) {
+    const { PDFName, PDFDict } = PDFLib;
+    const srcCtx = srcDoc.context;
+
+    const rawDest = srcDict.get(PDFName.of("Dest"));
+    if (rawDest) {
+      const mapped = this.remapDestArray(
+        rawDest,
+        srcDoc,
+        pageRefMap,
+        namedDests,
+        mergedCtx,
+      );
+      return mapped ? { kind: "dest", dest: mapped } : { kind: "unmapped" };
+    }
+
+    const rawAct = srcCtx.lookup(srcDict.get(PDFName.of("A")));
+    if (rawAct instanceof PDFDict) {
+      const sub = srcCtx.lookup(rawAct.get(PDFName.of("S")));
+      if (sub === PDFName.of("GoTo")) {
+        const mapped = this.remapDestArray(
+          rawAct.get(PDFName.of("D")),
+          srcDoc,
+          pageRefMap,
+          namedDests,
+          mergedCtx,
+        );
+        return mapped ? { kind: "dest", dest: mapped } : { kind: "unmapped" };
+      }
+      // Preserve external URI / GoToR / Launch actions verbatim
+      const clonedAction = this.cloneDestPrimitive(rawAct, srcCtx, mergedCtx);
+      return { kind: "action", action: clonedAction };
+    }
+
+    return { kind: "none" };
+  }
+
+  /** Preserve & remap links or strip Link annotations depending on #toggleBookmarks. */
+  syncPageLinkAnnots(
+    srcPage,
+    copiedPage,
+    srcDoc,
+    pageRefMap,
+    namedDests,
+    merged,
+    preserveBookmarks,
+  ) {
+    const { PDFName, PDFArray, PDFDict } = PDFLib;
+    const copiedCtx = merged.context;
+    const srcCtx = srcDoc.context;
+
+    const copiedAnnotsRaw = copiedPage.node.get(PDFName.of("Annots"));
+    const copiedAnnots = copiedCtx.lookup(copiedAnnotsRaw);
+    if (!(copiedAnnots instanceof PDFArray)) return;
+
+    if (!preserveBookmarks) {
+      const kept = copiedCtx.obj([]);
+      for (let i = 0; i < copiedAnnots.size(); i++) {
+        const annotRef = copiedAnnots.get(i);
+        const annot = copiedCtx.lookup(annotRef);
+        const isLink =
+          annot instanceof PDFDict &&
+          copiedCtx.lookup(annot.get(PDFName.of("Subtype"))) ===
+            PDFName.of("Link");
+        if (!isLink) kept.push(annotRef);
+      }
+      if (kept.size() === 0) {
+        copiedPage.node.delete(PDFName.of("Annots"));
+      } else {
+        copiedPage.node.set(PDFName.of("Annots"), kept);
+      }
+      return;
+    }
+
+    const srcAnnots = srcCtx.lookup(srcPage.node.get(PDFName.of("Annots")));
+    if (!(srcAnnots instanceof PDFArray)) return;
+
+    const finalAnnots = copiedCtx.obj([]);
+    const count = Math.min(copiedAnnots.size(), srcAnnots.size());
+    for (let i = 0; i < count; i++) {
+      const cRef = copiedAnnots.get(i);
+      const cDict = copiedCtx.lookup(cRef);
+      const sDict = srcCtx.lookup(srcAnnots.get(i));
+
+      if (
+        !(cDict instanceof PDFDict) ||
+        !(sDict instanceof PDFDict) ||
+        copiedCtx.lookup(cDict.get(PDFName.of("Subtype"))) !==
+          PDFName.of("Link")
+      ) {
+        finalAnnots.push(cRef);
+        continue;
+      }
+
+      const resolved = this.extractRemappedActionOrDest(
+        sDict,
+        srcDoc,
+        pageRefMap,
+        namedDests,
+        copiedCtx,
+      );
+      if (resolved.kind === "unmapped") {
+        continue;
+      }
+      if (resolved.kind === "dest") {
+        cDict.delete(PDFName.of("A"));
+        cDict.set(PDFName.of("Dest"), resolved.dest);
+      }
+      finalAnnots.push(cRef);
+    }
+
+    if (finalAnnots.size() === 0) {
+      copiedPage.node.delete(PDFName.of("Annots"));
+    } else {
+      copiedPage.node.set(PDFName.of("Annots"), finalAnnots);
+    }
+  }
+
+  /** Collect outline/bookmark hierarchy from srcDoc remapped to merged pages. */
+  collectOutlineItems(srcDoc, pageRefMap, namedDests, merged) {
+    const { PDFName, PDFDict, PDFRef, PDFNumber } = PDFLib;
+    const srcCtx = srcDoc.context;
+    const mergedCtx = merged.context;
+
+    const outlinesRoot = srcCtx.lookup(
+      srcDoc.catalog.get(PDFName.of("Outlines")),
+    );
+    if (!(outlinesRoot instanceof PDFDict)) return [];
+
+    const visited = new Set();
+    const walkSiblings = (firstRef) => {
+      const list = [];
+      let curRef = firstRef;
+      while (curRef instanceof PDFRef && !visited.has(curRef.tag)) {
+        visited.add(curRef.tag);
+        const item = srcCtx.lookup(curRef);
+        if (!(item instanceof PDFDict)) break;
+
+        const children = walkSiblings(item.get(PDFName.of("First")));
+        const destInfo = this.extractRemappedActionOrDest(
+          item,
+          srcDoc,
+          pageRefMap,
+          namedDests,
+          mergedCtx,
+        );
+
+        const titleObj = srcCtx.lookup(item.get(PDFName.of("Title")));
+        if (
+          titleObj &&
+          (destInfo.kind === "dest" ||
+            destInfo.kind === "action" ||
+            children.length > 0)
+        ) {
+          const countObj = srcCtx.lookup(item.get(PDFName.of("Count")));
+          const isCollapsed =
+            countObj instanceof PDFNumber && countObj.asNumber() < 0;
+          list.push({
+            title: titleObj.clone ? titleObj.clone(mergedCtx) : titleObj,
+            color: item.get(PDFName.of("C"))
+              ? this.cloneDestPrimitive(
+                  item.get(PDFName.of("C")),
+                  srcCtx,
+                  mergedCtx,
+                )
+              : null,
+            flags: srcCtx.lookup(item.get(PDFName.of("F")))?.clone?.(mergedCtx) || null,
+            dest: destInfo.kind === "dest" ? destInfo.dest : null,
+            action: destInfo.kind === "action" ? destInfo.action : null,
+            isCollapsed,
+            children,
+          });
+        }
+        curRef = item.get(PDFName.of("Next"));
+      }
+      return list;
+    };
+
+    return walkSiblings(outlinesRoot.get(PDFName.of("First")));
+  }
+
+  /** Write a combined PDF /Outlines doubly-linked bookmark tree into merged catalog. */
+  writeMergedOutlines(merged, rootItems) {
+    if (!rootItems || !rootItems.length) return;
+    const { PDFName, PDFNumber } = PDFLib;
+    const ctx = merged.context;
+    const rootDict = ctx.obj({ Type: "Outlines" });
+    const rootRef = ctx.register(rootDict);
+
+    const buildLevel = (items, parentRef) => {
+      const built = [];
+      let totalVisibleInLevel = 0;
+
+      for (const spec of items) {
+        const dict = ctx.obj({
+          Title: spec.title,
+          Parent: parentRef,
+        });
+        if (spec.dest) dict.set(PDFName.of("Dest"), spec.dest);
+        else if (spec.action) dict.set(PDFName.of("A"), spec.action);
+        if (spec.color) dict.set(PDFName.of("C"), spec.color);
+        if (spec.flags) dict.set(PDFName.of("F"), spec.flags);
+
+        const ref = ctx.register(dict);
+        totalVisibleInLevel += 1;
+
+        if (spec.children && spec.children.length > 0) {
+          const sub = buildLevel(spec.children, ref);
+          dict.set(PDFName.of("First"), sub.firstRef);
+          dict.set(PDFName.of("Last"), sub.lastRef);
+          if (spec.isCollapsed) {
+            dict.set(PDFName.of("Count"), PDFNumber.of(-sub.visibleCount));
+          } else {
+            dict.set(PDFName.of("Count"), PDFNumber.of(sub.visibleCount));
+            totalVisibleInLevel += sub.visibleCount;
+          }
+        }
+        built.push({ ref, dict });
+      }
+
+      for (let i = 0; i < built.length; i++) {
+        if (i > 0) built[i].dict.set(PDFName.of("Prev"), built[i - 1].ref);
+        if (i + 1 < built.length)
+          built[i].dict.set(PDFName.of("Next"), built[i + 1].ref);
+      }
+
+      return {
+        firstRef: built[0].ref,
+        lastRef: built[built.length - 1].ref,
+        visibleCount: totalVisibleInLevel,
+      };
+    };
+
+    const top = buildLevel(rootItems, rootRef);
+    rootDict.set(PDFName.of("First"), top.firstRef);
+    rootDict.set(PDFName.of("Last"), top.lastRef);
+    rootDict.set(PDFName.of("Count"), PDFNumber.of(top.visibleCount));
+    merged.catalog.set(PDFName.of("Outlines"), rootRef);
   }
 
   /** Compute unrotated PDF coordinates and draw angle from visual page coordinates. */
@@ -1543,8 +1934,6 @@ class PDFCompiler {
           document
             .getElementById("toggleBookmarks")
             ?.classList.contains("on") ?? true,
-        compressionLevel:
-          document.getElementById("compressionLevel")?.value || "medium",
         metaTitle: document.getElementById("metaTitle")?.value || "",
         metaAuthor: document.getElementById("metaAuthor")?.value || "",
         metaSubject: document.getElementById("metaSubject")?.value || "",
@@ -1693,13 +2082,6 @@ class PDFCompiler {
             btn.setAttribute("aria-pressed", active ? "true" : "false");
           }
         });
-        if (
-          document.getElementById("compressionLevel") &&
-          session.compressionLevel
-        ) {
-          document.getElementById("compressionLevel").value =
-            session.compressionLevel;
-        }
         if (
           document.getElementById("metaTitle") &&
           session.metaTitle !== undefined
