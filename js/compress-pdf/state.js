@@ -112,19 +112,34 @@
 
   // Theme Controller
   function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
+    const next = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch (_) {}
+    const sunIcon = document.getElementById("sunIcon");
+    const moonIcon = document.getElementById("moonIcon");
+    if (sunIcon && moonIcon) {
+      sunIcon.style.display = next === "dark" ? "block" : "none";
+      moonIcon.style.display = next === "dark" ? "none" : "block";
+    }
     const themeToggle = document.getElementById("themeToggle");
     if (themeToggle) {
       themeToggle.setAttribute(
         "aria-label",
-        theme === "dark" ? "Switch to light mode" : "Switch to dark mode",
+        next === "dark" ? "Switch to light mode" : "Switch to dark mode",
       );
     }
   }
 
+  window.PDFMasterApplyTheme = applyTheme;
+
   function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY) || "light";
-    applyTheme(saved);
+    const initial =
+      document.documentElement.getAttribute("data-theme") ||
+      localStorage.getItem(THEME_KEY) ||
+      "light";
+    applyTheme(initial);
   }
 
   // Expose namespace

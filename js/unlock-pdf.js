@@ -121,21 +121,32 @@
   const THEME_KEY = "pdfmaster-theme";
 
   function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem(THEME_KEY, theme);
+    const next = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch (_) {}
     if (sunIcon && moonIcon) {
-      sunIcon.style.display = theme === "dark" ? "none" : "block";
-      moonIcon.style.display = theme === "dark" ? "block" : "none";
+      sunIcon.style.display = next === "dark" ? "block" : "none";
+      moonIcon.style.display = next === "dark" ? "none" : "block";
     }
   }
 
+  window.PDFMasterApplyTheme = applyTheme;
+
   function initTheme() {
-    const savedTheme = localStorage.getItem(THEME_KEY) || "light";
-    applyTheme(savedTheme);
+    const initialTheme =
+      document.documentElement.getAttribute("data-theme") ||
+      localStorage.getItem(THEME_KEY) ||
+      "light";
+    applyTheme(initialTheme);
     if (themeToggle) {
       themeToggle.addEventListener("click", () => {
         const currentTheme =
           document.documentElement.getAttribute("data-theme") || "light";
+        try {
+          sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+        } catch (_) {}
         applyTheme(currentTheme === "dark" ? "light" : "dark");
       });
     }

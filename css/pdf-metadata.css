@@ -2,37 +2,41 @@
                             DESIGN TOKENS 
     ═══════════════════════════════════════════════════ */
 :root {
-  --accent: var(--brand-shared-accent, #b91c1c);
-  --accent-hover: var(--brand-shared-accent-hover, #991b1b);
+  --accent: var(--brand-primary, #b91c1c);
+  --accent-hover: var(--brand-primary-hover, #991b1b);
   --accent-light: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
-  --accent-med: var(--brand-primary-mid, rgba(185, 28, 28, 0.18));
+  --accent-med: var(--brand-primary-mid, rgba(185, 28, 28, 0.16));
+  --primary-btn: var(--brand-btn, #b91c1c);
+  --primary-btn-hover: var(--brand-btn-hover, #991b1b);
+  --primary-btn-rgb: var(--brand-btn-rgb, 185, 28, 28);
 
-  --bg: #ffffff;
-  --bg-2: #f8f8f8;
-  --bg-3: #f0f0f0;
-  --surface: #ffffff;
-  --surface-h: #f5f5f5;
-  --text: #111111;
-  --text-2: #444444;
-  --text-muted: #888888;
+  --bg: var(--brand-bg, #f5f6fa);
+  --bg-2: var(--brand-bg-alt, #f1f3f8);
+  --bg-3: var(--brand-surface-3, #e8ebf2);
+  --surface: var(--brand-surface, #ffffff);
+  --surface-2: var(--brand-surface-2, #f1f3f8);
+  --surface-h: var(--brand-surface-2, #f1f3f8);
+  --text: var(--brand-text, #14151f);
+  --text-2: var(--brand-text-2, #52596a);
+  --text-muted: var(--brand-text-muted, #9099a8);
 
-  --border: #e5e5e5;
-  --border-focus: var(--brand-primary, #b91c1c);
+  --border: var(--brand-border, #e4e7ee);
+  --border-focus: var(--brand-border-strong, #cfd4e0);
 
-  --success: #22c55e;
-  --success-bg: rgba(34, 197, 94, 0.1);
-  --success-bd: rgba(34, 197, 94, 0.25);
-  --warning: #f59e0b;
-  --warning-bg: rgba(245, 158, 11, 0.1);
-  --danger: #ef4444;
-  --danger-bg: rgba(239, 68, 68, 0.1);
-  --danger-bd: rgba(239, 68, 68, 0.25);
+  --success: var(--brand-live, #16a34a);
+  --success-bg: var(--brand-success-bg, rgba(22, 163, 74, 0.11));
+  --success-bd: var(--brand-success-border, rgba(22, 163, 74, 0.22));
+  --warning: var(--brand-warn, #d97706);
+  --warning-bg: var(--brand-warn-bg, rgba(244, 162, 97, 0.1));
+  --danger: var(--brand-danger, #dc2626);
+  --danger-bg: var(--brand-danger-bg, rgba(220, 38, 38, 0.1));
+  --danger-bd: rgba(220, 38, 38, 0.25);
   --info: #3b82f6;
   --info-bg: rgba(59, 130, 246, 0.1);
 
-  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --shadow-sm: var(--brand-shadow-sm, 0 1px 4px rgba(0, 0, 0, 0.05));
+  --shadow-md: var(--brand-shadow-md, 0 6px 24px rgba(0, 0, 0, 0.07));
+  --shadow-lg: var(--brand-shadow-lg, 0 16px 48px rgba(0, 0, 0, 0.1));
 
   --r-sm: 6px;
   --r-md: 12px;
@@ -47,7 +51,7 @@
   --font-body: "DM Sans", sans-serif;
 
   --nav-h: 68px;
-  --nav-bg: rgba(255, 255, 255, 0.94);
+  --nav-bg: var(--brand-nav-bg, rgba(245, 246, 250, 0.94));
   --ease: 0.2s ease;
   --transition: 0.2s ease;
   --max-w: 1240px;
@@ -55,20 +59,25 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0d0d0d;
-  --bg-2: #161616;
-  --bg-3: #1e1e1e;
-  --surface: #161616;
-  --surface-h: #1e1e1e;
-  --surface-2: #1e1e1e;
-  --text: #f0f0f0;
-  --text-2: #b0b0b0;
-  --text-muted: #666666;
-  --border: #2a2a2a;
-  --nav-bg: rgba(13, 13, 13, 0.94);
-  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --accent: var(--brand-primary, #e5484d);
+  --accent-hover: var(--brand-primary-hover, #b91c1c);
+  --accent-light: var(--brand-primary-soft, rgba(229, 72, 77, 0.12));
+  --accent-med: var(--brand-primary-mid, rgba(229, 72, 77, 0.2));
+  --bg: var(--brand-bg, #111113);
+  --bg-2: var(--brand-bg-alt, #161619);
+  --bg-3: var(--brand-surface-3, #28282f);
+  --surface: var(--brand-surface, #18181b);
+  --surface-h: var(--brand-surface-2, #202025);
+  --surface-2: var(--brand-surface-2, #202025);
+  --text: var(--brand-text, #f3f2ef);
+  --text-2: var(--brand-text-2, #9f9ea4);
+  --text-muted: var(--brand-text-muted, #76757c);
+  --border: var(--brand-border, #27272d);
+  --border-focus: var(--brand-border-strong, #373740);
+  --nav-bg: var(--brand-nav-bg, rgba(17, 17, 19, 0.94));
+  --shadow-sm: var(--brand-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.45));
+  --shadow-md: var(--brand-shadow-md, 0 8px 24px rgba(0, 0, 0, 0.5));
+  --shadow-lg: var(--brand-shadow-lg, 0 16px 40px rgba(0, 0, 0, 0.65));
   --hero-grain-opacity: 0.04;
 }
 
@@ -81,7 +90,25 @@
   padding: 0;
 }
 html {
+  background: var(--bg);
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) var(--bg);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
+  border: 1.5px solid var(--bg);
 }
 body {
   font-family: var(--font-b);
@@ -399,6 +426,7 @@ button {
 
 /* ═══ HERO ════════════════════════════════════════ */
 .hero {
+  background: var(--surface);
   position: relative;
   overflow: hidden;
   padding: 56px 24px 64px;
@@ -438,7 +466,7 @@ button {
 }
 
 .breadcrumb a:hover {
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .breadcrumb svg {
@@ -524,7 +552,8 @@ button {
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  background: var(--bg-2);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
   transition: all 0.25s ease;
   max-width: 620px;
   margin: 0 auto;
@@ -571,7 +600,7 @@ button {
   align-items: center;
   gap: 7px;
   padding: 11px 24px;
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
   border-radius: var(--r-sm);
   font-weight: 600;
@@ -581,7 +610,7 @@ button {
   transition: background var(--ease);
 }
 .drop-zone:hover .drop-btn {
-  background: var(--accent-hover);
+  background: var(--primary-btn-hover);
 }
 .drop-formats {
   margin-top: 14px;
@@ -948,7 +977,7 @@ button {
 }
 .progress-bar-fill {
   height: 100%;
-  background: var(--accent);
+  background: var(--primary-btn);
   border-radius: 99px;
   width: 0;
   transition: width 0.4s ease;
@@ -1023,11 +1052,11 @@ button {
   white-space: nowrap;
 }
 .btn-primary {
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
 }
 .btn-primary:hover {
-  background: var(--accent-hover);
+  background: var(--primary-btn-hover);
   transform: translateY(-1px);
 }
 .btn-outline {
@@ -1233,7 +1262,7 @@ button {
   height: 36px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
   display: flex;
   align-items: center;
@@ -1409,7 +1438,7 @@ button {
 
 /* CTA banner */
 .cta-sec {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--brand-cta-start, #b91c1c), var(--brand-cta-end, #991b1b));
   padding: 72px 24px;
   text-align: center;
 }
@@ -1542,19 +1571,20 @@ footer {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
   font-size: 1.1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 16px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.4);
+  box-shadow: 0 4px 16px rgba(var(--primary-btn-rgb), 0.35);
   opacity: 0;
   pointer-events: none;
   transform: translateY(8px);
   transition:
     opacity 0.25s,
-    transform 0.25s;
+    transform 0.25s,
+    background 0.2s;
   z-index: 99;
 }
 .b2t.show {
@@ -1566,7 +1596,10 @@ footer {
   content: "↑";
 }
 .b2t:hover {
-  background: var(--accent-dark);
+  background: var(--primary-btn-hover);
+}
+[data-theme="dark"] .b2t {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
 }
 
 /* Divider */

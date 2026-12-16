@@ -471,7 +471,9 @@
         const cur =
           document.documentElement.getAttribute("data-theme") || "light";
         const next = cur === "dark" ? "light" : "dark";
-        localStorage.setItem(window.PDFCompressConstants.THEME_KEY, next);
+        try {
+          sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+        } catch (_) {}
         window.PDFCompressUtils.applyTheme(next);
       });
     }

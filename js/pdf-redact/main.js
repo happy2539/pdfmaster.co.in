@@ -16,15 +16,35 @@
   // ---------- Theme & Navigation ----------
   function initThemeAndNav() {
     const toggleBtn = document.getElementById("themeToggle");
+    const sunIcon = document.getElementById("sunIcon");
+    const moonIcon = document.getElementById("moonIcon");
     const html = document.documentElement;
+
+    function applyTheme(theme) {
+      const next = theme === "dark" ? "dark" : "light";
+      html.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem("pdfmaster-theme", next);
+      } catch (_) {}
+      if (next === "dark") {
+        if (sunIcon) sunIcon.style.display = "block";
+        if (moonIcon) moonIcon.style.display = "none";
+      } else {
+        if (sunIcon) sunIcon.style.display = "none";
+        if (moonIcon) moonIcon.style.display = "block";
+      }
+    }
+
+    window.PDFMasterApplyTheme = applyTheme;
+    applyTheme(html.getAttribute("data-theme") || "light");
+
     if (toggleBtn) {
       toggleBtn.addEventListener("click", function () {
         const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        html.setAttribute("data-theme", next);
         try {
-          localStorage.setItem("pdfmaster-theme", next);
           sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
         } catch (_) {}
+        applyTheme(next);
       });
     }
 
