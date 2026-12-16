@@ -62,11 +62,33 @@
     <!-- Performance -->
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
-    <!-- Fonts -->
+    <!-- Fonts – async (non-render-blocking) -->
     <link
-      href="/assets/fonts/fonts.css"
-      rel="stylesheet"
+      rel="preload"
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/fonts.css"
+      as="style"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
+    />
+    <noscript>
+      <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    </noscript>
 
     <!-- Synchronous zero-CLS theme & festival loader -->
     <script>
@@ -677,11 +699,78 @@
           </svg>
           <span>PDF to Photo</span>
         </div>
-        <div class="tool-pill anim">
-          <span class="pill-dot"></span>
-          100% On-Device · No Uploads · IndexedDB Session Recovery · Multi-Format Export
-        </div>
         <h1 class="anim anim-d1">PDF to <em>Photo Converter</em></h1>
+        <ul class="hero-trust anim anim-d1" aria-label="PDF to Photo highlights">
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            <span>100% On-Device</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>No Uploads</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l4 2" />
+            </svg>
+            <span>IndexedDB Session Recovery</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-5-5L5 21" />
+            </svg>
+            <span>Multi-Format Export</span>
+          </li>
+        </ul>
         <p class="anim anim-d2">
           Convert any PDF page to JPG, PNG, WEBP or BMP — directly in your
           browser. Your files never leave your device.
@@ -690,7 +779,7 @@
     </section>
 
     <!-- ════════════════ TOOL AREA ════════════════ -->
-    <section style="padding: 0 0 48px">
+    <section style="padding: 36px 0 48px">
       <div class="container">
         <!-- Upload & Settings Card -->
         <div class="tool-card anim anim-d3">

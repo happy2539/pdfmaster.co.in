@@ -60,11 +60,36 @@
     <!-- Performance -->
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
-    <!-- Fonts -->
-    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <!-- Fonts – async (non-render-blocking) -->
+    <link
+      rel="preload"
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/fonts.css"
+      as="style"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
+    />
+    <noscript>
+      <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    </noscript>
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Dancing+Script:wght@700&family=Great+Vibes&family=Pacifico&family=Sacramento&family=Satisfy&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Great+Vibes&family=Pacifico&family=Sacramento&family=Satisfy&display=swap"
     />
 
     <!-- Stylesheets -->
@@ -585,20 +610,95 @@
           </svg>
           <span>Sign PDF</span>
         </div>
-        <div class="hero__badge">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-          >
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-          </svg>
-          eSign PDF in 3 Seconds · 100% Private · No Sign-Up
-        </div>
         <h1 class="hero__title">
-          eSign <span class="accent">PDF</span> Online Free in 3 Seconds
+          eSign <span>PDF</span> Online<br />Free in 3 Seconds
         </h1>
+        <ul class="hero-trust" aria-label="Sign PDF highlights">
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            <span>eSign in 3 Seconds</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>100% Free &amp; No Sign-Up</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>100% Private (No Cloud Upload)</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+            <span>ESIGN &amp; eIDAS Ready</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 19l7-7 3 3-7 7-3-3z" />
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+            </svg>
+            <span>Draw, Type or Upload Image</span>
+          </li>
+        </ul>
         <p class="hero__subtitle">
           Free online tool to <strong>eSign PDF</strong> contracts, agreements,
           and forms in 3 seconds. Draw your signature, type in elegant cursive
@@ -606,74 +706,6 @@
           removal. 100% private on your device—no sign-up, no watermark, and
           zero cloud uploads.
         </p>
-
-        <div class="hero-pills">
-          <span class="hero-pill">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-            >
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            eSign in 3 Seconds
-          </span>
-          <span class="hero-pill">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-            >
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            100% Free &amp; No Sign-Up
-          </span>
-          <span class="hero-pill">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-            >
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            100% Private (No Cloud Upload)
-          </span>
-          <span class="hero-pill">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-            >
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            ESIGN &amp; eIDAS Ready
-          </span>
-          <span class="hero-pill">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-            >
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            Draw, Type or Upload Image
-          </span>
-        </div>
 
         <!-- Session Recovery Notice Banner -->
         <div class="recovery-banner" id="recoveryBanner" style="display: none">

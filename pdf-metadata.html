@@ -72,10 +72,33 @@
     <!-- Performance -->
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
-    <!-- Fonts (Optimized) -->
-
-    <link rel="preload" as="style" href="/assets/fonts/fonts.css" />
-    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <!-- Fonts – async (non-render-blocking) -->
+    <link
+      rel="preload"
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/fonts.css"
+      as="style"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
+    />
+    <noscript>
+      <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    </noscript>
 
     <!-- Main CSS -->
     <link rel="stylesheet" href="/css/brand-colors.css" />
@@ -539,8 +562,6 @@
 
     <!-- ═══ HERO ═══════════════════════════════════════════ -->
     <section class="hero" id="top">
-      <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
-      <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
       <div class="hero-inner">
         <div class="breadcrumb">
           <a href="/">Home</a>
@@ -556,36 +577,103 @@
           </svg>
           <span>PDF Metadata</span>
         </div>
-        <div class="hero-pill" aria-label="Tool badge">
-          <span class="pill-dot"></span>
-          100% Free · No Upload · On-Device Processing
-        </div>
 
         <h1>PDF Metadata<br /><em>Viewer &amp; Remover</em></h1>
+
+        <ul class="hero-trust" aria-label="PDF Metadata highlights">
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>No file uploads &mdash; ever</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>100% private &amp; free</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            <span>Low-RAM Architecture</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 6h18" />
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+            </svg>
+            <span>XMP &amp; Info Dict removal</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l4 2" />
+            </svg>
+            <span>Session recovery (IndexedDB)</span>
+          </li>
+        </ul>
 
         <p class="hero-sub">
           Instantly inspect every hidden field in your PDF — author, creation
           date, software, XMP packets &amp; more. Then strip it all with a
           single click, right in your browser.
         </p>
-
-        <div class="trust-row" aria-label="Trust indicators">
-          <div class="trust-badge">
-            <span class="trust-dot"></span> No file uploads — ever
-          </div>
-          <div class="trust-badge">
-            <span class="trust-dot"></span> 100% private & free
-          </div>
-          <div class="trust-badge">
-            <span class="trust-dot"></span> ⚡ Low-RAM Architecture
-          </div>
-          <div class="trust-badge">
-            <span class="trust-dot"></span> XMP & Info Dict removal
-          </div>
-          <div class="trust-badge">
-            <span class="trust-dot"></span> Session recovery (IndexedDB)
-          </div>
-        </div>
 
         <!-- Upload zone -->
         <div

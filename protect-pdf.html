@@ -66,8 +66,33 @@
     <!-- Performance -->
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
-    <!-- Fonts -->
-    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <!-- Fonts – async (non-render-blocking) -->
+    <link
+      rel="preload"
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/fonts.css"
+      as="style"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
+    />
+    <noscript>
+      <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    </noscript>
 
     <!-- Stylesheet -->
     <link rel="stylesheet" href="/css/universal-popup.css" />
@@ -525,17 +550,79 @@
           </svg>
           <span>Protect PDF</span>
         </div>
-        <div class="hero-pill">
-          <span class="hero-pill__dot"></span>
-          <span
-            >🛡️ Industry-Standard Security · 256-Bit AES · 100% Client-Side</span
-          >
-        </div>
-
         <h1 class="hero-title">
-          Lock &amp; Protect PDF with
-          <em>Strong AES-256 Encryption</em>
+          Lock &amp; Protect PDF with<br /><em>Strong AES-256 Encryption</em>
         </h1>
+
+        <ul class="hero-trust" aria-label="Protect PDF highlights">
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>AES-256 Bit Encryption</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>100% In-Browser Privacy</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            <span>Zero-Trace RAM</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>ISO 32000-2 &amp; NIST FIPS 197</span>
+          </li>
+        </ul>
 
         <p class="hero-subtitle">
           Secure your confidential documents with standard AES-256
@@ -543,67 +630,6 @@
           or modifying — all processed entirely inside your browser with zero
           server uploads.
         </p>
-
-        <!-- Trust Badges Bar -->
-        <div class="hero-badges">
-          <div class="hero-badge">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-            <span>AES-256 Bit Encryption</span>
-          </div>
-
-          <div class="hero-badge">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
-            <span>100% In-Browser Privacy</span>
-          </div>
-          <div class="hero-badge">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              <circle cx="12" cy="11" r="3"></circle>
-            </svg>
-            <span>Zero-Trace RAM</span>
-          </div>
-        </div>
-
-        <!-- Social Proof & Compliance Bar -->
-        <div class="hero-social-proof">
-          <div class="proof-item">
-            <span
-              >🛡️ <strong>ISO 32000-2</strong> &amp;
-              <strong>NIST FIPS 197 (AES)</strong> standard</span
-            >
-          </div>
-          <div class="proof-item">
-            <span
-              >🔒 <strong>Zero-Upload Architecture</strong> (No server storage)</span
-            >
-          </div>
-        </div>
       </div>
     </section>
 
