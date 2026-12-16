@@ -374,9 +374,9 @@ header nav {
 }
 
 .close-btn:hover {
-  background: var(--primary);
+  background: var(--primary-btn);
   color: #fff;
-  border-color: var(--primary);
+  border-color: var(--primary-btn);
 }
 
 .side-nav {
@@ -2128,8 +2128,8 @@ footer {
 }
 
 .fsoc:hover {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--primary-btn);
+  border-color: var(--primary-btn);
   color: #fff;
   transform: translateY(-2px);
 }

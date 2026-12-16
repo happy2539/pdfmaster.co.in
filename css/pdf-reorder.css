@@ -1,27 +1,30 @@
 /* =============================================
-       CSS CUSTOM PROPERTIES – DESIGN SYSTEM
+       CSS CUSTOM PROPERTIES – DESIGN SYSTEM (matched to homepage)
     ============================================= */
 :root {
-  --accent: var(--brand-shared-accent, #b91c1c);
-  --accent-dark: var(--brand-shared-accent-hover, #991b1b);
+  --accent: var(--brand-primary, #b91c1c);
+  --accent-dark: var(--brand-primary-hover, #991b1b);
   --accent-light: var(--brand-primary-light, #ef4444);
-  --accent-alpha: var(--brand-primary-soft, rgba(185, 28, 28, 0.12));
+  --accent-alpha: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
+  --primary-btn: var(--brand-btn, #b91c1c);
+  --primary-btn-hover: var(--brand-btn-hover, #991b1b);
+  --primary-btn-rgb: var(--brand-btn-rgb, 185, 28, 28);
 
-  --bg: #ffffff;
-  --bg-alt: #f7f7f8;
-  --surface: #ffffff;
-  --surface-2: #f0f0f2;
-  --border: #e2e2e6;
-  --border-light: #ebebee;
+  --bg: var(--brand-bg, #f5f6fa);
+  --bg-alt: var(--brand-bg-alt, #f1f3f8);
+  --surface: var(--brand-surface, #ffffff);
+  --surface-2: var(--brand-surface-2, #f1f3f8);
+  --border: var(--brand-border, #e4e7ee);
+  --border-light: #edf0f7;
 
-  --text: #111118;
-  --text-2: #4a4a5a;
-  --text-3: #7a7a8a;
+  --text: var(--brand-text, #14151f);
+  --text-2: var(--brand-text-2, #52596a);
+  --text-3: var(--brand-text-muted, #9099a8);
   --text-inv: #ffffff;
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-sm: var(--brand-shadow-sm, 0 1px 4px rgba(0, 0, 0, 0.05));
+  --shadow-md: var(--brand-shadow-md, 0 6px 24px rgba(0, 0, 0, 0.07));
+  --shadow-lg: var(--brand-shadow-lg, 0 16px 48px rgba(0, 0, 0, 0.1));
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -34,28 +37,28 @@
   --font-body: "DM Sans", sans-serif;
 
   --transition: 0.22s ease;
-  --nav-bg: rgba(255, 255, 255, 0.94);
+  --nav-bg: var(--brand-nav-bg, rgba(245, 246, 250, 0.94));
   --hero-grain-opacity: 0.055;
 }
 
 [data-theme="dark"] {
-  --bg: #0f0f13;
-  --bg-alt: #16161d;
-  --surface: #1c1c24;
-  --surface-2: #24242f;
-  --border: #2e2e3a;
-  --border-light: #252530;
+  --bg: var(--brand-bg, #111113);
+  --bg-alt: var(--brand-bg-alt, #161619);
+  --surface: var(--brand-surface, #18181b);
+  --surface-2: var(--brand-surface-2, #202025);
+  --border: var(--brand-border, #27272d);
+  --border-light: #222228;
 
-  --text: #f0f0f5;
-  --text-2: #aaaab8;
-  --text-3: #6e6e80;
+  --text: var(--brand-text, #f3f2ef);
+  --text-2: var(--brand-text-2, #9f9ea4);
+  --text-3: var(--brand-text-muted, #76757c);
   --text-inv: #ffffff;
-  --nav-bg: rgba(15, 15, 19, 0.94);
+  --nav-bg: var(--brand-nav-bg, rgba(17, 17, 19, 0.94));
   --hero-grain-opacity: 0.04;
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --shadow-sm: var(--brand-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.45));
+  --shadow-md: var(--brand-shadow-md, 0 8px 24px rgba(0, 0, 0, 0.5));
+  --shadow-lg: var(--brand-shadow-lg, 0 16px 40px rgba(0, 0, 0, 0.65));
 }
 
 /* =============================================
@@ -72,6 +75,25 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  background: var(--bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) var(--bg);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
+  border: 1.5px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-3);
 }
 
 body {
@@ -296,11 +318,11 @@ h5 {
 }
 
 .toast.info {
-  border-left: 4px solid var(--accent, #e8372a);
+  border-left: 4px solid var(--accent, #b91c1c);
 }
 
 .toast-btn {
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
   border: none;
   border-radius: 999px;
@@ -352,8 +374,12 @@ h5 {
 }
 
 .hamburger-btn:hover {
-  background: var(--surface-2);
-  border-color: var(--border);
+  background: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.07);
+  border-color: rgba(var(--brand-primary-rgb, 185, 28, 28), 0.18);
+}
+
+.hamburger-btn:hover .h-bar {
+  background: var(--accent);
 }
 
 .h-bar {
@@ -682,7 +708,7 @@ h5 {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
   font-family: var(--font-head);
   font-size: 0.9rem;
@@ -696,11 +722,11 @@ h5 {
     transform var(--transition),
     box-shadow var(--transition);
   pointer-events: none;
-  box-shadow: 0 4px 14px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.3);
+  box-shadow: 0 4px 14px rgba(var(--primary-btn-rgb), 0.3);
 }
 
 .upload-zone:hover .btn-upload {
-  background: var(--accent-dark);
+  background: var(--primary-btn-hover);
 }
 
 /* Reorder workspace */
@@ -774,17 +800,30 @@ h5 {
 }
 
 .btn-primary {
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
-  border-color: var(--accent);
-  box-shadow: 0 3px 10px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.25);
+  border-color: var(--primary-btn);
+  box-shadow: 0 3px 10px rgba(var(--primary-btn-rgb), 0.25);
 }
 
 .btn-primary:hover {
-  background: var(--accent-dark);
-  border-color: var(--accent-dark);
+  background: var(--primary-btn-hover);
+  border-color: var(--primary-btn-hover);
   transform: translateY(-1px);
-  box-shadow: 0 5px 16px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.35);
+  box-shadow: 0 5px 16px rgba(var(--primary-btn-rgb), 0.35);
+}
+
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-upload,
+[data-theme="dark"] .contact-email-link,
+[data-theme="dark"] .back-to-top {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .btn-primary:hover,
+[data-theme="dark"] .contact-email-link:hover,
+[data-theme="dark"] .back-to-top:hover {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
 }
 
 .btn-secondary {
@@ -862,7 +901,7 @@ h5 {
 }
 
 [data-theme="dark"] .page-canvas-wrapper {
-  background: #2a2a35;
+  background: var(--brand-surface-3, #28282f);
 }
 
 .page-canvas-wrapper canvas {
@@ -951,7 +990,7 @@ h5 {
 
 .progress-bar-fill {
   height: 100%;
-  background: var(--accent);
+  background: var(--primary-btn);
   border-radius: 100px;
   transition: width 0.3s ease;
   width: 0%;
@@ -1146,9 +1185,9 @@ section:nth-child(even) {
 }
 
 .mini-page-icon.accent-icon {
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
-  border-color: var(--accent);
+  border-color: var(--primary-btn);
 }
 
 .mini-page-label {
@@ -1296,7 +1335,7 @@ section:nth-child(even) {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
   font-family: var(--font-head);
   font-size: 1.05rem;
@@ -1591,7 +1630,7 @@ section:nth-child(even) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
   font-weight: 600;
   font-size: 0.9rem;
@@ -1600,11 +1639,11 @@ section:nth-child(even) {
   transition:
     background var(--transition),
     transform var(--transition);
-  box-shadow: 0 4px 14px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.3);
+  box-shadow: 0 4px 14px rgba(var(--primary-btn-rgb), 0.3);
 }
 
 .contact-email-link:hover {
-  background: var(--accent-dark);
+  background: var(--primary-btn-hover);
   color: #fff;
   transform: translateY(-1px);
 }
@@ -1759,7 +1798,7 @@ section:nth-child(even) {
   right: 28px;
   width: 44px;
   height: 44px;
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
   border: none;
   border-radius: 50%;
@@ -1768,7 +1807,7 @@ section:nth-child(even) {
   align-items: center;
   justify-content: center;
   font-size: 1.1rem;
-  box-shadow: 0 4px 16px rgba(var(--brand-primary-rgb, 185, 28, 28), 0.35);
+  box-shadow: 0 4px 16px rgba(var(--primary-btn-rgb), 0.35);
   z-index: 900;
   opacity: 0;
   pointer-events: none;
@@ -1783,7 +1822,7 @@ section:nth-child(even) {
 }
 
 .back-to-top:hover {
-  background: var(--accent-dark);
+  background: var(--primary-btn-hover);
   transform: translateY(-2px);
 }
 

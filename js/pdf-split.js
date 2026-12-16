@@ -11,15 +11,55 @@
         function applyTheme(t) {
           root.setAttribute("data-theme", t);
           localStorage.setItem(themeKey, t);
-          sunIcon.style.display = t === "dark" ? "none" : "block";
-          moonIcon.style.display = t === "dark" ? "block" : "none";
+          if (sunIcon) sunIcon.style.display = t === "dark" ? "block" : "none";
+          if (moonIcon) moonIcon.style.display = t === "dark" ? "none" : "block";
         }
-        applyTheme(localStorage.getItem(themeKey) || "light");
-        themeBtn.addEventListener("click", () => {
-          applyTheme(
-            root.getAttribute("data-theme") === "dark" ? "light" : "dark",
-          );
-        });
+        window.PDFMasterApplyTheme = applyTheme;
+
+        let initialTheme = "light";
+        try {
+          const festRaw = localStorage.getItem("pdfmaster_festival_theme");
+          const fest = festRaw ? JSON.parse(festRaw) : null;
+          const userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+          const isScheduleActive = (f) => {
+            if (!f || !f.active || !f.theme || f.theme === "none") return false;
+            const now = Date.now();
+            if (f.startDate) {
+              const s = new Date(f.startDate).getTime();
+              if (!isNaN(s) && s > now) return false;
+            }
+            if (f.endDate) {
+              const e = new Date(f.endDate).getTime();
+              if (!isNaN(e) && e < now) return false;
+            }
+            return true;
+          };
+          const isFestActive = isScheduleActive(fest);
+          if (!isFestActive) {
+            root.removeAttribute("data-festival");
+          }
+          if (
+            !userToggled &&
+            isFestActive &&
+            (fest.initialThemeMode === "dark" || fest.initialThemeMode === "light")
+          ) {
+            initialTheme = fest.initialThemeMode;
+          } else {
+            initialTheme = localStorage.getItem(themeKey) || "light";
+          }
+        } catch (_) {
+          initialTheme = localStorage.getItem(themeKey) || "light";
+        }
+
+        applyTheme(initialTheme);
+        if (themeBtn) {
+          themeBtn.addEventListener("click", () => {
+            sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+            applyTheme(
+              root.getAttribute("data-theme") === "dark" ? "light" : "dark",
+            );
+          });
+        }
 
         /* ─────────── SIDE MENU ─────────── */
         const hamburgerBtn =
