@@ -141,18 +141,47 @@
 
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem(THEME_KEY, theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch (_) {}
     if (sunIcon && moonIcon) {
-      sunIcon.style.display = theme === "dark" ? "none" : "block";
-      moonIcon.style.display = theme === "dark" ? "block" : "none";
+      sunIcon.style.display = theme === "dark" ? "block" : "none";
+      moonIcon.style.display = theme === "dark" ? "none" : "block";
     }
   }
 
-  const savedTheme = localStorage.getItem(THEME_KEY) || "light";
-  applyTheme(savedTheme);
+  window.PDFMasterApplyTheme = applyTheme;
+
+  let initialTheme = "light";
+  try {
+    const festRaw = localStorage.getItem("pdfmaster_festival_theme");
+    const fest = festRaw ? JSON.parse(festRaw) : null;
+    const userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+    const now = Date.now();
+    let festActive = Boolean(fest && fest.active && fest.theme && fest.theme !== "none");
+    if (festActive && fest.startDate && new Date(fest.startDate).getTime() > now) festActive = false;
+    if (festActive && fest.endDate && new Date(fest.endDate).getTime() < now) festActive = false;
+
+    if (!festActive) {
+      document.documentElement.removeAttribute("data-festival");
+    }
+
+    if (!userToggled && festActive && (fest.initialThemeMode === "dark" || fest.initialThemeMode === "light")) {
+      initialTheme = fest.initialThemeMode;
+    } else {
+      initialTheme = localStorage.getItem(THEME_KEY) || "light";
+    }
+  } catch (_) {
+    initialTheme = localStorage.getItem(THEME_KEY) || "light";
+  }
+
+  applyTheme(initialTheme);
 
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
+      try {
+        sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+      } catch (_) {}
       const current =
         document.documentElement.getAttribute("data-theme") || "light";
       applyTheme(current === "dark" ? "light" : "dark");
@@ -1438,7 +1467,7 @@
     if (rangeStatusPill) {
       if (parsed.length === 0) {
         rangeStatusPill.textContent = "0 pages";
-        rangeStatusPill.style.color = "var(--danger-red, #ef4444)";
+        rangeStatusPill.style.color = "var(--brand-danger, #dc2626)";
       } else {
         rangeStatusPill.textContent = `${parsed.length} page${parsed.length > 1 ? "s" : ""}`;
         rangeStatusPill.style.color = "var(--text-2)";

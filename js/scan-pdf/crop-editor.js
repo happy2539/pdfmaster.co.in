@@ -200,7 +200,7 @@
     ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
     ctx.lineWidth = 4;
     ctx.stroke();
-    ctx.strokeStyle = "#e8372a";
+    ctx.strokeStyle = "#b91c1c";
     ctx.lineWidth = 2.2;
     ctx.stroke();
     ctx.restore();
@@ -221,8 +221,8 @@
       ctx.save();
       ctx.translate(mx, my);
       ctx.rotate(ang);
-      ctx.fillStyle = isActive ? "#e8372a" : "#ffffff";
-      ctx.strokeStyle = "#e8372a";
+      ctx.fillStyle = isActive ? "#b91c1c" : "#ffffff";
+      ctx.strokeStyle = "#b91c1c";
       ctx.lineWidth = 2;
       const pillW = isActive ? 24 : 20;
       const pillH = isActive ? 9 : 7;
@@ -248,21 +248,21 @@
       if (isActive || isSelected) {
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, radius + 5, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(232, 55, 42, 0.24)";
+        ctx.fillStyle = "rgba(185, 28, 28, 0.24)";
         ctx.fill();
       }
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
-      ctx.fillStyle = isActive ? "#e8372a" : "#ffffff";
+      ctx.fillStyle = isActive ? "#b91c1c" : "#ffffff";
       ctx.fill();
       ctx.lineWidth = 2.6;
-      ctx.strokeStyle = isActive ? "#ffffff" : "#e8372a";
+      ctx.strokeStyle = isActive ? "#ffffff" : "#b91c1c";
       ctx.stroke();
 
       // Inner precision dot
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, 2.4, 0, Math.PI * 2);
-      ctx.fillStyle = isActive ? "#ffffff" : "#e8372a";
+      ctx.fillStyle = isActive ? "#ffffff" : "#b91c1c";
       ctx.fill();
       ctx.restore();
     }
@@ -354,7 +354,7 @@
     ctx.strokeStyle = "rgba(255,255,255,0.9)";
     ctx.lineWidth = 3;
     ctx.stroke();
-    ctx.strokeStyle = "#e8372a";
+    ctx.strokeStyle = "#b91c1c";
     ctx.lineWidth = 1.6;
     ctx.stroke();
 
@@ -369,7 +369,7 @@
     ctx.lineTo(mid, mid + 11);
     ctx.stroke();
 
-    ctx.strokeStyle = "#e8372a";
+    ctx.strokeStyle = "#b91c1c";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(mid - 10, mid);

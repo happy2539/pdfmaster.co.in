@@ -203,10 +203,10 @@
     cam.lastQuad = q;
 
     const locked = cam.steadyCount >= 3;
-    ctx.fillStyle = locked ? "rgba(16, 185, 129, 0.16)" : "rgba(232, 55, 42, 0.14)";
+    ctx.fillStyle = locked ? "rgba(16, 185, 129, 0.16)" : "rgba(185, 28, 28, 0.14)";
     ctx.fill();
     ctx.lineWidth = 2.6;
-    ctx.strokeStyle = locked ? "#10b981" : "#e8372a";
+    ctx.strokeStyle = locked ? "#10b981" : "#b91c1c";
     ctx.stroke();
 
     for (const pt of [tl, tr, br, bl]) {
@@ -215,7 +215,7 @@
       ctx.fillStyle = "#ffffff";
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = locked ? "#10b981" : "#e8372a";
+      ctx.strokeStyle = locked ? "#10b981" : "#b91c1c";
       ctx.stroke();
     }
 

@@ -18,7 +18,16 @@
 
     <meta name="robots" content="index, follow" />
     <meta name="author" content="PDFMaster" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
 
     <link rel="canonical" href="https://pdfmaster.co.in/pdf-to-photo" />
     <link rel="manifest" href="manifest.json" />
@@ -640,6 +649,7 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
+              style="display: none"
             >
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
@@ -659,7 +669,6 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
-              style="display: none"
             >
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
@@ -1001,7 +1010,7 @@
               type="button"
               id="reopenPopupBtn"
               class="link-btn"
-              style="margin-left: auto; display: none; background: none; border: none; color: var(--primary, #e63946); font-size: 0.85rem; font-weight: 600; cursor: pointer; text-decoration: underline;"
+              style="margin-left: auto; display: none; background: none; border: none; color: var(--brand-primary, #b91c1c); font-size: 0.85rem; font-weight: 600; cursor: pointer; text-decoration: underline;"
             >
               View thank-you popup
             </button>
