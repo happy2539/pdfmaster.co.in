@@ -81,8 +81,11 @@
     }
 
     const THEME_KEY = (window.PDFCompare.constants && window.PDFCompare.constants.THEME_KEY) || "pdfmaster-theme";
-    const savedTheme = localStorage.getItem(THEME_KEY) || "light";
-    if (utils.updateThemeIcons) utils.updateThemeIcons(savedTheme);
+    const activeTheme =
+      document.documentElement.getAttribute("data-theme") ||
+      localStorage.getItem(THEME_KEY) ||
+      "light";
+    if (utils.updateThemeIcons) utils.updateThemeIcons(activeTheme);
 
     window.pdfMasterCompareReady = true;
   }

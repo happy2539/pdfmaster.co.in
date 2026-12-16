@@ -233,11 +233,23 @@
   }
 
   function updateThemeIcons(theme) {
-    if (DOM.sunIcon && DOM.moonIcon) {
-      DOM.sunIcon.style.display = theme === "dark" ? "none" : "block";
-      DOM.moonIcon.style.display = theme === "dark" ? "block" : "none";
+    const sunIcon = DOM.sunIcon || document.getElementById("sunIcon");
+    const moonIcon = DOM.moonIcon || document.getElementById("moonIcon");
+    if (sunIcon && moonIcon) {
+      sunIcon.style.display = theme === "dark" ? "block" : "none";
+      moonIcon.style.display = theme === "dark" ? "none" : "block";
     }
   }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch (_) {}
+    updateThemeIcons(theme);
+  }
+
+  window.PDFMasterApplyTheme = applyTheme;
 
   // Expose on PDFCompare Namespace
   window.PDFCompare.constants = {
@@ -255,7 +267,8 @@
     formatBytes,
     showLoading,
     updateLoadingProgress,
-    updateThemeIcons
+    updateThemeIcons,
+    applyTheme
   };
 
   // Top-level shortcuts for convenience and debugging

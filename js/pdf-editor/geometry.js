@@ -615,7 +615,7 @@ function drawGroupSelectionUI(ctx, anns, scale) {
     0,
     Math.PI * 2,
   );
-  ctx.fillStyle = "#e8372a";
+  ctx.fillStyle = "#b91c1c";
   ctx.fill();
   ctx.strokeStyle = "#fff";
   ctx.lineWidth = 1.6;

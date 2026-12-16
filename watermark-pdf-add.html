@@ -2,9 +2,33 @@
 <html lang="en">
   <head>
     <script>
-      // Apply saved theme before first paint to avoid a flash of the wrong theme.
+      // Synchronous zero-CLS theme & festival loader.
       (function () {
         try {
+          var t = localStorage.getItem("pdfmaster_festival_theme");
+          if (t) {
+            var p = JSON.parse(t);
+            var now = Date.now();
+            var schedActive = p && p.active && p.theme && p.theme !== "none";
+            if (schedActive && p.startDate) {
+              var s = new Date(p.startDate).getTime();
+              if (!isNaN(s) && s > now) schedActive = false;
+            }
+            if (schedActive && p.endDate) {
+              var e = new Date(p.endDate).getTime();
+              if (!isNaN(e) && e < now) schedActive = false;
+            }
+            if (schedActive) {
+              document.documentElement.setAttribute("data-festival", p.theme);
+              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
+                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                return;
+              }
+            } else {
+              document.documentElement.removeAttribute("data-festival");
+            }
+          }
           var theme = localStorage.getItem("pdfmaster-theme") || "light";
           document.documentElement.setAttribute("data-theme", theme);
         } catch (e) {
@@ -68,7 +92,16 @@
     <!-- PWA / mobile -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
 
     <!-- Icons (relative paths — tool page convention) -->
     <link rel="icon" href="assets/favicon.ico" />
@@ -107,6 +140,7 @@
 
     <link rel="stylesheet" href="/css/brand-colors.css" />
     <link rel="stylesheet" href="/css/watermark-pdf-add.css" />
+    <link rel="stylesheet" href="/css/festival-theme.css" />
     <link rel="stylesheet" href="/css/related-tools.css"/>
     <script src="/js/sw-register.js" defer></script>
     
@@ -269,7 +303,6 @@
     </script>
     <!-- End Google Tag Manager -->
     <link rel="stylesheet" href="/css/categorized-footer.css" />
-      <link rel=stylesheet href=/css/festival-theme.css />
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
@@ -2196,6 +2229,6 @@
     <!-- Conversion Analytics Tracker -->
     <script src="/js/conversion-tracker.js" defer></script>
     <script src="/js/watermark-pdf-add.js" defer></script>
-      <script src=/js/festival-theme.js defer></script>
+    <script src="/js/festival-theme.js" defer></script>
   </body>
 </html>
