@@ -167,16 +167,52 @@
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem(THEME_KEY, theme);
     if (sunIcon && moonIcon) {
-      sunIcon.style.display = theme === "dark" ? "none" : "block";
-      moonIcon.style.display = theme === "dark" ? "block" : "none";
+      sunIcon.style.display = theme === "dark" ? "block" : "none";
+      moonIcon.style.display = theme === "dark" ? "none" : "block";
     }
   }
 
+  window.PDFMasterApplyTheme = applyTheme;
+
   function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY) || "light";
+    let saved = "light";
+    try {
+      const festRaw = localStorage.getItem("pdfmaster_festival_theme");
+      const fest = festRaw ? JSON.parse(festRaw) : null;
+      const userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+      const isScheduleActive = (f) => {
+        if (!f || !f.active || !f.theme || f.theme === "none") return false;
+        const now = Date.now();
+        if (f.startDate) {
+          const s = new Date(f.startDate).getTime();
+          if (!isNaN(s) && s > now) return false;
+        }
+        if (f.endDate) {
+          const e = new Date(f.endDate).getTime();
+          if (!isNaN(e) && e < now) return false;
+        }
+        return true;
+      };
+      const isFestActive = isScheduleActive(fest);
+      if (!isFestActive) {
+        document.documentElement.removeAttribute("data-festival");
+      }
+      if (
+        !userToggled &&
+        isFestActive &&
+        (fest.initialThemeMode === "dark" || fest.initialThemeMode === "light")
+      ) {
+        saved = fest.initialThemeMode;
+      } else {
+        saved = localStorage.getItem(THEME_KEY) || "light";
+      }
+    } catch (_) {
+      saved = localStorage.getItem(THEME_KEY) || "light";
+    }
     applyTheme(saved);
     if (themeToggle) {
       themeToggle.addEventListener("click", () => {
+        sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
         const cur = document.documentElement.getAttribute("data-theme") || "light";
         applyTheme(cur === "dark" ? "light" : "dark");
       });

@@ -15,7 +15,16 @@
     <link rel="canonical" href="https://pdfmaster.co.in/insert-blank-page-pdf" />
     <meta name="robots" content="index, follow" />
     <meta name="author" content="PDFMaster" />
-    <meta name="theme-color" content="#e8372a" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
     <link rel="manifest" href="/manifest.json" />
 
     <!-- Open Graph -->
@@ -100,17 +109,39 @@
 
     <meta name="google-adsense-account" content="ca-pub-9223989888558332" />
 
-    <!-- Instant Theme Loader Script -->
+    <!-- Instant Zero-CLS Festival & Theme Loader -->
     <script>
-    (function () {
-      try {
-        var theme = localStorage.getItem("pdfmaster-theme") || "light";
-        document.documentElement.setAttribute("data-theme", theme);
-      } catch (e) {
-        document.documentElement.setAttribute("data-theme", "light");
-      }
-    })();
-  </script>
+      (function () {
+        try {
+          var festActive = false;
+          var t = localStorage.getItem("pdfmaster_festival_theme");
+          var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+          if (t) {
+            var p = JSON.parse(t);
+            if (p && p.active && p.theme && p.theme !== "none") {
+              var now = Date.now();
+              var s = p.startDate ? new Date(p.startDate).getTime() : 0;
+              var e = p.endDate ? new Date(p.endDate).getTime() : Infinity;
+              if ((isNaN(s) || now >= s) && (isNaN(e) || now <= e)) {
+                festActive = true;
+                document.documentElement.setAttribute("data-festival", p.theme);
+                if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
+                  document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                  return;
+                }
+              }
+            }
+          }
+          if (!festActive) {
+            document.documentElement.removeAttribute("data-festival");
+          }
+          var theme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -316,7 +347,7 @@
     </script>
     <!-- End Google Tag Manager -->
     <link rel="stylesheet" href="/css/categorized-footer.css" />
-      <link rel=stylesheet href=/css/festival-theme.css />
+    <link rel="stylesheet" href="/css/festival-theme.css" />
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
@@ -388,6 +419,7 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
+              style="display: none"
             >
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
@@ -407,7 +439,6 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
-              style="display: none"
             >
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
@@ -2175,6 +2206,6 @@
     <script src="/js/conversion-tracker.js" defer></script>
     <!-- Tool Controller -->
     <script src="/js/insert-blank-page-pdf.js?v=58.1"></script>
-      <script src=/js/festival-theme.js defer></script>
+    <script src="/js/festival-theme.js" defer></script>
   </body>
 </html>

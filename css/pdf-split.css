@@ -519,23 +519,8 @@ ul {
   position: relative;
   overflow: hidden;
 }
-.upload-zone::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse at 50% 0%,
-    var(--accent-light) 0%,
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 0.3s;
-}
 .upload-zone:hover {
   border-color: var(--accent);
-}
-.upload-zone:hover::before {
-  opacity: 1;
 }
 .upload-zone.drag-over {
   border-color: var(--accent);
