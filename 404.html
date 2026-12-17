@@ -13,7 +13,16 @@
 
     <meta name="robots" content="noindex, follow" />
     <meta name="author" content="PDFMaster" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
 
     <link rel="manifest" href="manifest.json" />
 
@@ -53,14 +62,52 @@
     <!-- Performance -->
 
     <!-- Fonts -->
-    <link href="assets/fonts/fonts.css" rel="stylesheet" />
+    <link
+      rel="preload"
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
 
-    <!-- Instant Theme Loader Script -->
+    <!-- Synchronous zero-CLS theme & festival loader -->
     <script>
       (function () {
         try {
-          var theme = localStorage.getItem("pdfmaster-theme") || "light";
-          document.documentElement.setAttribute("data-theme", theme);
+          var t = localStorage.getItem("pdfmaster_festival_theme");
+          if (t) {
+            var p = JSON.parse(t);
+            var now = Date.now();
+            var schedActive = p && p.active && p.theme && p.theme !== "none";
+            if (schedActive && p.startDate) {
+              var s = new Date(p.startDate).getTime();
+              if (!isNaN(s) && s > now) schedActive = false;
+            }
+            if (schedActive && p.endDate) {
+              var e = new Date(p.endDate).getTime();
+              if (!isNaN(e) && e < now) schedActive = false;
+            }
+            if (schedActive) {
+              document.documentElement.setAttribute("data-festival", p.theme);
+              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
+                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                return;
+              }
+            } else {
+              document.documentElement.removeAttribute("data-festival");
+            }
+          }
+          var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", savedTheme);
         } catch (e) {
           document.documentElement.setAttribute("data-theme", "light");
         }
@@ -68,7 +115,6 @@
     </script>
 
     <!-- CSS -->
-    <link rel="stylesheet" href="https://pdfmaster.co.in/css/404.css" />
     <link rel="stylesheet" href="/css/brand-colors.css" />
     <link rel="stylesheet" href="/css/404.css" />
 
@@ -92,6 +138,7 @@
       }
     </script>
     <link rel="stylesheet" href="/css/categorized-footer.css" />
+    <link rel="stylesheet" href="/css/festival-theme.css" />
   </head>
   <body>
     <!-- ═══════════════ NAVBAR ═══════════════ -->
@@ -205,21 +252,70 @@
     <!-- ═══════════════ 404 HERO ═══════════════ -->
     <main>
       <section class="error-section" aria-label="404 error page">
-        <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
-        <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
-
         <div class="container">
           <div class="error-inner">
             <!-- ── Left: Content ── -->
             <div class="error-content">
-              <div class="error-pill">
-                <span class="pill-dot" aria-hidden="true"></span>
-                Error 404 · Page Not Found
-              </div>
-
               <div class="error-code" aria-label="Error code 404">404</div>
 
-              <h1 class="error-title">Oops! This Page Has<br />Gone Missing</h1>
+              <h1 class="error-title">
+                Oops! This Page Has<br /><em>Gone Missing</em>
+              </h1>
+
+              <ul class="hero-trust" aria-label="PDFMaster highlights">
+                <li class="hero-trust-item">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  <span>Page Not Found</span>
+                </li>
+                <li class="hero-trust-item">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                  <span>Zero Uploads</span>
+                </li>
+                <li class="hero-trust-item">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                  <span>21+ Free Tools</span>
+                </li>
+              </ul>
 
               <p class="error-desc">
                 The page you're looking for may have been moved, renamed, or
@@ -325,13 +421,13 @@
                     >
                       <stop
                         offset="0%"
-                        stop-color="#e8372a"
-                        stop-opacity="0.15"
+                        stop-color="#b91c1c"
+                        stop-opacity="0.14"
                       />
                       <stop
                         offset="100%"
-                        stop-color="#f97316"
-                        stop-opacity="0.08"
+                        stop-color="#dc2626"
+                        stop-opacity="0.06"
                       />
                     </linearGradient>
                     <linearGradient
@@ -343,12 +439,12 @@
                     >
                       <stop
                         offset="0%"
-                        stop-color="#e8372a"
+                        stop-color="#b91c1c"
                         stop-opacity="0.9"
                       />
                       <stop
                         offset="100%"
-                        stop-color="#f97316"
+                        stop-color="#991b1b"
                         stop-opacity="0.7"
                       />
                     </linearGradient>
@@ -361,12 +457,12 @@
                     >
                       <stop
                         offset="0%"
-                        stop-color="#e8372a"
+                        stop-color="#b91c1c"
                         stop-opacity="0.12"
                       />
                       <stop
                         offset="100%"
-                        stop-color="#e8372a"
+                        stop-color="#b91c1c"
                         stop-opacity="0"
                       />
                     </linearGradient>
@@ -380,8 +476,8 @@
                     height="330"
                     rx="24"
                     fill="url(#cardGrad)"
-                    stroke="#e8372a"
-                    stroke-opacity="0.12"
+                    stroke="#b91c1c"
+                    stroke-opacity="0.15"
                     stroke-width="1.5"
                   />
 
@@ -394,7 +490,7 @@
                     rx="12"
                     fill="white"
                     fill-opacity="0.08"
-                    stroke="#e8372a"
+                    stroke="#b91c1c"
                     stroke-opacity="0.25"
                     stroke-width="1.5"
                   />
@@ -402,13 +498,13 @@
                   <!-- Document corner fold -->
                   <path
                     d="M280 80 L320 80 L320 118 Z"
-                    fill="#e8372a"
+                    fill="#b91c1c"
                     fill-opacity="0.25"
                   />
                   <path
                     d="M280 80 L280 118 L320 118"
                     fill="none"
-                    stroke="#e8372a"
+                    stroke="#b91c1c"
                     stroke-opacity="0.4"
                     stroke-width="1.5"
                   />
@@ -420,7 +516,7 @@
                     width="100"
                     height="7"
                     rx="3.5"
-                    fill="#e8372a"
+                    fill="#b91c1c"
                     fill-opacity="0.35"
                   />
                   <line
@@ -428,7 +524,7 @@
                     y1="138"
                     x2="248"
                     y2="152"
-                    stroke="#e8372a"
+                    stroke="#b91c1c"
                     stroke-width="2"
                     stroke-opacity="0.5"
                   />
@@ -449,7 +545,7 @@
                     height="6"
                     rx="3"
                     fill="#94a3b8"
-                    fill-opacity="25"
+                    fill-opacity="0.25"
                   />
                   <rect
                     x="144"
@@ -466,9 +562,9 @@
                     cx="220"
                     cy="258"
                     r="28"
-                    fill="#e8372a"
+                    fill="#b91c1c"
                     fill-opacity="0.12"
-                    stroke="#e8372a"
+                    stroke="#b91c1c"
                     stroke-opacity="0.35"
                     stroke-width="2"
                   />
@@ -477,7 +573,7 @@
                     y1="245"
                     x2="233"
                     y2="271"
-                    stroke="#e8372a"
+                    stroke="#b91c1c"
                     stroke-width="3"
                     stroke-linecap="round"
                   />
@@ -486,7 +582,7 @@
                     y1="245"
                     x2="207"
                     y2="271"
-                    stroke="#e8372a"
+                    stroke="#b91c1c"
                     stroke-width="3"
                     stroke-linecap="round"
                   />
@@ -498,7 +594,7 @@
                     r="30"
                     fill="white"
                     fill-opacity="0.05"
-                    stroke="#e8372a"
+                    stroke="#b91c1c"
                     stroke-opacity="0.4"
                     stroke-width="2.5"
                   />
@@ -507,7 +603,7 @@
                     cy="130"
                     r="18"
                     fill="none"
-                    stroke="#e8372a"
+                    stroke="#b91c1c"
                     stroke-opacity="0.6"
                     stroke-width="2.5"
                   />
@@ -516,7 +612,7 @@
                     y1="143"
                     x2="366"
                     y2="156"
-                    stroke="#e8372a"
+                    stroke="#b91c1c"
                     stroke-opacity="0.6"
                     stroke-width="3"
                     stroke-linecap="round"
@@ -529,7 +625,7 @@
                     text-anchor="middle"
                     font-size="16"
                     font-weight="800"
-                    fill="#e8372a"
+                    fill="#b91c1c"
                     fill-opacity="0.7"
                     font-family="Sora, sans-serif"
                   >
@@ -971,5 +1067,6 @@
     <button class="b2t" id="b2t" aria-label="Back to top"></button>
 
     <script src="/js/404.js"></script>
+    <script src="/js/festival-theme.js" defer></script>
   </body>
 </html>

@@ -7,23 +7,38 @@ const sunSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" v
 const moonSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 
 function applyTheme(theme) {
-  root.setAttribute("data-theme", theme);
-  localStorage.setItem(THEME_KEY, theme);
-  themeBtn.innerHTML = theme === "dark" ? sunSVG : moonSVG;
-  themeBtn.setAttribute(
-    "aria-label",
-    theme === "dark" ? "Switch to light mode" : "Switch to dark mode",
-  );
+  const next = theme === "dark" ? "dark" : "light";
+  root.setAttribute("data-theme", next);
+  try {
+    localStorage.setItem(THEME_KEY, next);
+  } catch (_) {}
+  if (themeBtn) {
+    themeBtn.innerHTML = next === "dark" ? sunSVG : moonSVG;
+    themeBtn.setAttribute(
+      "aria-label",
+      next === "dark" ? "Switch to light mode" : "Switch to dark mode",
+    );
+  }
 }
 
+window.PDFMasterApplyTheme = applyTheme;
+
 (function () {
-  const saved = localStorage.getItem(THEME_KEY) || "light";
-  applyTheme(saved);
+  const initial =
+    root.getAttribute("data-theme") ||
+    localStorage.getItem(THEME_KEY) ||
+    "light";
+  applyTheme(initial);
 })();
 
-themeBtn.addEventListener("click", () => {
-  applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
-});
+if (themeBtn) {
+  themeBtn.addEventListener("click", () => {
+    try {
+      sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+    } catch (_) {}
+    applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+}
 
 // ===== HAMBURGER =====
 const hamburger = document.getElementById("hamburger");
