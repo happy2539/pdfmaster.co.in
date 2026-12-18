@@ -1772,3 +1772,38 @@ footer {
     font-size: 0.75rem;
   }
 }
+
+/* Content links, #security balanced grid & alternating #related-tools band */
+.content-section p a,
+.faq-a a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#security .feat-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+#security .feat-card {
+  background: var(--bg);
+}
+
+section#related-tools.rt-section {
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  --rt-surface: var(--bg);
+}
+
+@media (max-width: 960px) {
+  #security .feat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  #security .feat-grid {
+    grid-template-columns: 1fr;
+  }
+}

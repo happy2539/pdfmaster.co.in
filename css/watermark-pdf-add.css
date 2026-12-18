@@ -1822,4 +1822,39 @@ footer {
   .hero-trust-item {
     font-size: 0.75rem;
   }
+
+}
+
+
+/* Anchor scroll offset, inline links & alternating surfaces */
+#tool,
+#what-is-it,
+#features,
+#how-to-use,
+#benefits,
+#security,
+#faqs,
+#related-tools,
+#contact {
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+
+.wii-copy p a,
+.feature-card p a,
+.faq-a a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#faqs .faq-item {
+  background: var(--bg-subtle);
+}
+
+#related-tools.rt-section {
+  background: var(--bg-subtle);
+  --rt-surface: var(--surface);
+  --rt-text: var(--text);
+  --rt-text-muted: var(--text-secondary);
+  --rt-border: var(--border);
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en-US" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,7 +16,10 @@
       content="extract photos from pdf, extract images from pdf, pdf photo extractor, pdf image extractor, rip images from pdf, download photos from pdf, extract pictures from pdf, high resolution pdf photo extractor, save photos from pdf without software, extract jpg from pdf, client side pdf image extractor, no upload pdf extractor"
     />
 
-    <meta name="robots" content="index, follow" />
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
     <meta name="author" content="PDFMaster" />
     <meta
       name="theme-color"
@@ -47,13 +50,23 @@
     />
     <meta property="og:url" content="https://pdfmaster.co.in/extract-photos-from-pdf" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="PDFMaster" />
     <meta
       property="og:image"
-      content="https://pdfmaster.co.in/assets/apple-touch-icon.png"
+      content="https://pdfmaster.co.in/assets/og-image/extract-photos-from-pdf.png"
     />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
+    <meta
+      property="og:image:secure_url"
+      content="https://pdfmaster.co.in/assets/og-image/extract-photos-from-pdf.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="PDFMaster Extract Photos from PDF lossless client-side extractor"
+    />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -67,7 +80,11 @@
     />
     <meta
       name="twitter:image"
-      content="https://pdfmaster.co.in/assets/apple-touch-icon.png"
+      content="https://pdfmaster.co.in/assets/og-image/extract-photos-from-pdf.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="PDFMaster Extract Photos from PDF lossless client-side extractor"
     />
 
     <!-- Performance -->
@@ -151,47 +168,75 @@
         "@graph": [
           {
             "@type": "WebPage",
-            "@id": "https://pdfmaster.co.in/extract-photos-from-pdf",
+            "@id": "https://pdfmaster.co.in/extract-photos-from-pdf#webpage",
             "url": "https://pdfmaster.co.in/extract-photos-from-pdf",
             "name": "Extract Photos from PDF Online Free | PDFMaster",
+            "inLanguage": "en-US",
             "description": "Extract photos and images from PDF online for free in original quality. Lossless JPEG & PNG stream extraction, page ranges, and ZIP export. 100% private.",
             "isPartOf": {
               "@type": "WebSite",
               "@id": "https://pdfmaster.co.in/#website",
-              "url": "https://pdfmaster.co.in",
+              "url": "https://pdfmaster.co.in/",
               "name": "PDFMaster",
               "description": "Free, Private, Client-Side PDF & Image Tools"
             },
+            "mainEntity": {
+              "@id": "https://pdfmaster.co.in/extract-photos-from-pdf#software"
+            },
             "breadcrumb": {
-              "@type": "BreadcrumbList",
-              "itemListElement": [
-                {
-                  "@type": "ListItem",
-                  "position": 1,
-                  "name": "Home",
-                  "item": "https://pdfmaster.co.in/"
-                },
-                {
-                  "@type": "ListItem",
-                  "position": 2,
-                  "name": "Extract Photos from PDF",
-                  "item": "https://pdfmaster.co.in/extract-photos-from-pdf"
-                }
-              ]
+              "@id": "https://pdfmaster.co.in/extract-photos-from-pdf#breadcrumb"
+            },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://pdfmaster.co.in/assets/og-image/extract-photos-from-pdf.png",
+              "width": 1200,
+              "height": 630
             }
           },
           {
+            "@type": "BreadcrumbList",
+            "@id": "https://pdfmaster.co.in/extract-photos-from-pdf#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://pdfmaster.co.in/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Extract Photos from PDF",
+                "item": "https://pdfmaster.co.in/extract-photos-from-pdf"
+              }
+            ]
+          },
+          {
             "@type": "SoftwareApplication",
-            "name": "PDF Photo & Image Extractor",
-            "applicationCategory": "MultimediaApplication, UtilitiesApplication",
-            "operatingSystem": "Any",
-            "browserRequirements": "Requires JavaScript. Requires HTML5.",
+            "@id": "https://pdfmaster.co.in/extract-photos-from-pdf#software",
+            "name": "PDFMaster Extract Photos from PDF",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "All",
+            "browserRequirements": "Requires JavaScript. Requires HTML5 Canvas.",
+            "isAccessibleForFree": true,
             "url": "https://pdfmaster.co.in/extract-photos-from-pdf",
+            "image": "https://pdfmaster.co.in/assets/og-image/extract-photos-from-pdf.png",
+            "screenshot": "https://pdfmaster.co.in/assets/og-image/extract-photos-from-pdf.png",
             "description": "Free online browser tool to extract embedded photos, illustrations, and raster graphics from PDF documents in original resolution without recompression. Includes dual-engine lossless extraction, custom page range selection, transparent PNG alpha preservation, smart duplicate filtering, and batch ZIP download.",
             "offers": {
               "@type": "Offer",
               "price": "0",
-              "priceCurrency": "USD"
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "PDFMaster",
+              "url": "https://pdfmaster.co.in/",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://pdfmaster.co.in/assets/apple-touch-icon.png"
+              }
             },
             "featureList": [
               "Dual-Engine Extraction: Direct Lossless Raw JPEG Stream Engine + PDF.js Comprehensive Object Engine",
@@ -210,6 +255,8 @@
           {
             "@type": "HowTo",
             "name": "How to Extract Photos and Images from a PDF",
+            "inLanguage": "en-US",
+            "url": "https://pdfmaster.co.in/extract-photos-from-pdf#how-to",
             "description": "Step-by-step guide to extracting high-resolution embedded photos from any PDF document for free using PDFMaster.",
             "step": [
               {
@@ -243,82 +290,90 @@
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "How does PDFMaster extract photos in their original quality without quality loss?",
+                "name": "How does PDFMaster extract photos without quality loss?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Most online tools convert PDF pages into screenshots, which degrades resolution and introduces heavy recompression artifacts. PDFMaster uses a Dual-Engine Architecture: Pass 1 directly extracts the raw, uncompressed DCTDecode stream bytes from the PDF structure, saving the exact, bit-for-bit JPEG photo originally embedded by the digital camera, scanner, or designer. Pass 2 decodes remaining vector and raster objects into lossless PNGs with full alpha transparency."
+                  "text": "Unlike basic converters that take screenshots of pages, PDFMaster utilizes a Dual-Engine Architecture. Pass 1 extracts the raw, unaltered DCTDecode stream bytes stored inside the PDF file structure. This produces the exact, bit-for-bit JPEG photo originally placed into the document by the photographer, designer, or camera, with zero re-encoding or compression artifacts. Pass 2 renders transparent PNGs and vector graphics with full color fidelity."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Are my confidential PDF documents uploaded to any remote server?",
+                "name": "Are my confidential PDF documents uploaded to your server?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No, never. PDFMaster processes everything 100% inside your local browser using modern JavaScript (PDF.js) and HTML5 Canvas APIs. Your PDF files, photos, and personal data never leave your device and are never uploaded to any cloud server or third party."
+                  "text": "Never. PDFMaster is engineered to run 100% on the client side using JavaScript (PDF.js) and HTML5 Canvas inside your browser. Your document never leaves your phone or computer, zero bytes are transmitted to remote servers, and your private photos remain strictly confidential."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Why do some extracted images usually have black backgrounds, and how does PDFMaster fix this?",
+                "name": "Why do transparent images from other tools have black backgrounds?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "In standard PDF files, transparent PNGs are stored as an RGB image stream alongside a separate 8-bit grayscale Soft Mask (SMask) stream that defines opacity. Naive extractors ignore the SMask, causing transparent backgrounds to turn black. PDFMaster's decoder automatically composes the SMask as the alpha channel, outputting a pristine PNG with true transparency intact."
+                  "text": "In the PDF format specification, transparent PNGs are split into an RGB image stream and a separate Soft Mask (SMask) stream that defines transparency. Simple extractors only pull out the RGB stream, causing the transparent areas to appear as solid black. PDFMaster automatically detects and composites the SMask as the alpha channel, outputting a clean transparent PNG."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Can PDFMaster extract photos from large PDFs without crashing my browser tab?",
+                "name": "What is the difference between \"Extract Photos\" and \"PDF to Photo\"?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. PDFMaster is built with a Tiered Low-RAM Architecture. Rather than retaining all uncompressed image bitmaps simultaneously in memory (which crashes tabs on 50+ page PDFs), images are sequentially converted to compressed Blobs and Object URLs one page at a time. Intermediate canvas buffers are immediately destroyed and memory is returned to the browser's garbage collector."
+                  "text": "Our PDF to Photo tool converts full PDF pages into document page images (including text paragraphs, headings, page numbers, and margins). Our Photo from PDF Extractor tool extracts the individual standalone photos, graphics, and illustrations embedded inside the file at their maximum native resolution, excluding page margins and body text."
                 }
               },
               {
                 "@type": "Question",
-                "name": "How does the duplicate image filter work?",
+                "name": "How does the duplicate filter work?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Many multi-page PDF documents repeat the exact same company logo, header artwork, or footer signature across 50 or 100 pages. PDFMaster generates a cryptographic hash for each extracted asset. When 'Group Duplicates' is enabled, identical images are collapsed into a single gallery card that displays all pages where the image appears (e.g., 'Pages 1, 3, 5, 8'), keeping your download ZIP free of clutter."
+                  "text": "Many corporate and academic PDFs reuse the same company logo, watermark, or header graphic across dozens of pages. PDFMaster computes cryptographic SHA-256 signatures for all extracted graphics. With 'Group duplicate logos' checked, matching assets are bundled into a single item indicating all pages where the image appeared (e.g. 'Pages 1, 3, 5 (3x)'), saving disk space and eliminating duplicate clutter."
                 }
               },
               {
                 "@type": "Question",
-                "name": "What is the difference between 'Extract Photos' and 'PDF to Photo (Page Converter)'?",
+                "name": "Can I choose which pages to extract photos from?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "'PDF to Photo' renders each entire page of a PDF as a single image file (including text, margins, and headers). In contrast, 'Extract Photos' reaches inside the PDF structure and pulls out only the standalone photos, illustrations, and logos at their native camera resolution, without including surrounding page text or page margins."
+                  "text": "Yes! Before extraction starts, simply select 'Custom Range' in the settings card and enter page numbers like 1-5, 8, 12-14 or use the quick buttons (First 5, Odd, Even). The extractor will process only those specific pages and report the exact duration benchmark in seconds."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Can I extract photos from specific pages or page ranges?",
+                "name": "Why doesn't PDFMaster crash when extracting 50+ page PDFs?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes! You can choose to extract photos from all pages or configure a specific custom page range (such as 1-5, 8, 12-15). PDFMaster scans only your designated pages, saving processing time and benchmark-displaying the exact extraction duration down to milliseconds."
+                  "text": "PDFMaster utilizes a Tiered Low-RAM Architecture. Rather than loading every uncompressed pixel buffer simultaneously into memory (which can exceed 2GB and trigger browser crashes), pages are processed sequentially. Intermediate canvases are immediately destroyed and compressed into Blobs, keeping device memory footprint consistently minimal."
                 }
               },
               {
                 "@type": "Question",
-                "name": "What image formats can be extracted?",
+                "name": "Can I download all extracted images in a single ZIP file?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "PDFMaster extracts JPEG (.jpg), PNG (.png with alpha transparency), JPEG 2000 (.jp2), and monochrome/grayscale 1-bit scan drawings. You can download individual files or download all images together in a ZIP file."
+                  "text": "Yes. Click the 'Download All as ZIP' button to generate a structured .zip archive containing all extracted photos. Each image is named cleanly according to its source PDF and page number (e.g., document_p3_photo-004.jpg)."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Is there a limit on the number of photos or PDF file size?",
+                "name": "What image file formats are supported for extraction?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. Because extraction is performed directly on your local device hardware, there are no artificial file size caps, page limits, or daily download quotas."
+                  "text": "The tool extracts JPEG (.jpg), PNG (.png with alpha channel), JPEG 2000 (.jp2), and 1-bit monochrome drawings."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Is PDFMaster Photo Extractor free and without watermarks?",
+                "name": "Can I recover my PDF and extracted photos if my browser closes?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. PDFMaster is 100% free, requires no sign-up or email, and never stamps any watermarks or branding on your extracted images."
+                  "text": "Yes! PDFMaster includes built-in local session recovery powered by IndexedDB. Your active document is securely cached on your local device disk storage without consuming active RAM. If your browser accidentally reloads, crashes, or closes, click the pulsing Recovery icon in the top header or tap 'Restore Session' to resume your workspace instantly with one click."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is this tool completely free with no watermark?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. PDFMaster is 100% free, requires no user registration, and will never stamp watermarks on any of your downloaded photos."
                 }
               }
             ]
@@ -582,6 +637,21 @@
             </svg>
           </span>
           Why PDFMaster
+        </a>
+        <a href="#security">
+          <span class="nav-icon">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </span>
+          Security &amp; Privacy
         </a>
         <a href="#faqs">
           <span class="nav-icon">
@@ -1327,6 +1397,51 @@
       </div>
     </section>
 
+    <!-- ════════════════════════ FILE SECURITY SECTION ════════════════════════ -->
+    <section class="howto-section" id="security" style="border-bottom: 1px solid var(--border)">
+      <div class="container">
+        <div class="section-badge">Security Architecture</div>
+        <h2 class="section-title">How Your Files &amp; Photos Stay 100% Private</h2>
+        <p class="section-desc">
+          PDFMaster extracts embedded images strictly inside your browser sandbox—zero uploads, zero cloud queues, and automatic memory cleanup.
+        </p>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-number">01</div>
+            <h3>Zero-Upload Local Parsing</h3>
+            <p>
+              Both raw stream extraction and <code>PDF.js</code> object decoding run locally inside your browser tab. Not a single byte of your PDF or extracted images leaves your device.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-number">02</div>
+            <h3>On-Device SHA-256 Hashing</h3>
+            <p>
+              Duplicate logo and watermark detection uses your browser's Web Crypto API (<code>crypto.subtle.digest</code>) to hash image bytes locally—with zero remote indexing or asset logging.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-number">03</div>
+            <h3>Private IndexedDB Recovery</h3>
+            <p>
+              Your active PDF and extracted session cache locally in browser-sandboxed <code>IndexedDB</code> storage so you can recover work offline—and clear it anytime with one click.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-number">04</div>
+            <h3>Immediate Canvas Disposal</h3>
+            <p>
+              After encoding each PNG/JPEG Blob, offscreen canvases are immediately reset (<code>width = 0</code>) and temporary Object URLs are revoked via <code>URL.revokeObjectURL()</code>. Need to re-lock sensitive PDFs later? Use <a href="/protect-pdf" style="color: var(--accent); text-decoration: underline">Protect PDF</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ════════════════════════ FAQ SECTION ════════════════════════ -->
     <section class="faq-section" id="faqs">
       <div class="container">
@@ -1380,7 +1495,7 @@
             </summary>
             <div class="faq-a">
               <p>
-                Our <strong>PDF to Photo</strong> tool converts full PDF pages into document page images (including text paragraphs, headings, page numbers, and margins). Our <strong>Photo from PDF Extractor</strong> tool extracts the individual standalone photos, graphics, and illustrations embedded inside the file at their maximum native resolution, excluding page margins and body text.
+                Our <a href="/pdf-to-photo" style="color: var(--accent); text-decoration: underline"><strong>PDF to Photo</strong></a> tool converts full PDF pages into document page images (including text paragraphs, headings, page numbers, and margins). Our <strong>Photo from PDF Extractor</strong> tool extracts the individual standalone photos, graphics, and illustrations embedded inside the file at their maximum native resolution, excluding page margins and body text.
               </p>
             </div>
           </details>
@@ -1668,19 +1783,6 @@
           </svg>
         </div>
         <span class="rt-label">Unlock PDF</span>
-      </a>
-
-      <a href="/extract-photos-from-pdf" class="rt-link">
-        <div class="rt-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" />
-            <circle cx="8.5" cy="8.5" r="1.5" />
-            <path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
-            <path d="M16 3h5v5" />
-            <path d="M21 3l-7 7" />
-          </svg>
-        </div>
-        <span class="rt-label">Extract Photos from PDF</span>
       </a>
 
       <a href="/pdf-reorder" class="rt-link">

@@ -1,22 +1,25 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en-US" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Photo to PDF Converter – Free Image to PDF (No Upload) | PDFMaster</title>
+    <title>Photo to PDF Converter – Free Image to PDF | PDFMaster</title>
 
     <meta
       name="description"
-      content="Convert Photo to PDF instantly with no upload. Free image to PDF converter supporting JPG, PNG, WEBP, GIF with local IndexedDB session recovery. 100% private."
+      content="Convert JPG, PNG, WEBP, SVG &amp; AVIF photos to PDF free online with no uploads. Drag to reorder, choose page size &amp; keep local IndexedDB session recovery."
     />
 
     <meta
       name="keywords"
-      content="JPG to PDF, image to PDF, Photo to PDF converter, convert images to PDF, restore session, indexeddb recovery, JPG to PDF free, secure PDF converter, client side PDF tool"
+      content="Photo to PDF, image to PDF, JPG to PDF, PNG to PDF, WEBP to PDF, convert images to PDF free, drag drop image PDF, indexeddb recovery, no upload PDF converter, secure PDF tools"
     />
 
-    <meta name="robots" content="index, follow" />
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
     <meta name="author" content="PDFMaster" />
     <meta
       name="theme-color"
@@ -29,43 +32,60 @@
       media="(prefers-color-scheme: dark)"
     />
 
+
     <link rel="canonical" href="https://pdfmaster.co.in/photo-to-pdf" />
-    <link rel="manifest" href="manifest.json" />
+    <link rel="manifest" href="/manifest.json" />
 
     <!-- Favicon -->
-    <link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
-    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="icon" href="/assets/favicon.ico" type="image/x-icon" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 
     <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta
       property="og:title"
-      content="Photo to PDF Converter (No Upload) – PDFMaster"
+      content="Photo to PDF Converter – Free Image to PDF | PDFMaster"
     />
     <meta
       property="og:description"
-      content="Convert photos to PDF instantly in your browser with local IndexedDB session recovery. No upload required. Fast, private and secure."
+      content="Convert photos to PDF in your browser with batch reordering, custom page sizes, and local IndexedDB session recovery. Free, fast, and zero server uploads."
     />
     <meta property="og:url" content="https://pdfmaster.co.in/photo-to-pdf" />
-    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PDFMaster" />
     <meta
       property="og:image"
       content="https://pdfmaster.co.in/assets/og-image/photo-to-pdf.jpg"
     />
+    <meta
+      property="og:image:secure_url"
+      content="https://pdfmaster.co.in/assets/og-image/photo-to-pdf.jpg"
+    />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
+    <meta
+      property="og:image:alt"
+      content="PDFMaster Photo to PDF Converter online tool preview"
+    />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Photo to PDF – PDFMaster" />
+    <meta
+      name="twitter:title"
+      content="Photo to PDF Converter – Free Image to PDF | PDFMaster"
+    />
     <meta
       name="twitter:description"
-      content="Free Photo to PDF converter with no upload and local IndexedDB recovery. Private and fast."
+      content="Convert JPG, PNG, WEBP, SVG &amp; AVIF photos to PDF privately in your browser with local IndexedDB session recovery. No uploads."
     />
     <meta
       name="twitter:image"
       content="https://pdfmaster.co.in/assets/og-image/photo-to-pdf.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="PDFMaster Photo to PDF Converter online tool preview"
     />
 
     <!-- Performance -->
@@ -98,6 +118,7 @@
     <noscript>
       <link href="/assets/fonts/fonts.css" rel="stylesheet" />
     </noscript>
+
 
     <!-- Synchronous zero-CLS theme & festival loader -->
     <script>
@@ -138,9 +159,11 @@
     <!-- CSS -->
     <link rel="stylesheet" href="/css/brand-colors.css" />
     <link rel="stylesheet" href="/css/photo-to-pdf.css" />
+
     <link rel="stylesheet" href="/css/festival-theme.css" />
     <link rel="stylesheet" href="/css/related-tools.css" />
 
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <script src="/js/sw-register.js" defer></script>
@@ -182,16 +205,67 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "WebPage",
+            "@id": "https://pdfmaster.co.in/photo-to-pdf#webpage",
+            "url": "https://pdfmaster.co.in/photo-to-pdf",
+            "name": "Photo to PDF Converter – Free Image to PDF | PDFMaster",
+            "inLanguage": "en-US",
+            "description": "Convert JPG, PNG, WEBP, SVG & AVIF photos to PDF free online with no uploads. Drag to reorder, choose page size & keep local IndexedDB session recovery.",
+            "isPartOf": {
+              "@type": "WebSite",
+              "@id": "https://pdfmaster.co.in/#website",
+              "url": "https://pdfmaster.co.in/",
+              "name": "PDFMaster",
+              "description": "Free, Private, Client-Side PDF Tools"
+            },
+            "mainEntity": {
+              "@id": "https://pdfmaster.co.in/photo-to-pdf#software"
+            },
+            "breadcrumb": {
+              "@id": "https://pdfmaster.co.in/photo-to-pdf#breadcrumb"
+            },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://pdfmaster.co.in/assets/og-image/photo-to-pdf.jpg",
+              "width": 1200,
+              "height": 630
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://pdfmaster.co.in/photo-to-pdf#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://pdfmaster.co.in/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Photo to PDF",
+                "item": "https://pdfmaster.co.in/photo-to-pdf"
+              }
+            ]
+          },
+          {
             "@type": "WebApplication",
+            "@id": "https://pdfmaster.co.in/photo-to-pdf#software",
             "name": "Photo to PDF Converter - PDFMaster",
             "url": "https://pdfmaster.co.in/photo-to-pdf",
-            "description": "Convert JPG, PNG, WEBP and other images to PDF with no upload. Includes local IndexedDB session recovery. Fully private browser-based tool.",
+            "description": "Convert JPG, PNG, WEBP, BMP, GIF, TIFF, SVG, and AVIF images to a single PDF directly in your browser using JavaScript (jsPDF and Canvas) with local IndexedDB session recovery. Zero server uploads.",
             "applicationCategory": "UtilitiesApplication",
-            "operatingSystem": "Any",
+            "operatingSystem": "All",
+            "browserRequirements": "Requires JavaScript. Requires HTML5.",
+            "isAccessibleForFree": true,
+            "image": "https://pdfmaster.co.in/assets/og-image/photo-to-pdf.jpg",
+            "screenshot": "https://pdfmaster.co.in/assets/og-image/photo-to-pdf.jpg",
             "offers": {
               "@type": "Offer",
               "price": "0",
-              "priceCurrency": "USD"
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
             },
             "featureList": [
               "Convert JPG, PNG, WEBP, GIF, BMP, TIFF, SVG, AVIF to PDF",
@@ -204,12 +278,42 @@
             "publisher": {
               "@type": "Organization",
               "name": "PDFMaster",
-              "url": "https://pdfmaster.co.in",
+              "url": "https://pdfmaster.co.in/",
               "logo": {
                 "@type": "ImageObject",
                 "url": "https://pdfmaster.co.in/assets/apple-touch-icon.png"
               }
             }
+          },
+          {
+            "@type": "HowTo",
+            "name": "How to Convert Photos to PDF in 3 Simple Steps",
+            "inLanguage": "en-US",
+            "description": "Convert images into a combined PDF file directly inside your browser in three steps with zero server uploads.",
+            "totalTime": "PT1M",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Upload Your Images",
+                "text": "Click the upload zone or drag-and-drop your image files in JPG, PNG, WEBP, BMP, GIF, TIFF, SVG, or AVIF format.",
+                "url": "https://pdfmaster.co.in/photo-to-pdf#how-to-use"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Arrange & Configure",
+                "text": "Drag the thumbnails to set the page order, choose your preferred page size and orientation, and enable file optimisation if needed.",
+                "url": "https://pdfmaster.co.in/photo-to-pdf#how-to-use"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Convert & Download",
+                "text": "Click Convert to PDF to generate and download your PDF immediately inside the browser with no cloud uploads.",
+                "url": "https://pdfmaster.co.in/photo-to-pdf#how-to-use"
+              }
+            ]
           },
           {
             "@type": "FAQPage",
@@ -219,25 +323,56 @@
                 "name": "Can I recover my images and settings if my browser closes?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. PDFMaster includes a built-in session recovery feature powered by your browser's private IndexedDB storage. Your selected images, page ordering, and PDF settings (page size, orientation, compression) are saved 100% locally on your device. Click the Recovery icon in the header or the Restore prompt to immediately restore your session without re-uploading."
+                  "text": "Yes! PDFMaster features automatic session recovery powered by your browser's private IndexedDB storage. Your selected images, page ordering, and PDF options (size, orientation, compression) are safely preserved 100% locally on your machine. If your browser or tab closes, click the Recovery button in the top header or the restore notification prompt to resume your work without re-uploading."
                 }
-              }
-            ]
-          },
-          {
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-              {
-                "@type": "ListItem",
-                "position": 1,
-                "name": "Home",
-                "item": "https://pdfmaster.co.in"
               },
               {
-                "@type": "ListItem",
-                "position": 2,
-                "name": "Photo to PDF",
-                "item": "https://pdfmaster.co.in/photo-to-pdf"
+                "@type": "Question",
+                "name": "Is my image data safe? Are files uploaded to a server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. All conversion happens entirely inside your browser using JavaScript. Your images are never uploaded, transmitted, or stored on any server, and you can use the tool offline after the page loads."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What image formats are supported?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The tool supports JPG/JPEG, PNG, WEBP, BMP, GIF, TIFF/TIF, SVG, and AVIF. Any image format your browser can decode is supported."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is there a limit on how many images I can convert?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "There is no enforced limit. Converting very large batches of high-resolution images may slow down your browser depending on available RAM, so batches under 50 images are recommended for smooth performance."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I control the order of images in the PDF?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. After selecting your images, thumbnail previews appear. Drag and drop them to rearrange the order before converting, with each thumbnail numbered to show the current page position."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Will the PDF have a watermark?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. PDFMaster is completely free and produces clean, watermark-free PDFs with no account or payment required."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it work on mobile phones and tablets?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. The tool is responsive and tested on iOS Safari and Android Chrome, allowing you to select images directly from your camera roll or device storage."
+                }
               }
             ]
           }
@@ -271,7 +406,7 @@
           <div class="nav-diya-left" id="navDiyaLeft" aria-hidden="true" title="Happy Diwali"></div>
 
           <a href="/" class="nav-logo" aria-label="PDFMaster Home">
-            <img src="assets/apple-touch-icon.png" alt="PDFMaster" width="36" height="36" />
+            <img src="/assets/apple-touch-icon.png" alt="PDFMaster" width="36" height="36" />
             <span class="logo-text">PDF<span>Master</span></span>
           </a>
 
@@ -497,6 +632,26 @@
               <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
             </svg> </span
           >Benefits</a
+        >
+        <a href="#security"
+          ><span class="nav-icon"
+            ><!-- @license lucide-static v0.330.0 - ISC -->
+            <svg
+              class="lucide lucide-shield-check"
+              xmlns="http://www.w3.org/2000/svg"
+              width="1em"
+              height="1em"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg> </span
+          >File Security</a
         >
         <a href="#faqs"
           ><span class="nav-icon"
@@ -881,7 +1036,7 @@
         <div class="sec-head rv">
           <h2>What is Photo to PDF Converter?</h2>
           <p>
-            A free, browser-based tool that converts your images files into a
+            A free, browser-based tool that converts your image files into a
             downloadable PDF — no account, no uploads, no waiting.
           </p>
         </div>
@@ -900,7 +1055,10 @@
           all major image formats including JPG, PNG, WEBP, BMP, GIF, TIFF, SVG
           and AVIF. Advanced options like custom page sizes, orientation control
           and drag-to-reorder give you full control over the final document —
-          all without leaving your browser.
+          all without leaving your browser. Looking to go the other direction or
+          convert from a smartphone? See our
+          <a href="/blog/photo-to-pdf-mobile-guide">mobile photo-to-PDF guide</a>
+          or try <a href="/pdf-to-photo">PDF to Photo</a>.
         </p>
       </div>
     </section>
@@ -1459,8 +1617,191 @@
       </div>
     </section>
 
+    <!-- ════════════════════════ FILE SECURITY ════════════════════════ -->
+    <section class="info-sec alt" id="security">
+      <div class="container">
+        <div class="sec-label rv">File Security</div>
+        <div class="sec-head rv">
+          <h2>100% On-Device Privacy &amp; Protection</h2>
+          <p>
+            Your photos, scans, and personal documents stay inside your own
+            browser memory from selection to PDF export.
+          </p>
+        </div>
+        <div class="feat-grid">
+          <div class="fcard rv">
+            <span class="fcard-icon"
+              ><!-- @license lucide-static v0.330.0 - ISC -->
+              <svg
+                class="lucide lucide-shield-check"
+                xmlns="http://www.w3.org/2000/svg"
+                width="1em"
+                height="1em"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </span>
+            <h3>Zero Server Uploads</h3>
+            <p>
+              Images are decoded with HTML5 <strong>Canvas</strong> and
+              assembled locally via JavaScript <strong>jsPDF</strong> — your
+              photos never leave your phone or computer.
+            </p>
+          </div>
+          <div class="fcard rv">
+            <span class="fcard-icon"
+              ><!-- @license lucide-static v0.330.0 - ISC -->
+              <svg
+                class="lucide lucide-database"
+                xmlns="http://www.w3.org/2000/svg"
+                width="1em"
+                height="1em"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <ellipse cx="12" cy="5" rx="9" ry="3" />
+                <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+                <path d="M3 12A9 3 0 0 0 21 12" />
+              </svg>
+            </span>
+            <h3>Private IndexedDB Recovery</h3>
+            <p>
+              Drafts auto-save locally inside your browser's own origin
+              <strong>IndexedDB</strong> store and are automatically wiped when
+              you click download or reset.
+            </p>
+          </div>
+          <div class="fcard rv">
+            <span class="fcard-icon"
+              ><!-- @license lucide-static v0.330.0 - ISC -->
+              <svg
+                class="lucide lucide-eye-off"
+                xmlns="http://www.w3.org/2000/svg"
+                width="1em"
+                height="1em"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                <path
+                  d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"
+                />
+                <path
+                  d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"
+                />
+                <line x1="2" x2="22" y1="2" y2="22" />
+              </svg>
+            </span>
+            <h3>No Tracking or Watermarks</h3>
+            <p>
+              PDFMaster never reads image content, logs filenames remotely, or
+              adds watermarks — safe for IDs, tax receipts, notes, and legal
+              scans.
+            </p>
+          </div>
+          <div class="fcard rv">
+            <span class="fcard-icon"
+              ><!-- @license lucide-static v0.330.0 - ISC -->
+              <svg
+                class="lucide lucide-lock"
+                xmlns="http://www.w3.org/2000/svg"
+                width="1em"
+                height="1em"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </span>
+            <h3>Add Password Protection Next</h3>
+            <p>
+              Sharing sensitive IDs or contracts? Lock your generated PDF with a
+              password locally using our
+              <a href="/protect-pdf">Protect PDF</a> tool before sending.
+            </p>
+          </div>
+          <div class="fcard rv">
+            <span class="fcard-icon"
+              ><!-- @license lucide-static v0.330.0 - ISC -->
+              <svg
+                class="lucide lucide-minimize-2"
+                xmlns="http://www.w3.org/2000/svg"
+                width="1em"
+                height="1em"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="4 14 10 14 10 20" />
+                <polyline points="20 10 14 10 14 4" />
+                <line x1="14" x2="21" y1="10" y2="3" />
+                <line x1="3" x2="10" y1="21" y2="14" />
+              </svg>
+            </span>
+            <h3>Shrink or Merge PDFs Locally</h3>
+            <p>
+              Need smaller attachments or multiple documents joined together?
+              Use <a href="/compress-pdf">Compress PDF</a> or
+              <a href="/merge-pdf">PDF Compiler</a> without leaving your device.
+            </p>
+          </div>
+          <div class="fcard rv">
+            <span class="fcard-icon"
+              ><!-- @license lucide-static v0.330.0 - ISC -->
+              <svg
+                class="lucide lucide-images"
+                xmlns="http://www.w3.org/2000/svg"
+                width="1em"
+                height="1em"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M18 22H4a2 2 0 0 1-2-2V6" />
+                <path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18" />
+                <circle cx="12" cy="8" r="2" />
+                <rect width="16" height="16" x="6" y="2" rx="2" />
+              </svg>
+            </span>
+            <h3>Extract Images Back Anytime</h3>
+            <p>
+              Need to pull embedded pictures back out or turn pages into images?
+              Try <a href="/extract-photos-from-pdf">Extract Photos</a> or
+              <a href="/pdf-to-photo">PDF to Photo</a> — also 100% offline-ready.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ════════════════════════ FAQs ════════════════════════ -->
-    <section class="info-sec alt" id="faqs">
+    <section class="info-sec" id="faqs">
       <div class="container">
         <div class="sec-label rv">FAQ</div>
         <div class="sec-head rv">
@@ -1484,8 +1825,8 @@
             </div>
             <div class="faq-a">
               No. All conversion happens entirely inside your browser using
-              JavaScript. Your images are never uploaded, transmitted or stored
-              on any server. You can even use the tool offline after the page
+              JavaScript. Your images are never uploaded, transmitted, or stored
+              on any server, and you can use the tool offline after the page
               loads.
             </div>
           </div>
@@ -1495,8 +1836,8 @@
               <span class="faq-chevron">+</span>
             </div>
             <div class="faq-a">
-              The tool supports JPG/JPEG, PNG, WEBP, BMP, GIF, TIFF/TIF, SVG and
-              AVIF. Any image format your browser can display is supported.
+              The tool supports JPG/JPEG, PNG, WEBP, BMP, GIF, TIFF/TIF, SVG,
+              and AVIF. Any image format your browser can decode is supported.
             </div>
           </div>
           <div class="faq-item rv">
@@ -1505,10 +1846,10 @@
               <span class="faq-chevron">+</span>
             </div>
             <div class="faq-a">
-              There is no enforced limit. However, converting very large batches
-              of high-resolution images may slow down your browser depending on
-              available RAM. Batches under 50 images are recommended for smooth
-              performance.
+              There is no enforced limit. Converting very large batches of
+              high-resolution images may slow down your browser depending on
+              available RAM, so batches under 50 images are recommended for
+              smooth performance.
             </div>
           </div>
           <div class="faq-item rv">
@@ -1517,10 +1858,9 @@
               <span class="faq-chevron">+</span>
             </div>
             <div class="faq-a">
-              Yes. After selecting your images, thumbnail previews will appear.
-              Simply drag and drop them to rearrange the order before
-              converting. Each thumbnail is numbered to show the current page
-              order.
+              Yes. After selecting your images, thumbnail previews appear. Drag
+              and drop them to rearrange the order before converting, with each
+              thumbnail numbered to show the current page position.
             </div>
           </div>
           <div class="faq-item rv">
@@ -1530,7 +1870,7 @@
             </div>
             <div class="faq-a">
               No. PDFMaster is completely free and produces clean,
-              watermark-free PDFs. No account or payment is ever required.
+              watermark-free PDFs with no account or payment required.
             </div>
           </div>
           <div class="faq-item rv">
@@ -1539,9 +1879,9 @@
               <span class="faq-chevron">+</span>
             </div>
             <div class="faq-a">
-              Yes. The tool is fully responsive and tested on iOS Safari and
-              Android Chrome. You can select images from your camera roll or
-              device storage directly.
+              Yes. The tool is responsive and tested on iOS Safari and Android
+              Chrome, allowing you to select images directly from your camera
+              roll or device storage.
             </div>
           </div>
         </div>
@@ -1559,17 +1899,6 @@
           </p>
         </div>
          <div class="rt-grid">
-
-      <a href="/photo-to-pdf" class="rt-link">
-        <div class="rt-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="16" rx="2" />
-            <circle cx="9" cy="10" r="1.6" />
-            <path d="m4 18 5.5-5.5a2 2 0 0 1 2.8 0L18 18" />
-          </svg>
-        </div>
-        <span class="rt-label">Photo to PDF</span>
-      </a>
 
       <a href="/pdf-to-photo" class="rt-link">
         <div class="rt-icon">
@@ -1810,7 +2139,7 @@
     </section>
 
     <!-- ════════════════════════ CONTACT ════════════════════════ -->
-    <section class="info-sec alt" id="contact">
+    <section class="info-sec" id="contact">
       <div class="container">
         <div class="sec-label rv">Contact</div>
         <div class="sec-head rv">
@@ -2199,7 +2528,7 @@
     <script src="/js/universal-popup.js"></script>
     <!-- Conversion Analytics Tracker -->
     <script src="/js/conversion-tracker.js" defer></script>
-    <script src="js/photo-to-pdf.js"></script>
-    <script src="js/festival-theme.js" defer></script>
+    <script src="/js/photo-to-pdf.js"></script>
+    <script src="/js/festival-theme.js" defer></script>
   </body>
 </html>

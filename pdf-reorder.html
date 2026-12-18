@@ -1,20 +1,23 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en-US" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Primary SEO -->
-    <title>PDF Reorder Pages Online – Free, Fast & Private | PDFMaster</title>
+    <title>Reorder PDF Pages Online Free – Fast &amp; Private | PDFMaster</title>
     <meta
       name="description"
-      content="Reorder PDF pages instantly in your browser. Drag and drop to rearrange pages and restore sessions with local IndexedDB recovery. 100% free, private, no uploads."
+      content="Reorder PDF pages online for free with no file uploads. Drag and drop thumbnails to rearrange pages, reverse order, delete pages, and recover work locally."
     />
     <meta
       name="keywords"
-      content="reorder PDF pages, rearrange PDF pages, PDF page order, change PDF page order, reorganize PDF, reorder pages in PDF online, drag drop PDF pages, PDF restore session, indexeddb recovery, free PDF reorder tool"
+      content="reorder PDF pages, rearrange PDF pages, PDF page order, change PDF page order, reorganize PDF, reorder pages in PDF online, drag drop PDF pages, reverse PDF pages, indexeddb recovery, free PDF reorder tool"
     />
-    <meta name="robots" content="index, follow" />
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
     <meta
       name="theme-color"
       content="#b91c1c"
@@ -25,18 +28,21 @@
       content="#111113"
       media="(prefers-color-scheme: dark)"
     />
+
     <meta name="author" content="PDFMaster" />
     <link rel="canonical" href="https://pdfmaster.co.in/pdf-reorder" />
+    <link rel="manifest" href="/manifest.json" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta
       property="og:title"
-      content="PDF Reorder Pages Online – Free, Fast & Private | PDFMaster"
+      content="Reorder PDF Pages Online Free – Fast &amp; Private | PDFMaster"
     />
     <meta
       property="og:description"
-      content="Drag and drop to rearrange PDF pages. Preview thumbnails, reorder instantly, auto-save in local IndexedDB — all processed locally in your browser. No file uploads, completely private."
+      content="Drag and drop to rearrange PDF pages with visual thumbnails, one-click reverse, page delete, and local IndexedDB recovery. 100% browser-based, no uploads."
     />
     <meta property="og:url" content="https://pdfmaster.co.in/pdf-reorder" />
     <meta property="og:site_name" content="PDFMaster" />
@@ -44,23 +50,35 @@
       property="og:image"
       content="https://pdfmaster.co.in/assets/og-image/pdf-reorder.jpg"
     />
+    <meta
+      property="og:image:secure_url"
+      content="https://pdfmaster.co.in/assets/og-image/pdf-reorder.jpg"
+    />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
+    <meta
+      property="og:image:alt"
+      content="PDFMaster Reorder PDF Pages online tool preview"
+    />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="PDF Reorder Pages Online – Free & Private | PDFMaster"
+      content="Reorder PDF Pages Online Free &amp; Private | PDFMaster"
     />
     <meta
       name="twitter:description"
-      content="Rearrange PDF pages in seconds. Drag, drop, download. Local IndexedDB recovery, 100% browser-based, no server uploads."
+      content="Rearrange PDF pages in seconds. Drag, drop, reverse, delete, and download with local IndexedDB session recovery. No server uploads."
     />
     <meta
       name="twitter:image"
       content="https://pdfmaster.co.in/assets/og-image/pdf-reorder.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="PDFMaster Reorder PDF Pages online tool preview"
     />
 
     <!-- Favicon & Icons -->
@@ -97,6 +115,7 @@
     <noscript>
       <link href="/assets/fonts/fonts.css" rel="stylesheet" />
     </noscript>
+
 
     <!-- Instant Zero-CLS Festival & Theme Loader -->
     <script>
@@ -139,13 +158,29 @@
         "@graph": [
           {
             "@type": "WebPage",
-            "@id": "https://pdfmaster.co.in/pdf-reorder",
+            "@id": "https://pdfmaster.co.in/pdf-reorder#webpage",
             "url": "https://pdfmaster.co.in/pdf-reorder",
-            "name": "PDF Reorder Pages Online – Free, Fast & Private | PDFMaster",
-            "description": "Reorder PDF pages instantly in your browser with drag-and-drop. Preview thumbnails, rearrange pages, download reorganized PDF. Includes local IndexedDB session recovery. 100% free and private.",
-            "isPartOf": { "@id": "https://pdfmaster.co.in/#website" },
+            "name": "Reorder PDF Pages Online Free – Fast & Private | PDFMaster",
+            "inLanguage": "en-US",
+            "description": "Reorder PDF pages online for free with no file uploads. Drag and drop thumbnails to rearrange pages, reverse order, delete pages, and recover work locally.",
+            "isPartOf": {
+              "@type": "WebSite",
+              "@id": "https://pdfmaster.co.in/#website",
+              "url": "https://pdfmaster.co.in/",
+              "name": "PDFMaster",
+              "description": "Free, Private, Client-Side PDF Tools"
+            },
+            "mainEntity": {
+              "@id": "https://pdfmaster.co.in/pdf-reorder#software"
+            },
             "breadcrumb": {
               "@id": "https://pdfmaster.co.in/pdf-reorder#breadcrumb"
+            },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://pdfmaster.co.in/assets/og-image/pdf-reorder.jpg",
+              "width": 1200,
+              "height": 630
             }
           },
           {
@@ -161,30 +196,83 @@
               {
                 "@type": "ListItem",
                 "position": 2,
-                "name": "PDF Reorder",
+                "name": "Reorder PDF Pages",
                 "item": "https://pdfmaster.co.in/pdf-reorder"
               }
             ]
           },
           {
             "@type": "SoftwareApplication",
-            "name": "PDF Reorder Tool",
+            "@id": "https://pdfmaster.co.in/pdf-reorder#software",
+            "name": "PDF Reorder Tool - PDFMaster",
+            "url": "https://pdfmaster.co.in/pdf-reorder",
+            "description": "Drag and drop to reorder, reverse, or remove PDF pages directly in your browser using JavaScript (PDF.js, SortableJS, and pdf-lib) with local IndexedDB session recovery. Zero server uploads.",
             "applicationCategory": "UtilitiesApplication",
-            "operatingSystem": "Any",
+            "operatingSystem": "All",
+            "browserRequirements": "Requires JavaScript. Requires HTML5.",
+            "isAccessibleForFree": true,
+            "image": "https://pdfmaster.co.in/assets/og-image/pdf-reorder.jpg",
+            "screenshot": "https://pdfmaster.co.in/assets/og-image/pdf-reorder.jpg",
             "offers": {
               "@type": "Offer",
               "price": "0",
-              "priceCurrency": "USD"
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
             },
-            "description": "Drag and drop to reorder PDF pages in your browser. Auto-saves session in local IndexedDB. No uploads, no registration, 100% private.",
-            "url": "https://pdfmaster.co.in/pdf-reorder",
+            "publisher": {
+              "@type": "Organization",
+              "name": "PDFMaster",
+              "url": "https://pdfmaster.co.in/",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://pdfmaster.co.in/assets/apple-touch-icon.png"
+              }
+            },
             "featureList": [
               "Drag-and-drop page reordering",
               "Visual page thumbnail preview",
-              "Reverse page order with one click",
+              "Reverse page order in one click",
               "Delete unwanted pages",
+              "Reset to original page order",
               "Smart session recovery (IndexedDB)",
               "100% Client-side processing"
+            ]
+          },
+          {
+            "@type": "HowTo",
+            "name": "How to Reorder PDF Pages Online in 4 Easy Steps",
+            "inLanguage": "en-US",
+            "description": "Rearrange, reverse, or delete PDF pages in your browser in four simple steps with no server uploads.",
+            "totalTime": "PT1M",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Upload Your PDF",
+                "text": "Click Choose PDF File or drag and drop your PDF directly onto the upload zone. Your file is read locally on your device.",
+                "url": "https://pdfmaster.co.in/pdf-reorder#how-to-use"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Preview All Pages",
+                "text": "All pages render as visual thumbnails numbered in their current order so you can identify which pages need to move.",
+                "url": "https://pdfmaster.co.in/pdf-reorder#how-to-use"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Drag to Rearrange (or Use Tools)",
+                "text": "Drag any page thumbnail to a new position, click Reverse to flip the entire order, or click the delete button on unwanted pages.",
+                "url": "https://pdfmaster.co.in/pdf-reorder#how-to-use"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 4,
+                "name": "Download Your Reordered PDF",
+                "text": "Click Download PDF to generate and save the reorganized PDF directly to your device in your chosen page order.",
+                "url": "https://pdfmaster.co.in/pdf-reorder#how-to-use"
+              }
             ]
           },
           {
@@ -195,39 +283,39 @@
                 "name": "Can I recover my PDF pages and order if my browser closes?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. PDFMaster has a built-in session recovery feature powered by your browser's local IndexedDB storage. Your document and customized page sequence are saved 100% locally on your device. Click the Recovery button in the header to resume right where you left off without re-uploading."
+                  "text": "Yes. PDFMaster has a built-in session recovery feature powered by your browser's private IndexedDB storage. Your document and rearranged page order are preserved 100% locally on your machine. If your browser or tab closes unexpectedly, click the Recovery icon in the header or the Restore prompt to immediately continue your work without re-uploading."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Is the PDF Reorder tool free to use?",
+                "name": "Is the PDF Reorder tool completely free?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes, PDFMaster's PDF Reorder tool is completely free with no limits on file size or number of uses."
+                  "text": "Yes, PDFMaster's PDF Reorder tool is 100% free with no usage limits, no watermarks, no registration required, and no hidden fees — ever."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Are my PDF files uploaded to a server?",
+                "name": "Does my PDF get uploaded to a server?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. All processing happens entirely in your browser using JavaScript. Your files never leave your device."
+                  "text": "Absolutely not. All processing happens entirely within your browser using JavaScript (pdf-lib and PDF.js). Your file never leaves your device, is never stored on a remote server, and is never transmitted anywhere."
                 }
               },
               {
                 "@type": "Question",
-                "name": "How do I reorder pages in a PDF?",
+                "name": "How do I reorder pages in a PDF online?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Upload your PDF, then drag and drop the page thumbnails into your desired order. Click Download to save the reordered PDF."
+                  "text": "Upload your PDF using the tool above, then drag and drop the page thumbnails into your desired order. You can also click Reverse or remove unwanted pages using the delete button. When ready, click Download PDF to save the reordered file."
                 }
               },
               {
                 "@type": "Question",
-                "name": "What is the maximum file size supported?",
+                "name": "Is there a file size limit for reordering PDFs?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "There is no strict server-side limit since processing is local. Performance depends on your device's memory and browser capabilities."
+                  "text": "There is no server-imposed file size limit because everything runs in your browser. Performance for very large PDFs depends on your device's available RAM and browser capabilities."
                 }
               },
               {
@@ -235,7 +323,31 @@
                 "name": "Can I delete pages while reordering?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes! Each page thumbnail has a delete button so you can remove unwanted pages before downloading."
+                  "text": "Yes! Each page thumbnail has a delete button at the bottom right. Click it to remove any page before downloading, or use our dedicated Delete PDF Pages tool for range-based removal."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does reordering affect PDF quality or content?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. The tool only changes the order of pages — it does not re-compress, re-render, or modify any content within the pages. Text, images, fonts, and formatting remain completely intact."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does this work on mobile phones and tablets?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, the tool is fully responsive and touch-enabled. You can drag and reorder pages on smartphones and tablets running any modern browser."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I undo a reorder action?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes — use the Reset button in the toolbar or bottom action bar to restore the original page order and bring back individually deleted pages at any time. Only if you delete every single page does the empty workspace prompt you to reload a file."
                 }
               }
             ]
@@ -245,7 +357,8 @@
     </script>
 
     <link rel="stylesheet" href="/css/brand-colors.css" />
-    <link rel="stylesheet" href="/css/pdf-reorder.css?v=1.0.4" />
+    <link rel="stylesheet" href="/css/pdf-reorder.css?v=1.0.5" />
+
     <link rel="stylesheet" href="/css/related-tools.css" />
 
     <meta name="mobile-web-app-capable" content="yes" />
@@ -506,6 +619,21 @@
             </svg>
           </span>
           Benefits
+        </a>
+        <a href="#security">
+          <span class="nav-icon">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </span>
+          File Security
         </a>
         <a href="#faq">
           <span class="nav-icon">
@@ -1686,6 +1814,180 @@
       </div>
     </section>
 
+    <!-- ==================== FILE SECURITY ==================== -->
+    <section id="security" aria-labelledby="security-heading">
+      <div class="container">
+        <header class="features-header">
+          <span class="section-chip">
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            File Security
+          </span>
+          <h2 class="section-title" id="security-heading">
+            100% Client-Side Security &amp; Privacy
+          </h2>
+          <p class="section-desc">
+            Your PDFs stay in your browser memory from upload to download —
+            never uploaded, inspected, or retained on external servers.
+          </p>
+        </header>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </div>
+            <h3>Zero Server Uploads</h3>
+            <p>
+              Thumbnails render with local <strong>PDF.js</strong>, drag-and-drop
+              sorting runs via <strong>SortableJS</strong>, and final page
+              assembly uses client-side <strong>pdf-lib</strong> right inside your
+              device's browser sandbox.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <h3>Private Session Recovery</h3>
+            <p>
+              Optional session auto-save stores your working bytes and custom
+              page order exclusively in your browser's own
+              <strong>IndexedDB</strong> origin storage — cleared immediately when
+              you click <strong>Change File</strong>.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                ></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+            </div>
+            <h3>No Data Logging or Watermarks</h3>
+            <p>
+              PDFMaster never reads document contents, logs file names remotely,
+              or injects tracking metadata into your exported PDF. Safe for
+              legal, financial, HR, and academic records.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <h3>Lossless Page Copying</h3>
+            <p>
+              Pages are copied in their original vector, text, and image format
+              without cloud re-encoding. Need to merge multiple PDFs or rotate
+              sideways scans afterward? Try our
+              <a href="/merge-pdf">PDF Compiler</a> or
+              <a href="/rotate-pdf">Rotate PDF</a> tools locally too.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="m4.93 4.93 14.14 14.14"></path>
+              </svg>
+            </div>
+            <h3>Protected PDF Handling</h3>
+            <p>
+              Owner-restricted PDFs open carefully on-device without bypassing
+              server policies. If an encrypted file needs password removal before
+              reordering or splitting, first open it with our local
+              <a href="/unlock-pdf">Unlock PDF</a> tool.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+            </div>
+            <h3>Works Offline After Load</h3>
+            <p>
+              Because every script and PDF worker runs locally via our service
+              worker cache, you can reorder or <a href="/split-pdf">split PDF</a>
+              pages even on restricted networks with zero third-party data transfer.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== FAQ ==================== -->
     <section id="faq" aria-labelledby="faq-heading">
       <div class="container">
@@ -1791,8 +2093,8 @@
             <div class="faq-a" role="region">
               Absolutely not. All processing happens entirely within your
               browser using JavaScript (pdf-lib and PDF.js). Your file never
-              leaves your device, is never stored, and is never transmitted
-              anywhere.
+              leaves your device, is never stored on a remote server, and is
+              never transmitted anywhere.
             </div>
           </div>
 
@@ -1816,9 +2118,9 @@
             </button>
             <div class="faq-a" role="region">
               Upload your PDF using the tool above, then drag and drop the page
-              thumbnails into your desired order. You can also delete pages
-              using the × button. When ready, click "Download PDF" to save the
-              reordered file.
+              thumbnails into your desired order. You can also click Reverse or
+              remove unwanted pages using the delete button. When ready, click
+              "Download PDF" to save the reordered file.
             </div>
           </div>
 
@@ -1866,9 +2168,10 @@
               ></span>
             </button>
             <div class="faq-a" role="region">
-              Yes! Each page thumbnail has a delete (×) button in the corner.
-              Click it to remove any page before downloading. This is useful for
-              removing blank pages, duplicates, or confidential content.
+              Yes! Each page thumbnail has a delete button at the bottom right.
+              Click it to remove any page before downloading, or use our
+              <a href="/delete-pdf-pages">Delete PDF Pages</a> tool for
+              range-based removal.
             </div>
           </div>
 
@@ -1941,9 +2244,10 @@
               ></span>
             </button>
             <div class="faq-a" role="region">
-              Yes — use the "Reset" button in the toolbar to restore the
-              original page order at any time. Note that deleted pages cannot be
-              restored after deletion; you would need to re-upload the file.
+              Yes — use the "Reset" button in the toolbar or bottom action bar
+              to restore the original page order and bring back individually
+              deleted pages at any time. Only if you delete every single page does
+              the empty workspace prompt you to reload a file.
             </div>
           </div>
         </div>
@@ -2183,18 +2487,6 @@
           </svg>
         </div>
         <span class="rt-label">Extract Photos from PDF</span>
-      </a>
-
-      <a href="/pdf-reorder" class="rt-link">
-        <div class="rt-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 7h16" />
-            <path d="m16 3 4 4-4 4" />
-            <path d="M20 17H4" />
-            <path d="m8 13-4 4 4 4" />
-          </svg>
-        </div>
-        <span class="rt-label">PDF Reorder</span>
       </a>
 
       <a href="/split-pdf" class="rt-link">

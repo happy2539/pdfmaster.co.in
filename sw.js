@@ -25,6 +25,7 @@
  */
 
 const CACHE_VERSION = "v138";
+
 const CACHE_PREFIX = "pdfmaster-";
 
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
