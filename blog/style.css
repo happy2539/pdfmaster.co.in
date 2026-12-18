@@ -1,9 +1,12 @@
 /* ── TOKENS ── */
 :root {
-  --accent: var(--brand-shared-accent, #b91c1c);
-  --accent-h: var(--brand-shared-accent-hover, #991b1b);
+  --accent: var(--brand-primary, #b91c1c);
+  --accent-h: var(--brand-primary-hover, #991b1b);
   --accent-soft: var(--brand-primary-soft, rgba(185, 28, 28, 0.08));
-  --accent-glow: transparent;
+  --accent-glow: var(--brand-primary-glow, rgba(185, 28, 28, 0.24));
+  --primary-btn: var(--brand-btn, #b91c1c);
+  --primary-btn-hover: var(--brand-btn-hover, #991b1b);
+  --primary-btn-rgb: var(--brand-btn-rgb, 185, 28, 28);
   --font-d: "Sora", sans-serif;
   --font-b: "DM Sans", sans-serif;
   --r-sm: 6px;
@@ -11,32 +14,38 @@
   --r-lg: 18px;
   --r-xl: 26px;
   --ease: 0.22s ease;
+  --hero-grain-opacity: 0.055;
 }
 [data-theme="light"] {
   --bg: var(--brand-bg, #f5f6fa);
   --bg-card: var(--brand-surface, #ffffff);
   --bg-nav: var(--brand-nav-bg, rgba(245, 246, 250, 0.94));
-  --bg-tag: #eef1f6;
+  --bg-tag: var(--brand-surface-2, #f1f3f8);
   --border: var(--brand-border, #e4e7ee);
   --tx-h: var(--brand-text, #14151f);
   --tx-p: var(--brand-text-2, #52596a);
   --tx-m: var(--brand-text-muted, #9099a8);
   --dot: transparent;
-  --sh: 0 1px 4px rgba(0, 0, 0, 0.05);
-  --sh-h: 0 6px 24px rgba(0, 0, 0, 0.07);
+  --sh: var(--brand-shadow-sm, 0 1px 4px rgba(0, 0, 0, 0.05));
+  --sh-h: var(--brand-shadow-md, 0 6px 24px rgba(0, 0, 0, 0.07));
 }
 [data-theme="dark"] {
-  --bg: var(--brand-bg, #f5f6fa);
-  --bg-card: var(--brand-surface, #ffffff);
-  --bg-nav: var(--brand-nav-bg, rgba(245, 246, 250, 0.94));
-  --bg-tag: #1a1e2b;
-  --border: var(--brand-border, #e4e7ee);
-  --tx-h: var(--brand-text, #14151f);
-  --tx-p: var(--brand-text-2, #52596a);
-  --tx-m: var(--brand-text-muted, #9099a8);
+  --accent: var(--brand-primary, #e5484d);
+  --accent-h: var(--brand-primary-hover, #b91c1c);
+  --accent-soft: var(--brand-primary-soft, rgba(229, 72, 77, 0.12));
+  --accent-glow: var(--brand-primary-glow, rgba(229, 72, 77, 0.28));
+  --bg: var(--brand-bg, #111113);
+  --bg-card: var(--brand-surface, #18181b);
+  --bg-nav: var(--brand-nav-bg, rgba(17, 17, 19, 0.94));
+  --bg-tag: var(--brand-surface-2, #202025);
+  --border: var(--brand-border, #27272d);
+  --tx-h: var(--brand-text, #f3f2ef);
+  --tx-p: var(--brand-text-2, #9f9ea4);
+  --tx-m: var(--brand-text-muted, #76757c);
   --dot: transparent;
-  --sh: 0 1px 4px rgba(0, 0, 0, 0.35);
-  --sh-h: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --sh: var(--brand-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.45));
+  --sh-h: var(--brand-shadow-md, 0 8px 24px rgba(0, 0, 0, 0.5));
+  --hero-grain-opacity: 0.04;
 }
 
 /* ── RESET ── */
@@ -48,14 +57,32 @@
   padding: 0;
 }
 html {
+  background: var(--bg);
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) var(--bg);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
+  border: 1.5px solid var(--bg);
 }
 body {
   font-family: var(--font-b);
   background: var(--bg);
   color: var(--tx-p);
   line-height: 1.65;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition:
     background var(--ease),
     color var(--ease);
@@ -186,7 +213,7 @@ button {
   display: block;
 }
 .btn-nav {
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
   font-size: 0.83rem;
   font-weight: 600;
@@ -197,7 +224,7 @@ button {
     transform var(--ease);
 }
 .btn-nav:hover {
-  background: var(--accent-h);
+  background: var(--primary-btn-hover);
   transform: translateY(-1px);
 }
 .hamburger {
@@ -295,7 +322,20 @@ button {
   position: relative;
   overflow: hidden;
   text-align: center;
-  padding: 64px 24px 52px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 52px 24px 52px;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  opacity: var(--hero-grain-opacity, 0.055);
+  pointer-events: none;
+  z-index: 1;
 }
 .hero-bg {
   display: none;
@@ -305,55 +345,83 @@ button {
 }
 .hero-inner {
   position: relative;
-  max-width: 700px;
+  z-index: 2;
+  max-width: 780px;
   margin: 0 auto;
 }
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: var(--accent-soft);
-  border: 1px solid rgba(var(--brand-primary-rgb, 185, 28, 28), 0.18);
-  color: var(--accent);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  padding: 5px 14px;
-  border-radius: 99px;
-  margin-bottom: 18px;
-}
-.eyebrow svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .hero h1 {
-  font-family: var(--font-d);
-  font-size: clamp(1.9rem, 4.5vw, 3rem);
-  font-weight: 800;
-  line-height: 1.15;
+  font-family: "Dancing Script", cursive;
+  font-size: clamp(2.7rem, 5.5vw, 4.35rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: 0.015em;
+  word-spacing: 0.08em;
   color: var(--tx-h);
-  margin-bottom: 14px;
+  margin-bottom: 20px;
 }
 .hero h1 em {
   font-style: normal;
-  color: var(--accent);
+  color: var(--brand-primary, var(--accent));
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 4px;
+}
+.hero h1 em::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: -2px;
+  height: 3px;
+  background: var(--brand-primary, var(--accent));
+  border-radius: 2px;
+  opacity: 0.25;
+}
+.hero-trust {
+  list-style: none;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+  margin: 0 auto 24px;
+  padding: 0;
+}
+.hero-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--tx-p);
+  white-space: nowrap;
+}
+.hero-trust-item svg {
+  color: var(--brand-primary, var(--accent));
+  flex-shrink: 0;
+}
+@media (min-width: 680px) {
+  .hero-trust-item + .hero-trust-item {
+    padding-left: 18px;
+    border-left: 1px solid var(--border);
+  }
 }
 .hero p {
-  font-size: clamp(0.92rem, 1.8vw, 1.05rem);
+  font-family: "Inter", sans-serif;
+  font-size: 1.03rem;
+  font-weight: 400;
   color: var(--tx-p);
-  max-width: 520px;
+  line-height: 1.72;
+  letter-spacing: -0.008em;
+  word-spacing: 0.015em;
+  max-width: 580px;
   margin: 0 auto 28px;
 }
 /* two-tab switcher in hero */
 .hero-tabs {
   display: inline-flex;
-  background: var(--bg-card);
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--r-xl);
   padding: 4px;
@@ -372,9 +440,9 @@ button {
     box-shadow var(--ease);
 }
 .hero-tab.active {
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
-  box-shadow: 0 3px 10px var(--accent-glow);
+  box-shadow: 0 3px 10px rgba(var(--primary-btn-rgb), 0.25);
 }
 .hero-tab:hover:not(.active) {
   color: var(--accent);
@@ -957,7 +1025,7 @@ button {
 .nl-btn {
   display: inline-block;
   background: #fff;
-  color: var(--accent);
+  color: var(--brand-cta-btn-text, #991b1b);
   font-weight: 700;
   font-size: 0.86rem;
   padding: 10px 22px;
@@ -1119,12 +1187,12 @@ button {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px var(--accent-glow);
+  box-shadow: 0 4px 14px rgba(var(--primary-btn-rgb), 0.32);
   opacity: 0;
   pointer-events: none;
   transition:
@@ -1137,7 +1205,7 @@ button {
   pointer-events: auto;
 }
 .btt:hover {
-  background: var(--accent-h);
+  background: var(--primary-btn-hover);
   transform: translateY(-3px);
 }
 .btt svg {
@@ -1249,7 +1317,7 @@ button {
   margin-bottom: 24px;
 }
 .pm-btn {
-  background: var(--accent);
+  background: var(--primary-btn);
   color: #fff;
   font-family: var(--font-d);
   font-weight: 600;
@@ -1263,7 +1331,7 @@ button {
     transform var(--ease);
 }
 .pm-btn:hover {
-  background: var(--accent-h);
+  background: var(--primary-btn-hover);
   transform: translateY(-1px);
 }
 .pm-btn:active {
@@ -1322,12 +1390,44 @@ button {
     grid-template-columns: 1fr;
   }
   .hero {
-    padding: 48px 16px 38px;
+    padding: 44px 16px 38px;
+  }
+}
+@media (max-width: 679px) {
+  .hero-trust {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    justify-items: start;
+    gap: 10px 22px;
+    margin-bottom: 22px;
+  }
+  .hero-trust-item {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 540px) {
+  .hero h1 {
+    font-size: 2.45rem;
+    line-height: 1.26;
+    margin-bottom: 16px;
+  }
+  .hero p {
+    font-size: 0.96rem;
+    line-height: 1.68;
+    letter-spacing: -0.004em;
+    margin-bottom: 24px;
   }
 }
 @media (max-width: 480px) {
   .hero h1 {
-    font-size: 1.7rem;
+    font-size: 2.15rem;
+  }
+  .hero-trust {
+    gap: 8px 14px;
+  }
+  .hero-trust-item {
+    font-size: 0.76rem;
   }
   .main {
     padding: 36px 16px 60px;

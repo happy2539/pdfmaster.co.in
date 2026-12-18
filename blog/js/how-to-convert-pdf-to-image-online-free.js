@@ -5,6 +5,28 @@
 (function () {
   "use strict";
 
+  function applyTheme(theme) {
+    var root = document.documentElement;
+    var next = theme === "dark" ? "dark" : "light";
+    root.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("pdfmaster-theme", next);
+    } catch (e) {}
+  }
+  window.PDFMasterApplyTheme = applyTheme;
+
+  applyTheme(
+    document.documentElement.getAttribute("data-theme") ||
+      (function () {
+        try {
+          return localStorage.getItem("pdfmaster-theme");
+        } catch (e) {
+          return null;
+        }
+      })() ||
+      "light"
+  );
+
   // ── Theme Toggle ──
   var themeBtn = document.getElementById("theme-toggle");
   if (themeBtn) {
@@ -12,10 +34,10 @@
       var root = document.documentElement;
       var current = root.getAttribute("data-theme") || "light";
       var next = current === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
       try {
-        localStorage.setItem("pdfmaster-theme", next);
+        sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
       } catch (e) {}
+      applyTheme(next);
     });
   }
 

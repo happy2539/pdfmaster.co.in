@@ -8,9 +8,12 @@ const moonIcon = document.getElementById("moonIcon");
 const root = document.documentElement;
 
 function applyTheme(theme) {
-  root.setAttribute("data-theme", theme);
-  localStorage.setItem("pdfmaster-theme", theme);
-  if (theme === "dark") {
+  const next = theme === "dark" ? "dark" : "light";
+  root.setAttribute("data-theme", next);
+  try {
+    localStorage.setItem("pdfmaster-theme", next);
+  } catch (_) {}
+  if (next === "dark") {
     sunIcon.style.display = "block";
     moonIcon.style.display = "none";
   } else {
@@ -19,11 +22,19 @@ function applyTheme(theme) {
   }
 }
 
-const saved = localStorage.getItem("pdfmaster-theme") || "light";
-applyTheme(saved);
+window.PDFMasterApplyTheme = applyTheme;
+
+const initial =
+  root.getAttribute("data-theme") ||
+  localStorage.getItem("pdfmaster-theme") ||
+  "light";
+applyTheme(initial);
 
 btn.addEventListener("click", () => {
   const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  try {
+    sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+  } catch (_) {}
   applyTheme(next);
 });
 
