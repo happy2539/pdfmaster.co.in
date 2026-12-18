@@ -490,14 +490,13 @@
 
     // Theme toggle
     if (DOM.themeToggle) {
-      const THEME_KEY = (window.PDFCompare.constants && window.PDFCompare.constants.THEME_KEY) || "pdfmaster-theme";
       DOM.themeToggle.addEventListener("click", () => {
+        try {
+          sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+        } catch (_) {}
         const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
         const newTheme = currentTheme === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", newTheme);
-        localStorage.setItem(THEME_KEY, newTheme);
-        sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
-        if (utils.updateThemeIcons) utils.updateThemeIcons(newTheme);
+        if (utils.applyTheme) utils.applyTheme(newTheme);
       });
     }
   }

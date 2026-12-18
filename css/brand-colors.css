@@ -1,0 +1,162 @@
+/* ==========================================================================
+   PDFMaster — Central Brand & Theme Color Tokens
+   Single source of truth for Light & Dark palettes across the website.
+   Edit the values below once to retheme the site globally.
+   ========================================================================== */
+
+:root {
+  /* ── 1. Brand Primary Scale ── */
+  --brand-primary: #b91c1c;
+  --brand-primary-hover: #991b1b;
+  --brand-primary-light: #ef4444;
+  --brand-primary-rgb: 185, 28, 28;
+
+  /* Solid primary buttons (guaranteed >= 4.5:1 contrast with #ffffff text) */
+  --brand-btn: #b91c1c;
+  --brand-btn-hover: #991b1b;
+  --brand-btn-rgb: 185, 28, 28;
+
+  /* Dual-purpose accent for shared tool & blog components (text + fills) */
+  --brand-shared-accent: #b91c1c;
+  --brand-shared-accent-hover: #991b1b;
+
+  /* Derived brand tints, rings & borders */
+  --brand-primary-soft: rgba(var(--brand-primary-rgb), 0.08);
+  --brand-primary-mid: rgba(var(--brand-primary-rgb), 0.16);
+  --brand-primary-glow: rgba(var(--brand-primary-rgb), 0.24);
+  --brand-primary-border: rgba(var(--brand-primary-rgb), 0.25);
+
+  /* Secondary warm highlight */
+  --brand-warm-accent: #f4a261;
+
+  /* ── 2. CTA Banner ── */
+  --brand-cta-start: var(--brand-btn);
+  --brand-cta-end: var(--brand-btn-hover);
+  --brand-cta-border: transparent;
+  --brand-cta-btn-text: var(--brand-btn);
+  --brand-cta-point-bg: rgba(255, 255, 255, 0.1);
+  --brand-cta-point-border: rgba(255, 255, 255, 0.14);
+
+  /* ── 3. Grounds, Surfaces & Borders ── */
+  --brand-bg: #f5f6fa;
+  --brand-bg-alt: #f1f3f8;
+  --brand-surface: #ffffff;
+  --brand-surface-2: #f1f3f8;
+  --brand-surface-3: #e8ebf2;
+  --brand-nav-bg: rgba(245, 246, 250, 0.94);
+  --brand-border: #e4e7ee;
+  --brand-border-strong: #cfd4e0;
+
+  /* ── 4. Typography Ink ── */
+  --brand-text: #14151f;
+  --brand-text-2: #52596a;
+  --brand-text-muted: #9099a8;
+
+  /* ── 5. Comparison Table Surfaces ── */
+  --brand-comp-card-bg: var(--brand-bg);
+  --brand-comp-head-bg: var(--brand-surface);
+  --brand-comp-head-pm-bg: rgba(var(--brand-primary-rgb), 0.06);
+  --brand-comp-head-pm-color: var(--brand-primary);
+  --brand-comp-col-pm-bg: rgba(var(--brand-primary-rgb), 0.03);
+
+  /* ── 6. Semantic Status Tokens ── */
+  --brand-success: #15803d;
+  --brand-success-bg: rgba(22, 163, 74, 0.11);
+  --brand-success-border: rgba(22, 163, 74, 0.22);
+  --brand-live: #16a34a;
+  --brand-live-bg: rgba(34, 197, 94, 0.1);
+  --brand-live-border: rgba(34, 197, 94, 0.2);
+  --brand-warn: #d97706;
+  --brand-warn-bg: rgba(244, 162, 97, 0.1);
+  --brand-warn-border: rgba(244, 162, 97, 0.25);
+  --brand-danger: #dc2626;
+  --brand-danger-dark: #b91c1c;
+  --brand-danger-bg: rgba(220, 38, 38, 0.1);
+  --brand-neutral-pill: #475569;
+  --brand-neutral-pill-bg: rgba(100, 116, 139, 0.1);
+  --brand-neutral-pill-border: rgba(100, 116, 139, 0.18);
+
+  /* ── 7. Elevation Shadows ── */
+  --brand-shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.05);
+  --brand-shadow-md: 0 6px 24px rgba(0, 0, 0, 0.07);
+  --brand-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.1);
+  --brand-shadow-red: 0 16px 48px rgba(var(--brand-primary-rgb), 0.16);
+
+  /* ── 8. Site Footer Tokens ── */
+  --brand-footer-surface: var(--brand-surface);
+  --brand-footer-surface-2: #f2f1ef;
+  --brand-footer-border: #e4e2de;
+  --brand-footer-text: #1a1917;
+  --brand-footer-text-2: #4a4845;
+  --brand-footer-text-3: #7a7875;
+}
+
+:root[data-theme="dark"] {
+  --brand-primary: #e5484d;
+  --brand-primary-hover: #b91c1c;
+  --brand-primary-light: #f26b6e;
+  --brand-primary-rgb: 229, 72, 77;
+
+  --brand-btn: #b91c1c;
+  --brand-btn-hover: #991b1b;
+  --brand-btn-rgb: 185, 28, 28;
+
+  --brand-shared-accent: #d63038;
+  --brand-shared-accent-hover: #b91c1c;
+
+  --brand-primary-soft: rgba(var(--brand-primary-rgb), 0.12);
+  --brand-primary-mid: rgba(var(--brand-primary-rgb), 0.2);
+  --brand-primary-glow: rgba(var(--brand-primary-rgb), 0.28);
+  --brand-primary-border: rgba(var(--brand-primary-rgb), 0.35);
+
+  --brand-cta-start: #b42222;
+  --brand-cta-end: #861c1c;
+  --brand-cta-border: rgba(255, 255, 255, 0.1);
+  --brand-cta-btn-text: #991b1b;
+  --brand-cta-point-bg: rgba(17, 17, 19, 0.22);
+  --brand-cta-point-border: rgba(255, 255, 255, 0.14);
+
+  --brand-bg: #111113;
+  --brand-bg-alt: #161619;
+  --brand-surface: #18181b;
+  --brand-surface-2: #202025;
+  --brand-surface-3: #28282f;
+  --brand-nav-bg: rgba(17, 17, 19, 0.94);
+  --brand-border: #27272d;
+  --brand-border-strong: #373740;
+
+  --brand-text: #f3f2ef;
+  --brand-text-2: #9f9ea4;
+  --brand-text-muted: #76757c;
+
+  --brand-comp-card-bg: #141417;
+  --brand-comp-head-bg: #1c1c21;
+  --brand-comp-head-pm-bg: #221b1d;
+  --brand-comp-head-pm-color: #f3f2ef;
+  --brand-comp-col-pm-bg: rgba(255, 255, 255, 0.02);
+
+  --brand-success: #6ee7b7;
+  --brand-success-bg: rgba(16, 185, 129, 0.12);
+  --brand-success-border: rgba(110, 231, 183, 0.22);
+  --brand-live: #6ee7b7;
+  --brand-live-bg: rgba(16, 185, 129, 0.12);
+  --brand-live-border: rgba(110, 231, 183, 0.24);
+  --brand-danger: #f87171;
+  --brand-danger-dark: #ef4444;
+  --brand-danger-bg: rgba(239, 68, 68, 0.14);
+  --brand-neutral-pill: #9f9ea4;
+  --brand-neutral-pill-bg: rgba(255, 255, 255, 0.05);
+  --brand-neutral-pill-border: rgba(255, 255, 255, 0.1);
+
+  --brand-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --brand-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --brand-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.65);
+  --brand-shadow-red: 0 10px 28px rgba(0, 0, 0, 0.55);
+
+  --brand-footer-surface: #18181b;
+  --brand-footer-surface-2: #222227;
+  --brand-footer-border: #27272d;
+  --brand-footer-text: #f3f2ef;
+  --brand-footer-text-2: #9f9ea4;
+  --brand-footer-text-3: #76757c;
+}

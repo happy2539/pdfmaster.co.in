@@ -20,7 +20,16 @@
 
     <meta name="robots" content="index, follow" />
     <meta name="author" content="PDFMaster" />
-    <meta name="theme-color" content="#e8372a" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
 
     <link rel="canonical" href="https://pdfmaster.co.in/ocr-pdf" />
     <link rel="manifest" href="/manifest.json" />
@@ -66,21 +75,75 @@
     <!-- Performance -->
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
-    <!-- Fonts -->
-    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <!-- Fonts – async (non-render-blocking) -->
+    <link
+      rel="preload"
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/fonts.css"
+      as="style"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
+    />
+    <noscript>
+      <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    </noscript>
 
     <!-- Stylesheets -->
     <link rel="stylesheet" href="/css/universal-popup.css" />
+    <link rel="stylesheet" href="/css/brand-colors.css" />
     <link rel="stylesheet" href="/css/ocr-pdf.css?v=1.5" />
+    <link rel="stylesheet" href="/css/festival-theme.css" />
     <link rel="stylesheet" href="/css/categorized-footer.css" />
     <link rel="stylesheet" href="/css/related-tools.css"/>
 
-    <!-- Theme Initialization Script -->
+    <!-- Synchronous zero-CLS theme & festival loader -->
     <script>
       (function () {
-        const THEME_KEY = "pdfmaster-theme";
-        const savedTheme = localStorage.getItem(THEME_KEY) || "light";
-        document.documentElement.setAttribute("data-theme", savedTheme);
+        try {
+          var t = localStorage.getItem("pdfmaster_festival_theme");
+          if (t) {
+            var p = JSON.parse(t);
+            var now = Date.now();
+            var schedActive = p && p.active && p.theme && p.theme !== "none";
+            if (schedActive && p.startDate) {
+              var s = new Date(p.startDate).getTime();
+              if (!isNaN(s) && s > now) schedActive = false;
+            }
+            if (schedActive && p.endDate) {
+              var e = new Date(p.endDate).getTime();
+              if (!isNaN(e) && e < now) schedActive = false;
+            }
+            if (schedActive) {
+              document.documentElement.setAttribute("data-festival", p.theme);
+              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
+                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                return;
+              }
+            } else {
+              document.documentElement.removeAttribute("data-festival");
+            }
+          }
+          var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        } catch (err) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
       })();
     </script>
 
@@ -291,7 +354,6 @@
       })();
     </script>
     <!-- End Google Tag Manager -->
-      <link rel=stylesheet href=/css/festival-theme.css />
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
@@ -364,6 +426,7 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
+              style="display: none"
             >
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
@@ -383,7 +446,6 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
-              style="display: none"
             >
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
@@ -628,106 +690,142 @@
             </svg>
             <span>OCR PDF</span>
           </div>
-          <div class="hero__badge">
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-            >
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-            </svg>
-            100% Private · Zero Server Uploads · On-Device AI
-          </div>
           <h1 class="hero__title">
             OCR <span class="accent">PDF Online</span>
           </h1>
+          <ul class="hero-trust" aria-label="OCR PDF highlights">
+            <li class="hero-trust-item">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                <polyline points="14 2 14 8 20 8" />
+                <circle cx="11.5" cy="14.5" r="2.5" />
+                <path d="M13.25 16.25 15 18" />
+              </svg>
+              <span>Searchable Sandwich PDF</span>
+            </li>
+            <li class="hero-trust-item">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 8l6 6" />
+                <path d="m4 14 6-6 2-3" />
+                <path d="M2 5h12" />
+                <path d="M7 2h1" />
+                <path d="m22 22-5-10-5 10" />
+                <path d="M14 18h6" />
+              </svg>
+              <span>15+ Languages Supported</span>
+            </li>
+            <li class="hero-trust-item">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+                <rect x="9" y="9" width="6" height="6" />
+              </svg>
+              <span>Low-RAM Streaming Engine</span>
+            </li>
+            <li class="hero-trust-item">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+              <span>Searchable PDF &amp; TXT</span>
+            </li>
+            <li class="hero-trust-item">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>Smart Anti-Duplication</span>
+            </li>
+            <li class="hero-trust-item">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span>Adaptive Scan Binarization</span>
+            </li>
+            <li class="hero-trust-item">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+              <span>Free Forever</span>
+            </li>
+          </ul>
           <p class="hero__sub">
             Convert scanned documents, receipts, invoices, and photos into
             searchable, selectable PDF files and editable text. Fast WebAssembly
             neural OCR with careful memory cleanup and 100% data privacy.
           </p>
-          <div class="hero__badges">
-            <span class="pill">
-              <svg
-                width="11"
-                height="11"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Searchable Sandwich PDF
-            </span>
-            <span class="pill">
-              <svg
-                width="11"
-                height="11"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              15+ Languages Supported
-            </span>
-            <span class="pill">
-              <svg
-                width="11"
-                height="11"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Low-RAM Streaming Engine
-            </span>
-            <span class="pill">
-              <svg
-                width="11"
-                height="11"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Searchable PDF &amp; TXT
-            </span>
-            <span class="pill">
-              <svg
-                width="11"
-                height="11"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Smart Anti-Duplication
-            </span>
-            <span class="pill">
-              <svg
-                width="11"
-                height="11"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Adaptive Scan Binarization
-            </span>
-            <span class="pill">
-              <svg
-                width="11"
-                height="11"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Free Forever
-            </span>
-          </div>
         </div>
       </div>
     </section>
@@ -2661,6 +2759,6 @@
     <script src="/js/ocr-pdf/ui.js?v=2.1"></script>
     <script src="/js/ocr-pdf/main.js?v=2.1"></script>
     <script src="/js/ocr-pdf.js?v=2.1"></script>
-      <script src=/js/festival-theme.js defer></script>
+    <script src="/js/festival-theme.js" defer></script>
   </body>
 </html>

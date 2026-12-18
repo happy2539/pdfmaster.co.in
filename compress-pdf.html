@@ -15,7 +15,16 @@
     <link rel="canonical" href="https://pdfmaster.co.in/compress-pdf" />
     <meta name="robots" content="index, follow" />
     <meta name="author" content="PDFMaster" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
     <link rel="manifest" href="/manifest.json" />
 
     <!-- Open Graph -->
@@ -60,10 +69,36 @@
     <!-- Performance -->
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
-    <!-- Fonts -->
-    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <!-- Fonts – async (non-render-blocking) -->
+    <link
+      rel="preload"
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/fonts.css"
+      as="style"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
+    />
+    <noscript>
+      <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    </noscript>
 
     <!-- Stylesheet -->
+    <link rel="stylesheet" href="/css/brand-colors.css" />
     <link rel="stylesheet" href="/css/compress-pdf.css?v=5" />
     <link rel="stylesheet" href="/css/related-tools.css" />
 
@@ -75,17 +110,41 @@
     <meta name="google-adsense-account" content="ca-pub-9223989888558332" />
 
 
-  <!-- Instant Theme Loader Script -->
+    <!-- Synchronous zero-CLS theme & festival loader -->
     <script>
-    (function () {
-      try {
-        var theme = localStorage.getItem("pdfmaster-theme") || "light";
-        document.documentElement.setAttribute("data-theme", theme);
-      } catch (e) {
-        document.documentElement.setAttribute("data-theme", "light");
-      }
-    })();
-  </script>
+      (function () {
+        try {
+          var t = localStorage.getItem("pdfmaster_festival_theme");
+          if (t) {
+            var p = JSON.parse(t);
+            var now = Date.now();
+            var schedActive = p && p.active && p.theme && p.theme !== "none";
+            if (schedActive && p.startDate) {
+              var s = new Date(p.startDate).getTime();
+              if (!isNaN(s) && s > now) schedActive = false;
+            }
+            if (schedActive && p.endDate) {
+              var e = new Date(p.endDate).getTime();
+              if (!isNaN(e) && e < now) schedActive = false;
+            }
+            if (schedActive) {
+              document.documentElement.setAttribute("data-festival", p.theme);
+              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
+                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                return;
+              }
+            } else {
+              document.documentElement.removeAttribute("data-festival");
+            }
+          }
+          var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -282,7 +341,7 @@
     </script>
     <!-- End Google Tag Manager -->
     <link rel="stylesheet" href="/css/categorized-footer.css" />
-      <link rel=stylesheet href=/css/festival-theme.css />
+    <link rel="stylesheet" href="/css/festival-theme.css" />
 
   </head>
   <body>
@@ -355,6 +414,7 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
+              style="display: none"
             >
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
@@ -374,7 +434,6 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
-              style="display: none"
             >
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
@@ -565,95 +624,118 @@
               </svg>
               <span>Compress PDF</span>
             </div>
-            <div class="hero__badge">
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-              >
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              </svg>
-              100% Private · Zero Server Uploads
-            </div>
             <h1 class="hero__title">
               Compress <span class="accent">PDF Files</span><br />Online for Free
             </h1>
+            <ul class="hero-trust" aria-label="Compress PDF highlights">
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                <span>No file size limit</span>
+              </li>
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+                <span>Fast Parallel Pipeline</span>
+              </li>
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M12 3v18" />
+                </svg>
+                <span>Live Quality Comparison</span>
+              </li>
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span>Lossless Vector Mode</span>
+              </li>
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M12 7v5l4 2" />
+                </svg>
+                <span>IndexedDB Session Recovery</span>
+              </li>
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span>Free Forever</span>
+              </li>
+            </ul>
             <p class="hero__sub">
               Shrink heavy PDF documents up to 90% without compromising on crisp
               text and image clarity. Choose from instant presets, target specific
               file size limits (100KB–200KB), and verify quality in real time.
             </p>
-            <div class="hero__badges">
-              <span class="pill">
-                <svg
-                  width="11"
-                  height="11"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                No file size limit
-              </span>
-              <span class="pill">
-                <svg
-                  width="11"
-                  height="11"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Fast Parallel Pipeline
-              </span>
-              <span class="pill">
-                <svg
-                  width="11"
-                  height="11"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Live Quality Comparison
-              </span>
-              <span class="pill">
-                <svg
-                  width="11"
-                  height="11"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Lossless Vector Mode
-              </span>
-              <span class="pill">
-                <svg
-                  width="11"
-                  height="11"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                IndexedDB Session Recovery
-              </span>
-              <span class="pill">
-                <svg
-                  width="11"
-                  height="11"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Free Forever
-              </span>
-            </div>
           </div>
         </div>
       </section>
@@ -1536,7 +1618,7 @@
                 <span
                   class="results-stat-val"
                   id="compressedSizeStat"
-                  style="color: var(--compress-blue)"
+                  style="color: var(--accent)"
                   >0 KB</span
                 >
               </div>
@@ -2818,6 +2900,6 @@
     <script src="/js/compress-pdf/pipeline.js"></script>
     <script src="/js/compress-pdf/main.js"></script>
     <script src="/js/compress-pdf.js"></script>
-      <script src=/js/festival-theme.js defer></script>
+    <script src="/js/festival-theme.js" defer></script>
   </body>
 </html>

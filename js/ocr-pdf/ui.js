@@ -16,31 +16,65 @@
   /* ==========================================================================
      INIT & THEME SETUP
      ========================================================================== */
-  function initTheme() {
-    const savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    updateThemeIcon(savedTheme);
-
-    if (DOM.themeToggle) {
-      DOM.themeToggle.addEventListener("click", () => {
-        const currentTheme =
-          document.documentElement.getAttribute("data-theme") || "light";
-        const newTheme = currentTheme === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", newTheme);
-        localStorage.setItem("pdfmaster-theme", newTheme);
-        updateThemeIcon(newTheme);
-      });
+  function updateThemeIcon(theme) {
+    const sunIcon = DOM.sunIcon || document.getElementById("sunIcon");
+    const moonIcon = DOM.moonIcon || document.getElementById("moonIcon");
+    if (!sunIcon || !moonIcon) return;
+    if (theme === "dark") {
+      sunIcon.style.display = "block";
+      moonIcon.style.display = "none";
+    } else {
+      sunIcon.style.display = "none";
+      moonIcon.style.display = "block";
     }
   }
 
-  function updateThemeIcon(theme) {
-    if (!DOM.sunIcon || !DOM.moonIcon) return;
-    if (theme === "dark") {
-      DOM.sunIcon.style.display = "block";
-      DOM.moonIcon.style.display = "none";
-    } else {
-      DOM.sunIcon.style.display = "none";
-      DOM.moonIcon.style.display = "block";
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("pdfmaster-theme", theme);
+    } catch (_) {}
+    updateThemeIcon(theme);
+  }
+
+  window.PDFMasterApplyTheme = applyTheme;
+
+  function initTheme() {
+    let initialTheme = "light";
+    try {
+      const festRaw = localStorage.getItem("pdfmaster_festival_theme");
+      const fest = festRaw ? JSON.parse(festRaw) : null;
+      const userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+      const now = Date.now();
+      let festActive = Boolean(fest && fest.active && fest.theme && fest.theme !== "none");
+      if (festActive && fest.startDate && new Date(fest.startDate).getTime() > now) festActive = false;
+      if (festActive && fest.endDate && new Date(fest.endDate).getTime() < now) festActive = false;
+
+      if (!festActive) {
+        document.documentElement.removeAttribute("data-festival");
+      }
+
+      if (!userToggled && festActive && (fest.initialThemeMode === "dark" || fest.initialThemeMode === "light")) {
+        initialTheme = fest.initialThemeMode;
+      } else {
+        initialTheme = localStorage.getItem("pdfmaster-theme") || "light";
+      }
+    } catch (_) {
+      initialTheme = localStorage.getItem("pdfmaster-theme") || "light";
+    }
+
+    applyTheme(initialTheme);
+
+    if (DOM.themeToggle) {
+      DOM.themeToggle.addEventListener("click", () => {
+        try {
+          sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+        } catch (_) {}
+        const currentTheme =
+          document.documentElement.getAttribute("data-theme") || "light";
+        const newTheme = currentTheme === "dark" ? "light" : "dark";
+        applyTheme(newTheme);
+      });
     }
   }
 

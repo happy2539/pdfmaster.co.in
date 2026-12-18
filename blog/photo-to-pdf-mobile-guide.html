@@ -20,7 +20,16 @@
       content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
     />
     <meta name="author" content="PDFMaster Team" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
     <link
       rel="canonical"
       href="https://pdfmaster.co.in/blog/photo-to-pdf-mobile-guide"
@@ -112,18 +121,23 @@
     />
     <link
       rel="preload"
-      href="/assets/fonts/fonts.css"
-      as="style"
-      onload="
-        this.onload = null;
-        this.rel = 'stylesheet';
-      "
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
-    <noscript>
-      <link href="/assets/fonts/fonts.css" rel="stylesheet" />
-    </noscript>
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/brand-colors.css" />
     <link rel="stylesheet" href="/blog/css/photo-to-pdf-mobile-guide.css" />
     <link rel="stylesheet" href="/css/categorized-footer.css" />
+    <link rel="stylesheet" href="/css/festival-theme.css" />
 
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -132,11 +146,38 @@
     <meta name="google-adsense-account" content="ca-pub-9223989888558332" />
 
     <script>
-      // Immediate theme initialization to prevent FOUC
+      // Immediate theme & festival initialization to prevent FOUC
       (function () {
-        const THEME_KEY = "pdfmaster-theme";
-        const savedTheme = localStorage.getItem(THEME_KEY) || "light";
-        document.documentElement.setAttribute("data-theme", savedTheme);
+        try {
+          var t = localStorage.getItem("pdfmaster_festival_theme");
+          if (t) {
+            var p = JSON.parse(t);
+            var now = Date.now();
+            var schedActive = p && p.active && p.theme && p.theme !== "none";
+            if (schedActive && p.startDate) {
+              var s = new Date(p.startDate).getTime();
+              if (!isNaN(s) && s > now) schedActive = false;
+            }
+            if (schedActive && p.endDate) {
+              var e = new Date(p.endDate).getTime();
+              if (!isNaN(e) && e < now) schedActive = false;
+            }
+            if (schedActive) {
+              document.documentElement.setAttribute("data-festival", p.theme);
+              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
+                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                return;
+              }
+            } else {
+              document.documentElement.removeAttribute("data-festival");
+            }
+          }
+          var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
       })();
     </script>
 
@@ -521,6 +562,7 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
+              style="display: none"
             >
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
@@ -540,7 +582,6 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
-              style="display: none"
             >
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
@@ -811,7 +852,7 @@
         itemtype="https://schema.org/Article"
       >
         <!-- Article Header -->
-        <header class="article-header reveal">
+        <section class="article-header reveal" aria-label="Article Header">
           <div
             class="breadcrumb"
             style="justify-content: flex-start; margin-bottom: 14px"
@@ -840,14 +881,30 @@
             </svg>
             <span>Photo to PDF Mobile Guide</span>
           </div>
-          <div class="article-badge">
-            Mobile Guide · iOS &amp; Android Tutorial
-          </div>
           <h1 class="article-title" itemprop="headline">
             <span class="highlight">Photo to PDF Mobile Guide:</span><br />
             How to Convert Photos to PDF on iPhone &amp; Android Without
             Installing Apps
           </h1>
+
+          <ul class="hero-trust" aria-label="Guide Highlights">
+            <li class="hero-trust-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              iOS &amp; Android Guide
+            </li>
+            <li class="hero-trust-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              8 Devices Benchmarked
+            </li>
+            <li class="hero-trust-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              100% On-Device
+            </li>
+          </ul>
+
+          <p class="hero-subtitle">
+            Convert camera photos to PDF directly on Android and iPhone browsers without installing apps — tested across 8 real mobile devices with zero file uploads.
+          </p>
           <div class="article-meta">
             <span class="article-meta-item">
               <svg
@@ -908,7 +965,7 @@
               Mobile PDF Tools
             </span>
           </div>
-        </header>
+        </section>
 
         <!-- Table of Contents -->
         <nav
@@ -2111,5 +2168,6 @@
       ↑
     </button>
     <script src="/blog/js/photo-to-pdf-mobile-guide.js" defer></script>
+    <script src="/js/festival-theme.js" defer></script>
   </body>
 </html>

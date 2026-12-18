@@ -219,7 +219,7 @@ function setupCropInterface() {
     ctx.fillRect(cx + cw, cy, 20 + img.naturalWidth * scale - (cx + cw), ch);
 
     // Draw crop rect border
-    ctx.strokeStyle = "#e8372a";
+    ctx.strokeStyle = "#b91c1c";
     ctx.lineWidth = 2;
     ctx.setLineDash([6, 4]);
     ctx.strokeRect(cx, cy, cw, ch);
@@ -227,7 +227,7 @@ function setupCropInterface() {
 
     // Draw corner handles
     ctx.fillStyle = "#fff";
-    ctx.strokeStyle = "#e8372a";
+    ctx.strokeStyle = "#b91c1c";
     ctx.lineWidth = 2.5;
     var r = 9;
     var corners = [

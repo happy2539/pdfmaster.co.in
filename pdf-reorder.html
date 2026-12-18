@@ -18,10 +18,20 @@
       name="robots"
       content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
     />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
+
     <meta name="author" content="PDFMaster" />
     <link rel="canonical" href="https://pdfmaster.co.in/pdf-reorder" />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#e8372a" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -78,21 +88,68 @@
     <!-- Performance -->
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
-    <!-- Fonts (Self-Hosted) -->
-    <link rel="preload" as="style" href="/assets/fonts/fonts.css" />
-    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <!-- Fonts – async (non-render-blocking) -->
+    <link
+      rel="preload"
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/fonts.css"
+      as="style"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
+    />
+    <noscript>
+      <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    </noscript>
 
-    <!-- Instant Theme Loader Script -->
+
+    <!-- Instant Zero-CLS Festival & Theme Loader -->
     <script>
-    (function () {
-      try {
-        var theme = localStorage.getItem("pdfmaster-theme") || "light";
-        document.documentElement.setAttribute("data-theme", theme);
-      } catch (e) {
-        document.documentElement.setAttribute("data-theme", "light");
-      }
-    })();
-  </script>
+      (function () {
+        try {
+          var festActive = false;
+          var t = localStorage.getItem("pdfmaster_festival_theme");
+          var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+          if (t) {
+            var p = JSON.parse(t);
+            if (p && p.active && p.theme && p.theme !== "none") {
+              var now = Date.now();
+              var s = p.startDate ? new Date(p.startDate).getTime() : 0;
+              var e = p.endDate ? new Date(p.endDate).getTime() : Infinity;
+              if ((isNaN(s) || now >= s) && (isNaN(e) || now <= e)) {
+                festActive = true;
+                document.documentElement.setAttribute("data-festival", p.theme);
+                if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
+                  document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                  return;
+                }
+              }
+            }
+          }
+          if (!festActive) {
+            document.documentElement.removeAttribute("data-festival");
+          }
+          var theme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
 
     <!-- JSON-LD Schemas -->
     <script type="application/ld+json">
@@ -299,7 +356,9 @@
       }
     </script>
 
+    <link rel="stylesheet" href="/css/brand-colors.css" />
     <link rel="stylesheet" href="/css/pdf-reorder.css?v=1.0.5" />
+
     <link rel="stylesheet" href="/css/related-tools.css" />
 
     <meta name="mobile-web-app-capable" content="yes" />
@@ -409,6 +468,7 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
+              style="display: none"
             >
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
@@ -428,7 +488,6 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
-              style="display: none"
             >
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
@@ -651,68 +710,99 @@
           </svg>
           <span>Reorder PDF Pages</span>
         </div>
-        <div class="hero-badge">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-          </svg>
-          100% Free &amp; Private — No Uploads
-        </div>
-        <h1>Reorder <span class="accent">PDF Pages</span> Online</h1>
+        <h1>Reorder <span class="accent">PDF Pages</span><br />Online</h1>
+        <ul class="hero-trust" aria-label="Reorder PDF highlights">
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>On-Device Processing</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+            <span>No File Size Limit</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            <span>Instant Processing</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+            <span>Free Forever</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l4 2" />
+            </svg>
+            <span>Session Recovery (IndexedDB)</span>
+          </li>
+        </ul>
         <p class="hero-desc">
           Drag and drop to rearrange PDF pages in any order. Preview thumbnails,
           delete unwanted pages, and download instantly — all processed locally
           in your browser.
         </p>
-        <div class="hero-tags">
-          <span class="hero-tag">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-              />
-            </svg>
-            On-Device Processing
-          </span>
-          <span class="hero-tag">
-            <svg class="blue" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"
-              />
-            </svg>
-            No File Size Limit
-          </span>
-          <span class="hero-tag">
-            <svg class="orange" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            Instant Processing
-          </span>
-          <span class="hero-tag">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-              />
-            </svg>
-            Free Forever
-          </span>
-          <span class="hero-tag">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
-              ></path>
-              <path d="M3 3v5h5"></path>
-              <path d="M12 7v5l4 2"></path>
-            </svg>
-            Session Recovery (IndexedDB)
-          </span>
-        </div>
       </div>
     </header>
 

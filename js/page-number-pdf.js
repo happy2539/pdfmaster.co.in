@@ -186,18 +186,47 @@
   // =============================================
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem(THEME_KEY, theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch (_) {}
     if (sunIcon && moonIcon) {
-      sunIcon.style.display = theme === "dark" ? "none" : "block";
-      moonIcon.style.display = theme === "dark" ? "block" : "none";
+      sunIcon.style.display = theme === "dark" ? "block" : "none";
+      moonIcon.style.display = theme === "dark" ? "none" : "block";
     }
   }
 
-  const savedTheme = localStorage.getItem(THEME_KEY) || "light";
-  applyTheme(savedTheme);
+  window.PDFMasterApplyTheme = applyTheme;
+
+  let initialTheme = "light";
+  try {
+    const festRaw = localStorage.getItem("pdfmaster_festival_theme");
+    const fest = festRaw ? JSON.parse(festRaw) : null;
+    const userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+    const now = Date.now();
+    let festActive = Boolean(fest && fest.active && fest.theme && fest.theme !== "none");
+    if (festActive && fest.startDate && new Date(fest.startDate).getTime() > now) festActive = false;
+    if (festActive && fest.endDate && new Date(fest.endDate).getTime() < now) festActive = false;
+
+    if (!festActive) {
+      document.documentElement.removeAttribute("data-festival");
+    }
+
+    if (!userToggled && festActive && (fest.initialThemeMode === "dark" || fest.initialThemeMode === "light")) {
+      initialTheme = fest.initialThemeMode;
+    } else {
+      initialTheme = localStorage.getItem(THEME_KEY) || "light";
+    }
+  } catch (_) {
+    initialTheme = localStorage.getItem(THEME_KEY) || "light";
+  }
+
+  applyTheme(initialTheme);
 
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
+      try {
+        sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+      } catch (_) {}
       const cur =
         document.documentElement.getAttribute("data-theme") || "light";
       applyTheme(cur === "dark" ? "light" : "dark");
@@ -272,11 +301,11 @@
     if (type === "success") {
       iconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
     } else if (type === "error") {
-      iconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8372a" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+      iconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
     } else if (type === "warning") {
       iconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
     } else {
-      iconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8372a" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+      iconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
     }
 
     if (toastIcon) toastIcon.innerHTML = iconSvg;

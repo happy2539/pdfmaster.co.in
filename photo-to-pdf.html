@@ -21,7 +21,17 @@
       content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
     />
     <meta name="author" content="PDFMaster" />
-    <meta name="theme-color" content="#e63946" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
+
 
     <link rel="canonical" href="https://pdfmaster.co.in/photo-to-pdf" />
     <link rel="manifest" href="/manifest.json" />
@@ -81,9 +91,34 @@
     <!-- Performance -->
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
-    <!-- Fonts -->
-    <link rel="preload" as="style" href="/assets/fonts/fonts.css" />
-    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <!-- Fonts – async (non-render-blocking) -->
+    <link
+      rel="preload"
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/fonts.css"
+      as="style"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
+    />
+    <noscript>
+      <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    </noscript>
+
 
     <!-- Synchronous zero-CLS theme & festival loader -->
     <script>
@@ -122,7 +157,9 @@
     </script>
 
     <!-- CSS -->
-    <link rel="stylesheet" href="/css/photo-to-pdf.css?v=1.1" />
+    <link rel="stylesheet" href="/css/brand-colors.css" />
+    <link rel="stylesheet" href="/css/photo-to-pdf.css" />
+
     <link rel="stylesheet" href="/css/festival-theme.css" />
     <link rel="stylesheet" href="/css/related-tools.css" />
 
@@ -451,6 +488,7 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
+              style="display: none"
             >
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
@@ -470,7 +508,6 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
               stroke-width="2"
-              style="display: none"
             >
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
@@ -719,10 +756,77 @@
             </svg>
             <span>Photo to PDF</span>
           </div>
-          <div class="hero-pill">
-            <span class="pill-dot"></span>100% Free · On-Device · IndexedDB Session Recovery · No Uploads
-          </div>
           <h1>Convert <em>Photo to PDF</em><br />Instantly &amp; Privately</h1>
+          <ul class="hero-trust" aria-label="Photo to PDF highlights">
+            <li class="hero-trust-item">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>100% Free</span>
+            </li>
+            <li class="hero-trust-item">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span>On-Device</span>
+            </li>
+            <li class="hero-trust-item">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M12 7v5l4 2" />
+              </svg>
+              <span>IndexedDB Session Recovery</span>
+            </li>
+            <li class="hero-trust-item">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>No Uploads</span>
+            </li>
+          </ul>
           <p>
             Supports JPG, PNG, WEBP, BMP, GIF, TIFF, SVG &amp; AVIF. All
             processing happens in your browser — your files never leave your

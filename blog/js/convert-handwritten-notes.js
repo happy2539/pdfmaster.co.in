@@ -5,10 +5,13 @@ const sunIcon = document.getElementById("sunIcon");
 const moonIcon = document.getElementById("moonIcon");
 
 function applyTheme(theme) {
-  html.setAttribute("data-theme", theme);
-  localStorage.setItem(THEME_KEY, theme);
+  const next = theme === "dark" ? "dark" : "light";
+  html.setAttribute("data-theme", next);
+  try {
+    localStorage.setItem(THEME_KEY, next);
+  } catch (e) {}
   if (sunIcon && moonIcon) {
-    if (theme === "dark") {
+    if (next === "dark") {
       sunIcon.style.display = "block";
       moonIcon.style.display = "none";
     } else {
@@ -17,8 +20,18 @@ function applyTheme(theme) {
     }
   }
 }
+window.PDFMasterApplyTheme = applyTheme;
 
-const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+const savedTheme =
+  html.getAttribute("data-theme") ||
+  (() => {
+    try {
+      return localStorage.getItem(THEME_KEY);
+    } catch (e) {
+      return null;
+    }
+  })() ||
+  "light";
 applyTheme(savedTheme);
 
 const themeToggle = document.getElementById("themeToggle");
@@ -26,6 +39,9 @@ if (themeToggle) {
   themeToggle.addEventListener("click", () => {
     const current = html.getAttribute("data-theme");
     const next = current === "dark" ? "light" : "dark";
+    try {
+      sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+    } catch (e) {}
     applyTheme(next);
   });
 }

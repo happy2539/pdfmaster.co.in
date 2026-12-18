@@ -28,13 +28,13 @@ var imageElCache = {};
 var idCounter = 0;
 /* ============ PERSISTENT TOOL PREFERENCES ============ */
 var DEFAULT_TOOL_SETTINGS = {
-  pen: { width: 3, color: "#e8372a" },
+  pen: { width: 3, color: "#b91c1c" },
   highlighter: { width: 14, color: "#f6c344" },
-  shapes: { width: 3, color: "#e8372a" },
-  rect: { width: 3, color: "#e8372a" },
-  ellipse: { width: 3, color: "#e8372a" },
-  line: { width: 3, color: "#e8372a" },
-  arrow: { width: 3, color: "#e8372a" },
+  shapes: { width: 3, color: "#b91c1c" },
+  rect: { width: 3, color: "#b91c1c" },
+  ellipse: { width: 3, color: "#b91c1c" },
+  line: { width: 3, color: "#b91c1c" },
+  arrow: { width: 3, color: "#b91c1c" },
   text: {
     fontSize: 18,
     color: "#16181d",
@@ -258,7 +258,7 @@ var selectedAnnotation = null;
 var currentTool = "select",
   lastActiveDrawingTool = null,
   currentColor =
-    (toolPreferences.pen && toolPreferences.pen.color) || "#e8372a",
+    (toolPreferences.pen && toolPreferences.pen.color) || "#b91c1c",
   currentStrokeWidth =
     (toolPreferences.pen && toolPreferences.pen.width) || 3,
   currentFontSize =
@@ -308,7 +308,7 @@ var cropState = {
 };
 
 var PALETTE = [
-  "#e8372a",
+  "#b91c1c",
   "#ea580c",
   "#f59e0b",
   "#16a34a",

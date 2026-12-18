@@ -5,16 +5,31 @@ const html = document.documentElement;
 const themeBtn = document.getElementById("themeBtn");
 const STORAGE_KEY = "pdfmaster-theme";
 
-// Restore saved preference or default to light
+function applyTheme(theme) {
+  const next = theme === "dark" ? "dark" : "light";
+  html.setAttribute("data-theme", next);
+  try {
+    localStorage.setItem(STORAGE_KEY, next);
+  } catch (_) {}
+}
+
+window.PDFMasterApplyTheme = applyTheme;
+
+// Initialize from head-resolved theme without clobbering festival state
 (function () {
-  const saved = localStorage.getItem(STORAGE_KEY) || "light";
-  html.setAttribute("data-theme", saved);
+  const initial =
+    html.getAttribute("data-theme") ||
+    localStorage.getItem(STORAGE_KEY) ||
+    "light";
+  applyTheme(initial);
 })();
 
 function toggleTheme() {
   const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
-  html.setAttribute("data-theme", next);
-  localStorage.setItem(STORAGE_KEY, next);
+  try {
+    sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+  } catch (_) {}
+  applyTheme(next);
 }
 
 themeBtn.addEventListener("click", toggleTheme);

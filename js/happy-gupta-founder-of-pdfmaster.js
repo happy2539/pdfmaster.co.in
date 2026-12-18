@@ -3,15 +3,39 @@
 
   // Theme toggle
   var themeBtn = document.getElementById("theme-toggle");
-  themeBtn.addEventListener("click", function () {
-    var root = document.documentElement;
-    var current = root.getAttribute("data-theme");
-    var next = current === "dark" ? "light" : "dark";
+  var root = document.documentElement;
+
+  function applyTheme(theme) {
+    var next = theme === "dark" ? "dark" : "light";
     root.setAttribute("data-theme", next);
     try {
       localStorage.setItem("pdfmaster-theme", next);
     } catch (e) {}
-  });
+  }
+
+  window.PDFMasterApplyTheme = applyTheme;
+
+  applyTheme(
+    root.getAttribute("data-theme") ||
+      (function () {
+        try {
+          return localStorage.getItem("pdfmaster-theme") || "light";
+        } catch (e) {
+          return "light";
+        }
+      })()
+  );
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var current = root.getAttribute("data-theme");
+      var next = current === "dark" ? "light" : "dark";
+      try {
+        sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+      } catch (e) {}
+      applyTheme(next);
+    });
+  }
 
   // Mobile hamburger
   var hamburger = document.getElementById("hamburger-btn");

@@ -112,7 +112,19 @@ if (optionsToggleBtn && optionsSection) {
    MINI TOGGLES
 ═══════════════════════════════════════════════════ */
 document.querySelectorAll(".mini-toggle").forEach((btn) => {
-  btn.addEventListener("click", () => btn.classList.toggle("on"));
+  btn.setAttribute("aria-pressed", btn.classList.contains("on") ? "true" : "false");
+  btn.addEventListener("click", () => {
+    btn.classList.toggle("on");
+    btn.setAttribute("aria-pressed", btn.classList.contains("on") ? "true" : "false");
+  });
+});
+
+document.querySelectorAll(".toggle-row").forEach((row) => {
+  row.addEventListener("click", (e) => {
+    if (e.target.closest(".mini-toggle, a, input, select, button")) return;
+    const btn = row.querySelector(".mini-toggle");
+    if (btn) btn.click();
+  });
 });
 
 
@@ -189,6 +201,7 @@ class PDFCompiler {
     this.files = [];
     this.sortable = null;
     this.dbPromise = null;
+    this.qpdfPromise = null;
     this.saveTimer = null;
     this.isConversionComplete = false;
     this.lastMergedBlob = null;
@@ -245,7 +258,7 @@ class PDFCompiler {
     }
 
     /* Option inputs change auto-save */
-    ["pdfName", "metaTitle", "metaAuthor", "metaSubject", "compressionLevel"].forEach((id) => {
+    ["pdfName", "metaTitle", "metaAuthor", "metaSubject"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("input", () => {
         this.invalidateMergedPdf();
@@ -253,13 +266,15 @@ class PDFCompiler {
       });
     });
 
-    const toggleBlank = document.getElementById("toggleBlankPage");
-    if (toggleBlank) {
-      toggleBlank.addEventListener("click", () => {
-        this.invalidateMergedPdf();
-        this.scheduleDBSave();
-      });
-    }
+    ["toggleBlankPage", "togglePageNumbers", "toggleBookmarks"].forEach((id) => {
+      const toggleEl = document.getElementById(id);
+      if (toggleEl) {
+        toggleEl.addEventListener("click", () => {
+          this.invalidateMergedPdf();
+          this.scheduleDBSave();
+        });
+      }
+    });
 
     // Global download button click listener: when user clicks any download button, delete recovery session
     document.addEventListener("click", (e) => {
@@ -290,6 +305,22 @@ class PDFCompiler {
       this.handleFiles(e.dataTransfer.files);
     });
 
+    // Also accept OS file drops on the workspace card when #uploadArea is hidden
+    const toolCard = document.querySelector(".tool-card");
+    if (toolCard) {
+      toolCard.addEventListener("dragover", (e) => {
+        if (this.files.length > 0 && e.dataTransfer?.types?.includes("Files")) {
+          e.preventDefault();
+        }
+      });
+      toolCard.addEventListener("drop", (e) => {
+        if (this.files.length > 0 && e.dataTransfer?.files?.length) {
+          e.preventDefault();
+          this.handleFiles(e.dataTransfer.files);
+        }
+      });
+    }
+
     /* Event Delegation for File Actions */
     const fileListContainer = document.getElementById("fileListContainer");
     if (fileListContainer) {
@@ -319,6 +350,244 @@ class PDFCompiler {
     this.updateButtons();
   }
 
+  /** Check head and tail of raw PDF bytes for an encryption dictionary. */
+  isPdfEncryptedBytes(bytes) {
+    try {
+      const dec = new TextDecoder("latin1");
+      const head = dec.decode(bytes.subarray(0, Math.min(bytes.length, 16384)));
+      const tail = dec.decode(
+        bytes.subarray(Math.max(0, bytes.length - 16384)),
+      );
+      return /\/Encrypt\b/.test(head) || /\/Encrypt\b/.test(tail);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /** Lazy-load and instantiate QPDF WebAssembly once per session. */
+  async getQPDF() {
+    if (!this.qpdfPromise) {
+      this.qpdfPromise = (async () => {
+        if (
+          typeof window.createQPDFModule !== "function" &&
+          typeof window.Module !== "function"
+        ) {
+          await new Promise((resolve, reject) => {
+            const existing = document.querySelector(
+              'script[data-qpdf-vendor="true"], script[src*="qpdf.js"]',
+            );
+            if (existing) {
+              if (
+                typeof window.createQPDFModule === "function" ||
+                typeof window.Module === "function"
+              ) {
+                resolve();
+                return;
+              }
+              existing.addEventListener("load", resolve, { once: true });
+              existing.addEventListener(
+                "error",
+                () => reject(new Error("Failed to load QPDF engine.")),
+                { once: true },
+              );
+              return;
+            }
+            const s = document.createElement("script");
+            s.src = "/assets/vendor/qpdf.js";
+            s.async = true;
+            s.dataset.qpdfVendor = "true";
+            s.onload = () => resolve();
+            s.onerror = () => reject(new Error("Failed to load QPDF engine."));
+            document.head.appendChild(s);
+          });
+        }
+
+        const createModule = window.createQPDFModule || window.Module;
+        if (typeof createModule !== "function") {
+          throw new Error("QPDF WASM factory unavailable.");
+        }
+
+        return await createModule({
+          locateFile: (p) =>
+            p.endsWith(".wasm") ? "/assets/vendor/qpdf.wasm" : p,
+          noInitialRun: true,
+          print: () => {},
+          printErr: () => {},
+        });
+      })().catch((err) => {
+        this.qpdfPromise = null;
+        throw err;
+      });
+    }
+    return await this.qpdfPromise;
+  }
+
+  /** Decrypt raw PDF bytes with QPDF WASM and verify with pdf-lib. */
+  async decryptPdfBytes(rawBytes, password = "") {
+    const qpdf = await this.getQPDF();
+    const stamp = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const inPath = `/in_${stamp}.pdf`;
+    const outPath = `/out_${stamp}.pdf`;
+
+    try {
+      qpdf.FS.writeFile(inPath, rawBytes);
+      const exitCode = qpdf.callMain([
+        "--allow-weak-crypto",
+        `--password=${password}`,
+        inPath,
+        "--decrypt",
+        outPath,
+      ]);
+
+      if (exitCode !== 0 && exitCode !== 3) {
+        return null;
+      }
+
+      const outBytes = qpdf.FS.readFile(outPath);
+      if (!outBytes || outBytes.byteLength === 0) {
+        return null;
+      }
+
+      const cleanBuf = outBytes.slice().buffer;
+      const doc = await PDFLib.PDFDocument.load(cleanBuf, {
+        ignoreEncryption: false,
+      });
+      return { buf: cleanBuf, doc };
+    } catch (_) {
+      return null;
+    } finally {
+      try {
+        qpdf.FS.unlink(inPath);
+      } catch (_) {}
+      try {
+        qpdf.FS.unlink(outPath);
+      } catch (_) {}
+    }
+  }
+
+  /** Prompt user for a password and unlock the encrypted PDF locally via QPDF. */
+  promptAndUnlockPdf(file, rawBytes, batchInfo = null) {
+    const modal = document.getElementById("passwordModal");
+    const form = document.getElementById("pdfPasswordForm");
+    const input = document.getElementById("pdfPasswordInput");
+    const eyeBtn = document.getElementById("togglePdfPasswordVis");
+    const errEl = document.getElementById("pdfPasswordError");
+    const nameEl = document.getElementById("lockedPdfName");
+    const metaEl = document.getElementById("lockedPdfMeta");
+    const skipBtn = document.getElementById("skipLockedPdfBtn");
+    const closeBtn = document.getElementById("closePasswordModalBtn");
+    const unlockBtn = document.getElementById("unlockLockedPdfBtn");
+
+    if (!modal || !form || !input) {
+      return Promise.resolve(null);
+    }
+
+    return new Promise((resolve) => {
+      if (nameEl) nameEl.textContent = file.name;
+      if (metaEl) {
+        metaEl.textContent =
+          batchInfo && batchInfo.total > 1
+            ? `${batchInfo.index} of ${batchInfo.total}`
+            : this.fmtSize(file.size);
+      }
+      input.value = "";
+      input.type = "password";
+      if (eyeBtn) eyeBtn.setAttribute("aria-label", "Show password");
+      if (errEl) {
+        errEl.hidden = true;
+        errEl.textContent = "";
+      }
+      if (unlockBtn) {
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = "Unlock & Add PDF";
+      }
+
+      let busy = false;
+      const finish = (result) => {
+        modal.classList.remove("show");
+        form.removeEventListener("submit", onSubmit);
+        skipBtn?.removeEventListener("click", onCancel);
+        closeBtn?.removeEventListener("click", onCancel);
+        eyeBtn?.removeEventListener("click", onToggleVis);
+        document.removeEventListener("keydown", onKeyDown);
+        resolve(result);
+      };
+
+      const onCancel = () => {
+        if (!busy) finish(null);
+      };
+
+      const onKeyDown = (e) => {
+        if (e.key === "Escape") onCancel();
+      };
+
+      const onToggleVis = () => {
+        const showPlain = input.type === "password";
+        input.type = showPlain ? "text" : "password";
+        if (eyeBtn) {
+          eyeBtn.setAttribute(
+            "aria-label",
+            showPlain ? "Hide password" : "Show password",
+          );
+        }
+        input.focus();
+      };
+
+      const showError = (msg) => {
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.hidden = false;
+        }
+        input.focus();
+        input.select();
+      };
+
+      const onSubmit = async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        const password = input.value;
+        if (!password) {
+          showError("Please enter the PDF password.");
+          return;
+        }
+
+        busy = true;
+        if (errEl) errEl.hidden = true;
+        if (unlockBtn) {
+          unlockBtn.disabled = true;
+          unlockBtn.textContent = "Unlocking…";
+        }
+
+        try {
+          const unlocked = await this.decryptPdfBytes(rawBytes, password);
+          if (unlocked) {
+            finish(unlocked);
+            return;
+          }
+          showError("Incorrect password. Please verify and try again.");
+        } catch (err) {
+          console.error("Unlock error:", err);
+          showError("Could not initialize the unlock engine. Please try again.");
+        } finally {
+          busy = false;
+          if (unlockBtn) {
+            unlockBtn.disabled = false;
+            unlockBtn.textContent = "Unlock & Add PDF";
+          }
+        }
+      };
+
+      form.addEventListener("submit", onSubmit);
+      skipBtn?.addEventListener("click", onCancel);
+      closeBtn?.addEventListener("click", onCancel);
+      eyeBtn?.addEventListener("click", onToggleVis);
+      document.addEventListener("keydown", onKeyDown);
+
+      modal.classList.add("show");
+      requestAnimationFrame(() => input.focus());
+    });
+  }
+
   async handleFiles(fileList) {
     const pdfs = Array.from(fileList).filter((f) => {
       if (
@@ -344,9 +613,6 @@ class PDFCompiler {
       "Loading PDF Files…",
       `Preparing ${pdfs.length} file${pdfs.length > 1 ? "s" : ""}…`,
       0,
-      useLowRam
-        ? `⚡ Low-RAM Mode (Combined: ${this.fmtSize(combinedTotalSize)} > 50MB)`
-        : `🚀 In-Memory RAM Mode (Combined: ${this.fmtSize(combinedTotalSize)})`,
     );
 
     // If transitioning existing files to Low-RAM mode because combined total now exceeds 50MB:
@@ -371,6 +637,8 @@ class PDFCompiler {
       }
     }
 
+    let addedCount = 0;
+
     for (let i = 0; i < pdfs.length; i++) {
       const file = pdfs[i];
       const currentPct = Math.round((i / pdfs.length) * 92);
@@ -384,10 +652,69 @@ class PDFCompiler {
 
       try {
         let buf = await file.arrayBuffer();
-        const doc = await PDFLib.PDFDocument.load(buf, {
-          ignoreEncryption: false,
-        });
+        let doc = null;
+        let unlockMode = null;
+
+        try {
+          doc = await PDFLib.PDFDocument.load(buf, {
+            ignoreEncryption: false,
+          });
+        } catch (loadErr) {
+          const u8 = new Uint8Array(buf);
+          const looksEncrypted =
+            /encrypt/i.test(loadErr?.message || "") ||
+            this.isPdfEncryptedBytes(u8);
+
+          if (!looksEncrypted) {
+            throw loadErr;
+          }
+
+          this.setLoadingText(
+            `Checking lock on ${this.truncate(file.name, 26)}…`,
+          );
+          const ownerUnlocked = await this.decryptPdfBytes(u8, "");
+
+          if (ownerUnlocked) {
+            buf = ownerUnlocked.buf;
+            doc = ownerUnlocked.doc;
+            unlockMode = "restrictions";
+          } else {
+            this.showLoadingModal(false);
+            const promptUnlocked = await this.promptAndUnlockPdf(file, u8, {
+              index: i + 1,
+              total: pdfs.length,
+            });
+
+            if (!promptUnlocked) {
+              showToast(`Skipped locked file "${file.name}".`, "info", 3500);
+              if (i < pdfs.length - 1) {
+                this.showLoadingModal(
+                  true,
+                  "Loading PDF Files…",
+                  "Continuing…",
+                  currentPct,
+                );
+              }
+              continue;
+            }
+
+            buf = promptUnlocked.buf;
+            doc = promptUnlocked.doc;
+            unlockMode = "password";
+
+            if (i < pdfs.length - 1) {
+              this.showLoadingModal(
+                true,
+                "Loading PDF Files…",
+                `Unlocked ${this.truncate(file.name, 26)}…`,
+                currentPct,
+              );
+            }
+          }
+        }
+
         const pageCount = doc.getPageCount();
+        const actualSize = buf.byteLength || file.size;
         const fileId =
           "pdf_" +
           Date.now().toString(36) +
@@ -399,7 +726,7 @@ class PDFCompiler {
           await this.saveSingleFileToDB({
             id: fileId,
             name: file.name,
-            size: file.size,
+            size: actualSize,
             pages: pageCount,
             isOffloaded: true,
             buf: buf,
@@ -414,7 +741,7 @@ class PDFCompiler {
           this.files.push({
             id: fileId,
             name: file.name,
-            size: file.size,
+            size: actualSize,
             pages: pageCount,
             isOffloaded: true,
             buf: null, // Zero RAM retention
@@ -426,7 +753,7 @@ class PDFCompiler {
           this.files.push({
             id: fileId,
             name: file.name,
-            size: file.size,
+            size: actualSize,
             pages: pageCount,
             isOffloaded: false,
             buf: buf, // Retained in RAM
@@ -434,19 +761,35 @@ class PDFCompiler {
             toPage: "",
           });
         }
+
+        addedCount++;
+        if (unlockMode === "password") {
+          showToast(`"${file.name}" unlocked and added!`, "success", 3500);
+        } else if (unlockMode === "restrictions") {
+          showToast(
+            `Removed restrictions from "${file.name}" and added!`,
+            "success",
+            3500,
+          );
+        }
       } catch (err) {
         console.error(err);
         showToast(
-          `Could not read "${file.name}". It may be encrypted or damaged.`,
+          `Could not read "${file.name}". It may be damaged.`,
           "error",
           5000,
         );
       }
     }
 
-    this.setLoadingProgress(100);
-    this.setLoadingText("All files loaded successfully!");
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    const loadingModalOpen = document
+      .getElementById("loadingModal")
+      ?.classList.contains("show");
+    if (addedCount > 0 && loadingModalOpen) {
+      this.setLoadingProgress(100);
+      this.setLoadingText("All files loaded successfully!");
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
 
     this.showLoadingModal(false);
     this.invalidateMergedPdf();
@@ -473,33 +816,21 @@ class PDFCompiler {
     }
   }
 
-  getEmptyStateHtml() {
-    return `
-      <div class="empty-state show" id="emptyState">
-        <div class="es-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
-            <polyline points="14 2 14 8 20 8"/>
-          </svg>
-        </div>
-        <p>No PDF files added yet.<br />Upload two or more PDFs above to combine them.</p>
-      </div>
-    `;
-  }
-
   render() {
     const container = document.getElementById("fileListContainer");
     if (!container) return;
 
+    const hasFiles = this.files.length > 0;
     const title = document.getElementById("fileCountBadge");
     if (title) {
-      title.textContent = this.files.length
+      title.textContent = hasFiles
         ? `(${this.files.length} file${this.files.length > 1 ? "s" : ""})`
         : "";
     }
 
-    if (!this.files.length) {
-      container.innerHTML = this.getEmptyStateHtml();
+    if (!hasFiles) {
+      container.innerHTML = "";
+      container.hidden = true;
       if (this.sortable) {
         try {
           this.sortable.destroy();
@@ -508,6 +839,7 @@ class PDFCompiler {
       }
       return;
     }
+    container.hidden = false;
 
     const html = this.files
       .map(
@@ -735,11 +1067,26 @@ class PDFCompiler {
   updateButtons() {
     const mergeBtn = document.getElementById("mergePdfBtn");
     const clearBtn = document.getElementById("clearAllBtn");
+    const uploadArea = document.getElementById("uploadArea");
     const actionRow = document.getElementById("actionRow") || document.querySelector(".action-row");
-    if (actionRow) {
-      actionRow.style.display = this.files.length > 0 ? "" : "none";
+    const sortBtns = document.getElementById("sortBtns") || document.querySelector(".sort-btns");
+    const optionsSection = document.getElementById("optionsSection");
+    const hasFiles = this.files.length > 0;
+
+    if (uploadArea) {
+      uploadArea.hidden = hasFiles;
     }
-    clearBtn.disabled = this.files.length === 0;
+    if (actionRow) {
+      actionRow.style.display = hasFiles ? "" : "none";
+    }
+    if (sortBtns) {
+      sortBtns.hidden = !hasFiles;
+    }
+    if (optionsSection) {
+      optionsSection.hidden = !hasFiles;
+      if (!hasFiles) optionsSection.classList.remove("open");
+    }
+    clearBtn.disabled = !hasFiles;
     mergeBtn.disabled = this.files.length < 2;
     mergeBtn.innerHTML =
       this.files.length < 2
@@ -834,19 +1181,23 @@ class PDFCompiler {
       "Merging & Compiling PDFs…",
       "Initializing merge engine…",
       0,
-      useLowRam
-        ? `⚡ Low-RAM Streaming Mode (Total: ${this.fmtSize(totalCombinedSize)})`
-        : `🚀 In-Memory Mode (Total: ${this.fmtSize(totalCombinedSize)})`,
     );
 
     try {
       const merged = await PDFLib.PDFDocument.create();
-      const addBlank = document
-        .getElementById("toggleBlankPage")
-        .classList.contains("on");
+      const addBlank = Boolean(
+        document.getElementById("toggleBlankPage")?.classList.contains("on"),
+      );
+      const addPageNumbers = Boolean(
+        document.getElementById("togglePageNumbers")?.classList.contains("on"),
+      );
+      const preserveBookmarks =
+        document.getElementById("toggleBookmarks")?.classList.contains("on") ??
+        true;
       const metaTitle = document.getElementById("metaTitle").value.trim();
       const metaAuth = document.getElementById("metaAuthor").value.trim();
       const metaSub = document.getElementById("metaSubject").value.trim();
+      const collectedOutlines = [];
 
       for (let i = 0; i < this.files.length; i++) {
         const fd = this.files[i];
@@ -868,10 +1219,44 @@ class PDFCompiler {
         for (let p = from - 1; p < to; p++) indices.push(p);
 
         const pages = await merged.copyPages(srcDoc, indices);
-        pages.forEach((p) => merged.addPage(p));
+        const srcPages = srcDoc.getPages();
+        const pageRefMap = new Map();
+        indices.forEach((srcIdx, j) => {
+          const srcPage = srcPages[srcIdx];
+          const copiedPage = pages[j];
+          merged.addPage(copiedPage);
+          if (srcPage?.ref?.tag && copiedPage?.ref) {
+            pageRefMap.set(srcPage.ref.tag, copiedPage.ref);
+          }
+        });
+
+        const namedDests = preserveBookmarks
+          ? this.extractNamedDests(srcDoc)
+          : null;
+        indices.forEach((srcIdx, j) => {
+          this.syncPageLinkAnnots(
+            srcPages[srcIdx],
+            pages[j],
+            srcDoc,
+            pageRefMap,
+            namedDests,
+            merged,
+            preserveBookmarks,
+          );
+        });
+
+        if (preserveBookmarks && pages.length > 0) {
+          const docOutlines = this.collectOutlineItems(
+            srcDoc,
+            pageRefMap,
+            namedDests,
+            merged,
+          );
+          collectedOutlines.push(...docOutlines);
+        }
 
         /* Blank separator */
-        if (addBlank && i < this.files.length - 1) {
+        if (addBlank && i < this.files.length - 1 && pages.length > 0) {
           const [w, h] = [pages[0].getWidth(), pages[0].getHeight()];
           merged.addPage([w, h]);
         }
@@ -883,6 +1268,17 @@ class PDFCompiler {
         }
       }
 
+      if (preserveBookmarks && collectedOutlines.length > 0) {
+        this.writeMergedOutlines(merged, collectedOutlines);
+      }
+
+      if (addPageNumbers) {
+        this.setLoadingProgress(90);
+        this.setLoadingText("Adding page numbers…");
+        await new Promise((r) => setTimeout(r, 20));
+        await this.stampPageNumbers(merged);
+      }
+
       /* Metadata */
       if (metaTitle) merged.setTitle(metaTitle);
       if (metaAuth) merged.setAuthor(metaAuth);
@@ -892,13 +1288,11 @@ class PDFCompiler {
       merged.setCreationDate(new Date());
 
       this.setLoadingProgress(92);
-      this.setLoadingText("Finalising output & compression…");
+      this.setLoadingText("Finalising merged PDF…");
       await new Promise((r) => setTimeout(r, 20));
 
-      const useObjectCompression =
-        document.getElementById("compressionLevel").value !== "none";
       const pdfBytes = await merged.save({
-        useObjectStreams: useObjectCompression,
+        useObjectStreams: true,
         addDefaultPage: false,
       });
 
@@ -977,23 +1371,462 @@ class PDFCompiler {
     }
   }
 
-  showLoadingModal(show, title = "Processing…", msg = "Please wait…", pct = 0, meta = null) {
+  /** Extract named destinations from /Dests and /Names/Dests into a Map. */
+  extractNamedDests(srcDoc) {
+    const destMap = new Map();
+    const { PDFName, PDFDict, PDFArray, PDFString, PDFHexString } = PDFLib;
+    const ctx = srcDoc.context;
+
+    const addEntry = (keyStr, valRaw) => {
+      if (!keyStr || !valRaw) return;
+      const val = ctx.lookup(valRaw);
+      if (val instanceof PDFArray) {
+        destMap.set(keyStr, val);
+      } else if (val instanceof PDFDict) {
+        const d = ctx.lookup(val.get(PDFName.of("D")));
+        if (d instanceof PDFArray) destMap.set(keyStr, d);
+      }
+    };
+
+    const legacyDests = ctx.lookup(srcDoc.catalog.get(PDFName.of("Dests")));
+    if (legacyDests instanceof PDFDict) {
+      for (const [k, v] of legacyDests.entries()) {
+        addEntry(k.decodeText ? k.decodeText() : String(k), v);
+      }
+    }
+
+    const walkNameTree = (nodeRaw) => {
+      const node = ctx.lookup(nodeRaw);
+      if (!(node instanceof PDFDict)) return;
+      const namesArr = ctx.lookup(node.get(PDFName.of("Names")));
+      if (namesArr instanceof PDFArray) {
+        for (let i = 0; i + 1 < namesArr.size(); i += 2) {
+          const keyObj = ctx.lookup(namesArr.get(i));
+          const keyStr =
+            keyObj instanceof PDFString || keyObj instanceof PDFHexString
+              ? keyObj.decodeText()
+              : keyObj instanceof PDFName
+                ? keyObj.decodeText()
+                : "";
+          addEntry(keyStr, namesArr.get(i + 1));
+        }
+      }
+      const kidsArr = ctx.lookup(node.get(PDFName.of("Kids")));
+      if (kidsArr instanceof PDFArray) {
+        for (let i = 0; i < kidsArr.size(); i++) {
+          walkNameTree(kidsArr.get(i));
+        }
+      }
+    };
+
+    const namesDict = ctx.lookup(srcDoc.catalog.get(PDFName.of("Names")));
+    if (namesDict instanceof PDFDict) {
+      walkNameTree(namesDict.get(PDFName.of("Dests")));
+    }
+
+    return destMap;
+  }
+
+  /** Clone scalar/array PDF primitives into target context (no indirect refs). */
+  cloneDestPrimitive(val, srcCtx, targetCtx) {
+    const resolved = srcCtx.lookup(val);
+    if (!resolved) return PDFLib.PDFNull;
+    if (resolved instanceof PDFLib.PDFArray) {
+      const arr = targetCtx.obj([]);
+      for (let i = 0; i < resolved.size(); i++) {
+        arr.push(this.cloneDestPrimitive(resolved.get(i), srcCtx, targetCtx));
+      }
+      return arr;
+    }
+    if (resolved instanceof PDFLib.PDFDict) {
+      const dict = targetCtx.obj({});
+      for (const [k, v] of resolved.entries()) {
+        if (v instanceof PDFLib.PDFRef) continue;
+        dict.set(k, this.cloneDestPrimitive(v, srcCtx, targetCtx));
+      }
+      return dict;
+    }
+    return resolved.clone ? resolved.clone(targetCtx) : resolved;
+  }
+
+  /** Remap a source /Dest or /D array to a merged PDFArray referencing the copied page. */
+  remapDestArray(destRaw, srcDoc, pageRefMap, namedDests, mergedCtx) {
+    const { PDFName, PDFArray, PDFDict, PDFRef, PDFString, PDFHexString } =
+      PDFLib;
+    const srcCtx = srcDoc.context;
+    let resolved = srcCtx.lookup(destRaw);
+
+    if (
+      resolved instanceof PDFString ||
+      resolved instanceof PDFHexString ||
+      resolved instanceof PDFName
+    ) {
+      const key = resolved.decodeText ? resolved.decodeText() : "";
+      resolved = namedDests?.get(key) || null;
+    } else if (resolved instanceof PDFDict) {
+      resolved = srcCtx.lookup(resolved.get(PDFName.of("D")));
+    }
+
+    if (!(resolved instanceof PDFArray) || resolved.size() === 0) return null;
+    const targetRef = resolved.get(0);
+    if (!(targetRef instanceof PDFRef)) return null;
+
+    const mappedPageRef = pageRefMap.get(targetRef.tag);
+    if (!mappedPageRef) return null;
+
+    const outArr = mergedCtx.obj([mappedPageRef]);
+    for (let i = 1; i < resolved.size(); i++) {
+      outArr.push(this.cloneDestPrimitive(resolved.get(i), srcCtx, mergedCtx));
+    }
+    return outArr;
+  }
+
+  /** Resolve outline/link destination or action cleanly for the merged document. */
+  extractRemappedActionOrDest(srcDict, srcDoc, pageRefMap, namedDests, mergedCtx) {
+    const { PDFName, PDFDict } = PDFLib;
+    const srcCtx = srcDoc.context;
+
+    const rawDest = srcDict.get(PDFName.of("Dest"));
+    if (rawDest) {
+      const mapped = this.remapDestArray(
+        rawDest,
+        srcDoc,
+        pageRefMap,
+        namedDests,
+        mergedCtx,
+      );
+      return mapped ? { kind: "dest", dest: mapped } : { kind: "unmapped" };
+    }
+
+    const rawAct = srcCtx.lookup(srcDict.get(PDFName.of("A")));
+    if (rawAct instanceof PDFDict) {
+      const sub = srcCtx.lookup(rawAct.get(PDFName.of("S")));
+      if (sub === PDFName.of("GoTo")) {
+        const mapped = this.remapDestArray(
+          rawAct.get(PDFName.of("D")),
+          srcDoc,
+          pageRefMap,
+          namedDests,
+          mergedCtx,
+        );
+        return mapped ? { kind: "dest", dest: mapped } : { kind: "unmapped" };
+      }
+      // Preserve external URI / GoToR / Launch actions verbatim
+      const clonedAction = this.cloneDestPrimitive(rawAct, srcCtx, mergedCtx);
+      return { kind: "action", action: clonedAction };
+    }
+
+    return { kind: "none" };
+  }
+
+  /** Preserve & remap links or strip Link annotations depending on #toggleBookmarks. */
+  syncPageLinkAnnots(
+    srcPage,
+    copiedPage,
+    srcDoc,
+    pageRefMap,
+    namedDests,
+    merged,
+    preserveBookmarks,
+  ) {
+    const { PDFName, PDFArray, PDFDict } = PDFLib;
+    const copiedCtx = merged.context;
+    const srcCtx = srcDoc.context;
+
+    const copiedAnnotsRaw = copiedPage.node.get(PDFName.of("Annots"));
+    const copiedAnnots = copiedCtx.lookup(copiedAnnotsRaw);
+    if (!(copiedAnnots instanceof PDFArray)) return;
+
+    if (!preserveBookmarks) {
+      const kept = copiedCtx.obj([]);
+      for (let i = 0; i < copiedAnnots.size(); i++) {
+        const annotRef = copiedAnnots.get(i);
+        const annot = copiedCtx.lookup(annotRef);
+        const isLink =
+          annot instanceof PDFDict &&
+          copiedCtx.lookup(annot.get(PDFName.of("Subtype"))) ===
+            PDFName.of("Link");
+        if (!isLink) kept.push(annotRef);
+      }
+      if (kept.size() === 0) {
+        copiedPage.node.delete(PDFName.of("Annots"));
+      } else {
+        copiedPage.node.set(PDFName.of("Annots"), kept);
+      }
+      return;
+    }
+
+    const srcAnnots = srcCtx.lookup(srcPage.node.get(PDFName.of("Annots")));
+    if (!(srcAnnots instanceof PDFArray)) return;
+
+    const finalAnnots = copiedCtx.obj([]);
+    const count = Math.min(copiedAnnots.size(), srcAnnots.size());
+    for (let i = 0; i < count; i++) {
+      const cRef = copiedAnnots.get(i);
+      const cDict = copiedCtx.lookup(cRef);
+      const sDict = srcCtx.lookup(srcAnnots.get(i));
+
+      if (
+        !(cDict instanceof PDFDict) ||
+        !(sDict instanceof PDFDict) ||
+        copiedCtx.lookup(cDict.get(PDFName.of("Subtype"))) !==
+          PDFName.of("Link")
+      ) {
+        finalAnnots.push(cRef);
+        continue;
+      }
+
+      const resolved = this.extractRemappedActionOrDest(
+        sDict,
+        srcDoc,
+        pageRefMap,
+        namedDests,
+        copiedCtx,
+      );
+      if (resolved.kind === "unmapped") {
+        continue;
+      }
+      if (resolved.kind === "dest") {
+        cDict.delete(PDFName.of("A"));
+        cDict.set(PDFName.of("Dest"), resolved.dest);
+      }
+      finalAnnots.push(cRef);
+    }
+
+    if (finalAnnots.size() === 0) {
+      copiedPage.node.delete(PDFName.of("Annots"));
+    } else {
+      copiedPage.node.set(PDFName.of("Annots"), finalAnnots);
+    }
+  }
+
+  /** Collect outline/bookmark hierarchy from srcDoc remapped to merged pages. */
+  collectOutlineItems(srcDoc, pageRefMap, namedDests, merged) {
+    const { PDFName, PDFDict, PDFRef, PDFNumber } = PDFLib;
+    const srcCtx = srcDoc.context;
+    const mergedCtx = merged.context;
+
+    const outlinesRoot = srcCtx.lookup(
+      srcDoc.catalog.get(PDFName.of("Outlines")),
+    );
+    if (!(outlinesRoot instanceof PDFDict)) return [];
+
+    const visited = new Set();
+    const walkSiblings = (firstRef) => {
+      const list = [];
+      let curRef = firstRef;
+      while (curRef instanceof PDFRef && !visited.has(curRef.tag)) {
+        visited.add(curRef.tag);
+        const item = srcCtx.lookup(curRef);
+        if (!(item instanceof PDFDict)) break;
+
+        const children = walkSiblings(item.get(PDFName.of("First")));
+        const destInfo = this.extractRemappedActionOrDest(
+          item,
+          srcDoc,
+          pageRefMap,
+          namedDests,
+          mergedCtx,
+        );
+
+        const titleObj = srcCtx.lookup(item.get(PDFName.of("Title")));
+        if (
+          titleObj &&
+          (destInfo.kind === "dest" ||
+            destInfo.kind === "action" ||
+            children.length > 0)
+        ) {
+          const countObj = srcCtx.lookup(item.get(PDFName.of("Count")));
+          const isCollapsed =
+            countObj instanceof PDFNumber && countObj.asNumber() < 0;
+          list.push({
+            title: titleObj.clone ? titleObj.clone(mergedCtx) : titleObj,
+            color: item.get(PDFName.of("C"))
+              ? this.cloneDestPrimitive(
+                  item.get(PDFName.of("C")),
+                  srcCtx,
+                  mergedCtx,
+                )
+              : null,
+            flags: srcCtx.lookup(item.get(PDFName.of("F")))?.clone?.(mergedCtx) || null,
+            dest: destInfo.kind === "dest" ? destInfo.dest : null,
+            action: destInfo.kind === "action" ? destInfo.action : null,
+            isCollapsed,
+            children,
+          });
+        }
+        curRef = item.get(PDFName.of("Next"));
+      }
+      return list;
+    };
+
+    return walkSiblings(outlinesRoot.get(PDFName.of("First")));
+  }
+
+  /** Write a combined PDF /Outlines doubly-linked bookmark tree into merged catalog. */
+  writeMergedOutlines(merged, rootItems) {
+    if (!rootItems || !rootItems.length) return;
+    const { PDFName, PDFNumber } = PDFLib;
+    const ctx = merged.context;
+    const rootDict = ctx.obj({ Type: "Outlines" });
+    const rootRef = ctx.register(rootDict);
+
+    const buildLevel = (items, parentRef) => {
+      const built = [];
+      let totalVisibleInLevel = 0;
+
+      for (const spec of items) {
+        const dict = ctx.obj({
+          Title: spec.title,
+          Parent: parentRef,
+        });
+        if (spec.dest) dict.set(PDFName.of("Dest"), spec.dest);
+        else if (spec.action) dict.set(PDFName.of("A"), spec.action);
+        if (spec.color) dict.set(PDFName.of("C"), spec.color);
+        if (spec.flags) dict.set(PDFName.of("F"), spec.flags);
+
+        const ref = ctx.register(dict);
+        totalVisibleInLevel += 1;
+
+        if (spec.children && spec.children.length > 0) {
+          const sub = buildLevel(spec.children, ref);
+          dict.set(PDFName.of("First"), sub.firstRef);
+          dict.set(PDFName.of("Last"), sub.lastRef);
+          if (spec.isCollapsed) {
+            dict.set(PDFName.of("Count"), PDFNumber.of(-sub.visibleCount));
+          } else {
+            dict.set(PDFName.of("Count"), PDFNumber.of(sub.visibleCount));
+            totalVisibleInLevel += sub.visibleCount;
+          }
+        }
+        built.push({ ref, dict });
+      }
+
+      for (let i = 0; i < built.length; i++) {
+        if (i > 0) built[i].dict.set(PDFName.of("Prev"), built[i - 1].ref);
+        if (i + 1 < built.length)
+          built[i].dict.set(PDFName.of("Next"), built[i + 1].ref);
+      }
+
+      return {
+        firstRef: built[0].ref,
+        lastRef: built[built.length - 1].ref,
+        visibleCount: totalVisibleInLevel,
+      };
+    };
+
+    const top = buildLevel(rootItems, rootRef);
+    rootDict.set(PDFName.of("First"), top.firstRef);
+    rootDict.set(PDFName.of("Last"), top.lastRef);
+    rootDict.set(PDFName.of("Count"), PDFNumber.of(top.visibleCount));
+    merged.catalog.set(PDFName.of("Outlines"), rootRef);
+  }
+
+  /** Compute unrotated PDF coordinates and draw angle from visual page coordinates. */
+  calcPageNumberCoords(box, rotAngle, vx, vy) {
+    if (rotAngle === 90) {
+      return { x: box.x + box.width - vy, y: box.y + vx, angle: 90 };
+    }
+    if (rotAngle === 180) {
+      return {
+        x: box.x + box.width - vx,
+        y: box.y + box.height - vy,
+        angle: 180,
+      };
+    }
+    if (rotAngle === 270) {
+      return { x: box.x + vy, y: box.y + box.height - vx, angle: 270 };
+    }
+    return { x: box.x + vx, y: box.y + vy, angle: 0 };
+  }
+
+  /** Stamp a circular page-number badge onto every page of the merged PDF. */
+  async stampPageNumbers(merged) {
+    const pages = merged.getPages();
+    const totalPages = pages.length;
+    if (!totalPages) return;
+
+    const font = await merged.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    const textColor = PDFLib.rgb(0.118, 0.161, 0.231);
+    const pillFillColor = PDFLib.rgb(0.965, 0.972, 0.984);
+    const pillBorderColor = PDFLib.rgb(0.82, 0.85, 0.89);
+
+    for (let i = 0; i < totalPages; i++) {
+      const page = pages[i];
+      const media = page.getMediaBox();
+      const crop = page.getCropBox();
+      const left = Math.max(media.x, crop.x);
+      const bottom = Math.max(media.y, crop.y);
+      const right = Math.min(media.x + media.width, crop.x + crop.width);
+      const top = Math.min(media.y + media.height, crop.y + crop.height);
+      const box =
+        right > left && top > bottom
+          ? { x: left, y: bottom, width: right - left, height: top - bottom }
+          : media;
+
+      const rawAngle = page.getRotation()?.angle || 0;
+      const rotAngle = ((rawAngle % 360) + 360) % 360;
+      const isQuarterTurn = rotAngle === 90 || rotAngle === 270;
+      const visW = isQuarterTurn ? box.height : box.width;
+      const visH = isQuarterTurn ? box.width : box.height;
+
+      const label = String(i + 1);
+      const fontSize = Math.max(
+        8,
+        Math.min(10.5, Math.round(Math.min(visW, visH) * 0.022)),
+      );
+      const textWidth = font.widthOfTextAtSize(label, fontSize);
+      const capHeight = font.heightAtSize(fontSize, { descender: false });
+
+      const diameter = Math.min(
+        Math.max(22, Math.ceil(Math.max(textWidth, capHeight) + fontSize * 1.15)),
+        Math.max(14, visW - 12),
+        Math.max(14, visH - 12),
+      );
+      const radius = diameter / 2;
+
+      const marginY = Math.max(10, Math.min(20, Math.round(visH * 0.028)));
+      const vcx = visW / 2;
+      const vcy = marginY + radius;
+
+      const centerPos = this.calcPageNumberCoords(box, rotAngle, vcx, vcy);
+      page.drawCircle({
+        x: centerPos.x,
+        y: centerPos.y,
+        size: radius,
+        color: pillFillColor,
+        opacity: 0.94,
+        borderColor: pillBorderColor,
+        borderWidth: 0.75,
+        borderOpacity: 0.9,
+      });
+
+      const vx = vcx - textWidth / 2;
+      const vy = vcy - capHeight / 2;
+      const textPos = this.calcPageNumberCoords(box, rotAngle, vx, vy);
+      page.drawText(label, {
+        x: textPos.x,
+        y: textPos.y,
+        size: fontSize,
+        font,
+        color: textColor,
+        rotate: PDFLib.degrees(textPos.angle),
+      });
+
+      if (i > 0 && i % 20 === 0) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    }
+  }
+
+  showLoadingModal(show, title = "Processing…", msg = "Please wait…", pct = 0) {
     const modal = document.getElementById("loadingModal");
     const wrap = document.getElementById("loadingWrap");
     const titleEl = document.getElementById("modalLoadingTitle");
-    const metaEl = document.getElementById("loadingMeta");
 
     if (modal) {
       modal.classList.toggle("show", show);
       if (titleEl) titleEl.textContent = title;
-      if (metaEl) {
-        if (meta) {
-          metaEl.textContent = meta;
-          metaEl.style.display = "inline-flex";
-        } else {
-          metaEl.style.display = "none";
-        }
-      }
     }
     if (wrap) {
       wrap.classList.toggle("show", show);
@@ -1093,8 +1926,14 @@ class PDFCompiler {
           document
             .getElementById("toggleBlankPage")
             ?.classList.contains("on") || false,
-        compressionLevel:
-          document.getElementById("compressionLevel")?.value || "medium",
+        addPageNumbers:
+          document
+            .getElementById("togglePageNumbers")
+            ?.classList.contains("on") || false,
+        preserveBookmarks:
+          document
+            .getElementById("toggleBookmarks")
+            ?.classList.contains("on") ?? true,
         metaTitle: document.getElementById("metaTitle")?.value || "",
         metaAuthor: document.getElementById("metaAuthor")?.value || "",
         metaSubject: document.getElementById("metaSubject")?.value || "",
@@ -1227,18 +2066,22 @@ class PDFCompiler {
         ) {
           document.getElementById("pdfName").value = session.pdfName;
         }
-        if (document.getElementById("toggleBlankPage")) {
-          document
-            .getElementById("toggleBlankPage")
-            .classList.toggle("on", !!session.addBlank);
-        }
-        if (
-          document.getElementById("compressionLevel") &&
-          session.compressionLevel
-        ) {
-          document.getElementById("compressionLevel").value =
-            session.compressionLevel;
-        }
+        [
+          ["toggleBlankPage", !!session.addBlank],
+          ["togglePageNumbers", !!session.addPageNumbers],
+          [
+            "toggleBookmarks",
+            session.preserveBookmarks !== undefined
+              ? !!session.preserveBookmarks
+              : true,
+          ],
+        ].forEach(([id, active]) => {
+          const btn = document.getElementById(id);
+          if (btn) {
+            btn.classList.toggle("on", active);
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
+          }
+        });
         if (
           document.getElementById("metaTitle") &&
           session.metaTitle !== undefined

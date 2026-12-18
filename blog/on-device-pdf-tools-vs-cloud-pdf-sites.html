@@ -26,7 +26,30 @@
       href="https://pdfmaster.co.in/blog/on-device-pdf-tools-vs-cloud-pdf-sites"
     />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#e8372a" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
 
     <!-- Open Graph -->
     <meta property="og:locale" content="en_US" />
@@ -113,11 +136,13 @@
     />
 
     <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/brand-colors.css" />
     <link
       rel="stylesheet"
       href="/blog/css/on-device-pdf-tools-vs-cloud-pdf-sites.css"
     />
     <link rel="stylesheet" href="/css/categorized-footer.css" />
+    <link rel="stylesheet" href="/css/festival-theme.css" />
 
     <!-- PWA & Ads -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -125,12 +150,36 @@
     <script src="/js/sw-register.js" defer></script>
     <meta name="google-adsense-account" content="ca-pub-9223989888558332" />
 
-    <!-- Immediate Theme Initialization (Prevents FOUC) -->
+    <!-- Immediate Theme & Festival Initialization (Prevents FOUC) -->
     <script>
       (function () {
         try {
-          var t = localStorage.getItem("pdfmaster-theme") || "light";
-          document.documentElement.setAttribute("data-theme", t);
+          var t = localStorage.getItem("pdfmaster_festival_theme");
+          if (t) {
+            var p = JSON.parse(t);
+            var now = Date.now();
+            var schedActive = p && p.active && p.theme && p.theme !== "none";
+            if (schedActive && p.startDate) {
+              var s = new Date(p.startDate).getTime();
+              if (!isNaN(s) && s > now) schedActive = false;
+            }
+            if (schedActive && p.endDate) {
+              var e = new Date(p.endDate).getTime();
+              if (!isNaN(e) && e < now) schedActive = false;
+            }
+            if (schedActive) {
+              document.documentElement.setAttribute("data-festival", p.theme);
+              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
+                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                return;
+              }
+            } else {
+              document.documentElement.removeAttribute("data-festival");
+            }
+          }
+          var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", savedTheme);
         } catch (e) {
           document.documentElement.setAttribute("data-theme", "light");
         }
@@ -749,7 +798,7 @@
     <main id="main">
       <article>
         <!-- HERO -->
-        <header class="article-hero">
+        <section class="article-hero" aria-label="Article Header">
           <div class="container-narrow">
             <nav class="breadcrumb" aria-label="Breadcrumb">
               <a href="/">Home</a>
@@ -763,14 +812,29 @@
               <span aria-current="page">On-Device vs Cloud PDF Tools</span>
             </nav>
 
-            <span class="eyebrow"
-              >Zero-Upload Privacy Guide · Client-Side WebAssembly &amp;
-              PWA</span
-            >
             <h1>
-              On-Device PDF Tools vs Cloud PDF Sites: Edit &amp; Convert PDFs
-              Without Uploading
+              On-Device PDF Tools vs <em>Cloud PDF Sites</em>: Edit Without Uploading
             </h1>
+
+            <ul class="hero-trust" aria-label="Privacy Highlights">
+              <li class="hero-trust-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                100% On-Device
+              </li>
+              <li class="hero-trust-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                WebAssembly &amp; PWA
+              </li>
+              <li class="hero-trust-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                Zero File Uploads
+              </li>
+              <li class="hero-trust-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                No Daily Limits
+              </li>
+            </ul>
+
             <p class="hero-subtitle">
               Why uploading private bank statements, agreements, IDs, and
               research papers to remote servers is outdated — and how on-device
@@ -902,7 +966,7 @@
               </div>
             </div>
           </div>
-        </header>
+        </section>
 
         <!-- MAIN ARTICLE BODY -->
         <div class="article-body">
@@ -2384,5 +2448,6 @@
       src="/blog/js/on-device-pdf-tools-vs-cloud-pdf-sites.js"
       defer
     ></script>
+    <script src="/js/festival-theme.js" defer></script>
   </body>
 </html>

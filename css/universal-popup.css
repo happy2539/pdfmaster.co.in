@@ -9,16 +9,16 @@
    ══════════════════════════════════════════════════════════ */
 
 .pdfm-popup-overlay {
-  /* Surfaces & Neutrals — inherit host page where possible, fallback gracefully */
-  --pdfm-bg: var(--bg, #f8f7f5);
-  --pdfm-surface: var(--surface, #ffffff);
-  --pdfm-surface-2: var(--surface-2, #f2f1ef);
-  --pdfm-surface-3: var(--surface-3, #eae9e6);
-  --pdfm-border: var(--border, #e4e2de);
-  --pdfm-border-focus: var(--border-focus, #c8c5be);
-  --pdfm-text: var(--text, #1a1917);
-  --pdfm-text-2: var(--text-2, #4a4845);
-  --pdfm-text-3: var(--text-3, #7a7875);
+  /* Surfaces & Neutrals — inherit host page where possible, fallback cleanly to central brand tokens */
+  --pdfm-bg: var(--bg, var(--brand-bg, #f5f6fa));
+  --pdfm-surface: var(--surface, var(--brand-surface, #ffffff));
+  --pdfm-surface-2: var(--surface-2, var(--brand-surface-2, #f1f3f8));
+  --pdfm-surface-3: var(--surface-3, var(--brand-surface-3, #e8ebf2));
+  --pdfm-border: var(--border, var(--brand-border, #e4e7ee));
+  --pdfm-border-focus: var(--border-focus, var(--brand-border-strong, #cfd4e0));
+  --pdfm-text: var(--text, var(--brand-text, #14151f));
+  --pdfm-text-2: var(--text-2, var(--brand-text-2, #52596a));
+  --pdfm-text-3: var(--text-3, var(--brand-text-muted, #9099a8));
   --pdfm-radius: var(--radius, 12px);
   --pdfm-radius-sm: var(--radius-sm, 8px);
   --pdfm-radius-lg: var(--radius-lg, 20px);
@@ -31,9 +31,9 @@
   --pdfm-success-glow: rgba(16, 185, 129, 0.25);
 
   /* Primary Brand Accent */
-  --pdfm-accent: var(--accent, #e8372a);
-  --pdfm-accent-dark: var(--accent-dark, #c42d21);
-  --pdfm-accent-glow: rgba(232, 55, 42, 0.32);
+  --pdfm-accent: var(--accent, var(--brand-shared-accent, #b91c1c));
+  --pdfm-accent-dark: var(--accent-dark, var(--brand-shared-accent-hover, #991b1b));
+  --pdfm-accent-glow: var(--brand-primary-glow, rgba(185, 28, 28, 0.28));
 
   /* Modal Backdrop */
   --pdfm-overlay: var(--modal-overlay, rgba(15, 15, 15, 0.65));
@@ -60,18 +60,18 @@
 
 [data-theme="dark"] .pdfm-popup-overlay,
 .pdfm-popup-overlay[data-theme="dark"] {
-  --pdfm-bg: var(--bg, #111110);
-  --pdfm-surface: var(--surface, #1c1b1a);
-  --pdfm-surface-2: var(--surface-2, #252422);
-  --pdfm-surface-3: var(--surface-3, #2e2c2a);
-  --pdfm-border: var(--border, #333230);
-  --pdfm-border-focus: var(--border-focus, #4a4845);
-  --pdfm-text: var(--text, #f0ede8);
-  --pdfm-text-2: var(--text-2, #b5b0a8);
-  --pdfm-text-3: var(--text-3, #7a7875);
+  --pdfm-bg: var(--bg, var(--brand-bg, #111113));
+  --pdfm-surface: var(--surface, var(--brand-surface, #18181b));
+  --pdfm-surface-2: var(--surface-2, var(--brand-surface-2, #202025));
+  --pdfm-surface-3: var(--surface-3, var(--brand-surface-3, #28282f));
+  --pdfm-border: var(--border, var(--brand-border, #27272d));
+  --pdfm-border-focus: var(--border-focus, var(--brand-border-strong, #373740));
+  --pdfm-text: var(--text, var(--brand-text, #f3f2ef));
+  --pdfm-text-2: var(--text-2, var(--brand-text-2, #9f9ea4));
+  --pdfm-text-3: var(--text-3, var(--brand-text-muted, #76757c));
   --pdfm-overlay: var(--modal-overlay, rgba(0, 0, 0, 0.82));
-  --pdfm-success-bg: rgba(16, 185, 129, 0.16);
-  --pdfm-accent-glow: rgba(232, 55, 42, 0.45);
+  --pdfm-success-bg: var(--brand-success-bg, rgba(16, 185, 129, 0.16));
+  --pdfm-accent-glow: var(--brand-primary-glow, rgba(229, 72, 77, 0.35));
 }
 
 .pdfm-popup-overlay.show {

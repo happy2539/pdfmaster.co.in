@@ -14,6 +14,16 @@
     />
     <link rel="canonical" href="https://pdfmaster.co.in/thank-you" />
     <meta name="robots" content="noindex, follow" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="You're Subscribed! | PDFMaster" />
     <meta
@@ -41,8 +51,23 @@
     <!-- Performance -->
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
-    <link href="assets/fonts/fonts.css" rel="stylesheet" />
+    <link
+      rel="preload"
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
 
+    <link rel="stylesheet" href="/css/brand-colors.css" />
     <link rel="stylesheet" href="css/thank-you.css" />
 
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -51,17 +76,41 @@
 
     <meta name="google-adsense-account" content="ca-pub-9223989888558332" />
 
-    <!-- Instant Theme Loader Script -->
+    <!-- Synchronous zero-CLS theme & festival loader -->
     <script>
-    (function () {
-      try {
-        var theme = localStorage.getItem("pdfmaster-theme") || "light";
-        document.documentElement.setAttribute("data-theme", theme);
-      } catch (e) {
-        document.documentElement.setAttribute("data-theme", "light");
-      }
-    })();
-  </script>
+      (function () {
+        try {
+          var t = localStorage.getItem("pdfmaster_festival_theme");
+          if (t) {
+            var p = JSON.parse(t);
+            var now = Date.now();
+            var schedActive = p && p.active && p.theme && p.theme !== "none";
+            if (schedActive && p.startDate) {
+              var s = new Date(p.startDate).getTime();
+              if (!isNaN(s) && s > now) schedActive = false;
+            }
+            if (schedActive && p.endDate) {
+              var e = new Date(p.endDate).getTime();
+              if (!isNaN(e) && e < now) schedActive = false;
+            }
+            if (schedActive) {
+              document.documentElement.setAttribute("data-festival", p.theme);
+              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
+                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                return;
+              }
+            } else {
+              document.documentElement.removeAttribute("data-festival");
+            }
+          }
+          var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
 
     <!-- GTM deferred: loads on first user interaction to eliminate TBT impact -->
     <script>
@@ -136,6 +185,7 @@
       }
     </script>
     <link rel="stylesheet" href="/css/categorized-footer.css" />
+    <link rel="stylesheet" href="/css/festival-theme.css" />
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
@@ -339,111 +389,166 @@
 
     <!-- ===== HERO ===== -->
     <section class="hero" aria-labelledby="thanks-title">
-      <div class="breadcrumb">
-        <a href="/">Home</a>
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-        >
-          <path d="M9 18l6-6-6-6" />
-        </svg>
-        <a href="/subscribe">Subscribe</a>
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-        >
-          <path d="M9 18l6-6-6-6" />
-        </svg>
-        <span>Thank You</span>
-      </div>
-      <div class="success-ring" aria-hidden="true">
-        <div class="success-icon">
+      <div class="hero-inner">
+        <div class="breadcrumb">
+          <a href="/">Home</a>
           <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="48"
-            height="48"
+            width="12"
+            height="12"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            style="color: #22c55e"
+            stroke-width="2.5"
           >
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-            <polyline points="22 4 12 14.01 9 11"></polyline>
+            <path d="M9 18l6-6-6-6" />
           </svg>
+          <a href="/subscribe">Subscribe</a>
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+          <span>Thank You</span>
         </div>
-      </div>
-      <div class="sec-label">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-        Subscription Confirmed
-      </div>
-      <h1 class="hero-title" id="thanks-title">
-        You're In! Welcome to<br /><span class="accent">PDFMaster.</span>
-      </h1>
-      <p class="hero-desc">
-        Thank you for subscribing. Check your inbox or spam folder for a welcome
-        email. While you wait, explore our free PDF tools — no sign-up needed,
-        everything works in your browser.
-      </p>
-      <div class="hero-actions">
-        <a href="/" class="btn-primary">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-            <polyline points="9 22 9 12 15 12 15 22" />
-          </svg>
-          Back to Homepage
-        </a>
-        <a href="/#tools" class="btn-secondary">
-          Explore All Tools
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <line x1="5" y1="12" x2="19" y2="12" />
-            <polyline points="12 5 19 12 12 19" />
-          </svg>
-        </a>
+        <div class="success-ring" aria-hidden="true">
+          <div class="success-icon">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="48"
+              height="48"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="color: #22c55e"
+            >
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11"></polyline>
+            </svg>
+          </div>
+        </div>
+        <h1 class="hero-title" id="thanks-title">
+          You're In! Welcome to<br /><em class="accent">PDFMaster</em>
+        </h1>
+        <ul class="hero-trust" aria-label="Subscription confirmation">
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>Subscription Confirmed</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22,6 12,13 2,6" />
+            </svg>
+            <span>Zero Spam Ever</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>On-Device Privacy</span>
+          </li>
+          <li class="hero-trust-item">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            <span>21+ Free Tools</span>
+          </li>
+        </ul>
+        <p class="hero-desc">
+          Thank you for subscribing. Check your inbox or spam folder for a welcome
+          email. While you wait, explore our free PDF tools — no sign-up needed,
+          everything works in your browser.
+        </p>
+        <div class="hero-actions">
+          <a href="/" class="btn-primary">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            Back to Homepage
+          </a>
+          <a href="/#tools" class="btn-secondary">
+            Explore All Tools
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -1045,5 +1150,6 @@
       </svg>
     </button>
     <script src="js/thank-you.js" defer></script>
+    <script src="/js/festival-theme.js" defer></script>
   </body>
 </html>

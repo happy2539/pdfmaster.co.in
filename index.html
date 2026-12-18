@@ -8,35 +8,49 @@
 
     <meta
       name="description"
-      content="Free PDF tool website with no upload. Convert images to PDF instantly in your browser. 100% private, 21+ client-side PDF tools."
+      content="21+ free PDF tools running directly in your browser with zero file uploads. Merge, compress, split, OCR, redact, sign, lock, and convert PDFs privately."
     />
 
     <meta
       name="keywords"
-      content="PDFMaster, JPG to PDF, image to PDF, PDF converter free, client side PDF tools, no upload PDF converter, secure PDF tools"
+      content="PDFMaster, online PDF tools, no upload PDF converter, client side PDF tools, merge PDF, compress PDF, split PDF, redact PDF, OCR PDF, sign PDF, protect PDF, unlock PDF, photo to PDF, PDF to JPG"
     />
 
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
     <meta name="author" content="PDFMaster" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
 
     <link rel="canonical" href="https://pdfmaster.co.in" />
-    <link rel="manifest" href="manifest.json" />
+    <link rel="manifest" href="/manifest.json" />
 
     <!-- Favicon -->
-    <link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
-    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="icon" href="/assets/favicon.ico" type="image/x-icon" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 
     <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta
       property="og:title"
       content="PDFMaster – Free Online PDF Tools & Converter (No Upload)"
     />
     <meta
       property="og:description"
-      content="PDFMaster website. Private, fast, and secure PDF tools in your browser."
+      content="21+ free on-device PDF tools running in your browser with zero uploads. Merge, compress, split, OCR, redact, sign, protect, and convert PDFs privately."
     />
     <meta property="og:url" content="https://pdfmaster.co.in" />
-    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PDFMaster" />
     <meta
       property="og:image"
@@ -45,6 +59,10 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
+    <meta
+      property="og:image:alt"
+      content="PDFMaster – 21+ Free On-Device PDF Tools with Zero Uploads"
+    />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -54,11 +72,15 @@
     />
     <meta
       name="twitter:description"
-      content="PDFMaster, Free, private PDF tools. No uploads, fully browser-based."
+      content="21+ free PDF tools processed directly inside your browser with zero server uploads. No accounts, no limits, no watermarks."
     />
     <meta
       name="twitter:image"
       content="https://pdfmaster.co.in/assets/og-image/homepage.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="PDFMaster – 21+ Free On-Device PDF Tools with Zero Uploads"
     />
 
     <!-- Performance -->
@@ -73,6 +95,20 @@
     />
 
     <!-- Fonts – async (non-render-blocking) -->
+    <link
+      rel="preload"
+      href="assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link
       rel="preload"
       href="assets/fonts/fonts.css"
@@ -123,19 +159,8 @@
       <link href="assets/fonts/fonts.css" rel="stylesheet" />
     </noscript>
 
-    <!-- Lighthouse contrast fixes -->
-    <style>
-      /* btn-red: make text bold so WCAG large-text threshold (3:1) applies */
-      .btn-red {
-        font-weight: 600;
-      }
-      /* sstat-lbl: was #525c6e (2.86:1 on dark hero) → lighten to pass 4.5:1 */
-      .sstat-lbl {
-        color: #9db0c4 !important;
-      }
-    </style>
-
     <!-- CSS -->
+    <link rel="stylesheet" href="/css/brand-colors.css" />
     <link rel="stylesheet" href="css/index.css" />
     <link rel="stylesheet" href="css/festival-theme.css" />
 
@@ -176,23 +201,283 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "url": "https://pdfmaster.co.in",
-        "name": "PDFMaster",
-        "description": "PDFMaster, Free, private PDF tools running entirely in your browser.",
-        "publisher": {
-          "@type": "Organization",
-          "name": "PDFMaster",
-          "logo": {
-            "@type": "ImageObject",
-            "url": "https://pdfmaster.co.in/assets/apple-touch-icon.png"
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://pdfmaster.co.in/#organization",
+            "name": "PDFMaster",
+            "url": "https://pdfmaster.co.in/",
+            "email": "support@pdfmaster.co.in",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://pdfmaster.co.in/assets/apple-touch-icon.png",
+              "width": 180,
+              "height": 180
+            },
+            "founder": {
+              "@id": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster#person"
+            },
+            "sameAs": [
+              "https://github.com/happy2539/pdfmaster.co.in"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster#person",
+            "name": "Happy Gupta",
+            "jobTitle": "Founder & Lead Developer",
+            "url": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster",
+            "worksFor": {
+              "@id": "https://pdfmaster.co.in/#organization"
+            },
+            "sameAs": [
+              "https://github.com/happy2539",
+              "https://instagram.com/guptamrhappy_"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://pdfmaster.co.in/#website",
+            "url": "https://pdfmaster.co.in",
+            "name": "PDFMaster",
+            "description": "21+ free client-side PDF tools running directly in your browser with zero file uploads.",
+            "inLanguage": "en",
+            "publisher": {
+              "@id": "https://pdfmaster.co.in/#organization"
+            },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://pdfmaster.co.in/?q={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://pdfmaster.co.in/#software",
+            "name": "PDFMaster",
+            "url": "https://pdfmaster.co.in",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript, HTML5 Canvas, Web Crypto API, and IndexedDB",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            },
+            "screenshot": {
+              "@type": "ImageObject",
+              "url": "https://pdfmaster.co.in/assets/og-image/homepage.png",
+              "width": 1200,
+              "height": 630
+            },
+            "publisher": {
+              "@id": "https://pdfmaster.co.in/#organization"
+            },
+            "author": {
+              "@id": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster#person"
+            },
+            "featureList": [
+              "21+ Client-Side PDF & Image Tools",
+              "Zero PDF Server Uploads (On-Device Processing)",
+              "Compress PDF to Target KB Limits with Live Quality Preview",
+              "Permanent Text Redaction with Post-Export Verification",
+              "Local WebAssembly OCR Across 15+ Languages",
+              "AES-256 PDF Encryption & Local Password Removal",
+              "Installable Offline PWA & IndexedDB Session Recovery"
+            ],
+            "description": "Free, private suite of 21+ browser-based PDF tools for merging, splitting, compressing, redacting, signing, locking, unlocking, OCR, and image conversion without uploading documents."
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://pdfmaster.co.in/#webpage",
+            "url": "https://pdfmaster.co.in",
+            "name": "PDFMaster – Free Online PDF Tools & Converter (No Upload)",
+            "description": "21+ free PDF tools running directly in your browser with zero file uploads. Merge, compress, split, OCR, redact, sign, lock, and convert PDFs privately.",
+            "inLanguage": "en",
+            "isPartOf": {
+              "@id": "https://pdfmaster.co.in/#website"
+            },
+            "about": {
+              "@id": "https://pdfmaster.co.in/#software"
+            },
+            "mainEntity": {
+              "@id": "https://pdfmaster.co.in/#tools-list"
+            },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://pdfmaster.co.in/assets/og-image/homepage.png",
+              "width": 1200,
+              "height": 630
+            },
+            "publisher": {
+              "@id": "https://pdfmaster.co.in/#organization"
+            },
+            "author": {
+              "@id": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster#person"
+            }
+          },
+          {
+            "@type": "ItemList",
+            "@id": "https://pdfmaster.co.in/#tools-list",
+            "name": "PDFMaster Complete PDF Toolkit",
+            "numberOfItems": 21,
+            "itemListOrder": "https://schema.org/ItemListOrderAscending",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Redact PDF (Permanent)",
+                "url": "https://pdfmaster.co.in/pdf-redact",
+                "description": "Permanently erase sensitive text, IDs, emails, and regions from PDFs in your browser with offline PII auto-scan and metadata cleanup."
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Scan PDF (Doc Scanner)",
+                "url": "https://pdfmaster.co.in/scan-pdf",
+                "description": "Snap or upload photos, auto-detect and refine page edges, remove shadows, and create crisp scanned PDFs locally."
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Photo to PDF Converter",
+                "url": "https://pdfmaster.co.in/photo-to-pdf",
+                "description": "Combine multiple photos into a single PDF document for photo albums, reports, and portfolios."
+              },
+              {
+                "@type": "ListItem",
+                "position": 4,
+                "name": "PDF to JPG Converter",
+                "url": "https://pdfmaster.co.in/pdf-to-photo",
+                "description": "Transform PDF documents into high-quality JPG or PNG images with customisable quality settings."
+              },
+              {
+                "@type": "ListItem",
+                "position": 5,
+                "name": "PDF Compiler",
+                "url": "https://pdfmaster.co.in/merge-pdf",
+                "description": "Merge multiple PDF files—including password-protected PDFs unlocked privately on-device—into one comprehensive document."
+              },
+              {
+                "@type": "ListItem",
+                "position": 6,
+                "name": "PDF Metadata Viewer & Remover",
+                "url": "https://pdfmaster.co.in/pdf-metadata",
+                "description": "Strip and view all hidden metadata from PDF files to protect your privacy before sharing documents publicly."
+              },
+              {
+                "@type": "ListItem",
+                "position": 7,
+                "name": "Split PDF",
+                "url": "https://pdfmaster.co.in/split-pdf",
+                "description": "Split large PDF files into smaller documents and extract specific pages or custom page ranges."
+              },
+              {
+                "@type": "ListItem",
+                "position": 8,
+                "name": "PDF Reorder",
+                "url": "https://pdfmaster.co.in/pdf-reorder",
+                "description": "Rearrange PDF pages in any order with a drag-and-drop interface."
+              },
+              {
+                "@type": "ListItem",
+                "position": 9,
+                "name": "Delete PDF Pages",
+                "url": "https://pdfmaster.co.in/delete-pdf-pages",
+                "description": "Remove unwanted pages, blank sheets, or page ranges with visual previews and low-RAM streaming."
+              },
+              {
+                "@type": "ListItem",
+                "position": 10,
+                "name": "Rotate PDF Pages",
+                "url": "https://pdfmaster.co.in/rotate-pdf",
+                "description": "Permanently rotate individual pages, specific ranges, or entire documents 90°, 180°, or 270°."
+              },
+              {
+                "@type": "ListItem",
+                "position": 11,
+                "name": "Compress PDF",
+                "url": "https://pdfmaster.co.in/compress-pdf",
+                "description": "Reduce PDF file size with low-RAM streaming, live quality comparison, and target size limits (100KB–200KB)."
+              },
+              {
+                "@type": "ListItem",
+                "position": 12,
+                "name": "Page Number PDF",
+                "url": "https://pdfmaster.co.in/page-number-pdf",
+                "description": "Add custom page numbers, headers, and footers with duplex facing pages and cover page exclusions."
+              },
+              {
+                "@type": "ListItem",
+                "position": 13,
+                "name": "Insert Blank Page into PDF",
+                "url": "https://pdfmaster.co.in/insert-blank-page-pdf",
+                "description": "Add blank sheets, lined notes pages, or spacer leaves anywhere in your PDF with visual placement."
+              },
+              {
+                "@type": "ListItem",
+                "position": 14,
+                "name": "Protect PDF (PDF Locker)",
+                "url": "https://pdfmaster.co.in/protect-pdf",
+                "description": "Lock and encrypt your PDF files with strong AES-256 passwords and restrict printing, copying, or modifying."
+              },
+              {
+                "@type": "ListItem",
+                "position": 15,
+                "name": "Unlock PDF (Password Remover)",
+                "url": "https://pdfmaster.co.in/unlock-pdf",
+                "description": "Permanently remove open passwords, encryption, and printing/copying restrictions from your PDF files locally."
+              },
+              {
+                "@type": "ListItem",
+                "position": 16,
+                "name": "Extract Photos from PDF",
+                "url": "https://pdfmaster.co.in/extract-photos-from-pdf",
+                "description": "Extract embedded JPG and PNG photos in original resolution with duplicate grouping and batch ZIP export."
+              },
+              {
+                "@type": "ListItem",
+                "position": 17,
+                "name": "OCR PDF (Searchable Text)",
+                "url": "https://pdfmaster.co.in/ocr-pdf",
+                "description": "Convert scanned PDFs and images to searchable, selectable text with local WebAssembly OCR and TXT export."
+              },
+              {
+                "@type": "ListItem",
+                "position": 18,
+                "name": "eSign PDF",
+                "url": "https://pdfmaster.co.in/sign-pdf",
+                "description": "eSign PDF documents locally by drawing, typing, or uploading signatures with automatic paper background removal."
+              },
+              {
+                "@type": "ListItem",
+                "position": 19,
+                "name": "PDF Editor",
+                "url": "https://pdfmaster.co.in/pdf-editor",
+                "description": "Add text, shapes, highlights, images, and signatures to your PDF privately without uploads."
+              },
+              {
+                "@type": "ListItem",
+                "position": 20,
+                "name": "Watermark PDF",
+                "url": "https://pdfmaster.co.in/watermark-pdf-add",
+                "description": "Add text or image watermarks to PDF files with custom position, diagonal or tiled pattern, and Unicode support."
+              },
+              {
+                "@type": "ListItem",
+                "position": 21,
+                "name": "Compare PDF",
+                "url": "https://pdfmaster.co.in/compare-pdf",
+                "description": "Compare two PDF files side by side with synchronized scrolling, visual pixel diff overlay, and text change detection."
+              }
+            ]
           }
-        },
-        "author": {
-          "@type": "Person",
-          "name": "Happy Gupta",
-          "jobTitle": "Founder & Lead Developer"
-        }
+        ]
       }
     </script>
     <link rel="stylesheet" href="/css/categorized-footer.css" />
@@ -327,26 +612,146 @@
     <main id="main-content">
       <!-- ═══════════════ HERO ═══════════════ -->
       <section class="hero">
-        <div class="hero-glow hero-glow-1"></div>
-        <div class="hero-glow hero-glow-2"></div>
         <div class="container">
           <div class="hero-inner">
-            <div class="hero-pill">
-              <span class="pill-dot"></span>
-              <p>100% Free · No Registration · On-Device Processing</p>
-            </div>
-            <br />
-            <div class="hero-pill">
-              <span class="pill-dot"></span>
-              <p>Privacy Focused · Lightning Fast · Always Improving</p>
-            </div>
-
             <h1>Your All-in-One<br /><em>PDF Toolkit</em></h1>
+
+            <ul class="hero-trust" aria-label="PDFMaster highlights">
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span>100% Free</span>
+              </li>
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <polyline points="16 11 18 13 22 9" />
+                </svg>
+                <span>No Registration</span>
+              </li>
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span>On-Device Privacy</span>
+              </li>
+              <li class="hero-trust-item">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+                <span>Lightning Fast</span>
+              </li>
+            </ul>
 
             <p class="hero-sub">
               Convert, compress, split, merge and transform PDFs and images —
               entirely in your browser. Your files never leave your device.
             </p>
+
+            <div class="hero-search-wrap" id="heroSearchWrap">
+              <div class="hero-search-box">
+                <span class="hero-search-icon" aria-hidden="true">
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </span>
+                <input
+                  type="search"
+                  id="heroToolSearch"
+                  class="hero-search-input"
+                  placeholder='Search 21+ PDF tools — e.g. "merge", "shrink", "hide text"...'
+                  autocomplete="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  role="combobox"
+                  aria-label="Search PDF tools"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="heroSearchDropdown"
+                />
+                <kbd class="hero-search-kbd" id="heroSearchKbd" aria-hidden="true">/</kbd>
+                <button
+                  type="button"
+                  class="search-clear-btn"
+                  id="heroSearchClear"
+                  aria-label="Clear search"
+                  hidden
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                  >
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div
+                class="hero-search-dropdown"
+                id="heroSearchDropdown"
+                role="listbox"
+                aria-label="Matching PDF tools"
+                hidden
+              ></div>
+            </div>
 
             <div class="hero-btns">
               <a href="#tools" class="btn-red">
@@ -433,6 +838,64 @@
               device, no uploads needed.
             </p>
           </div>
+
+          <div class="tools-toolbar">
+            <div class="tools-filter-tabs" role="tablist" aria-label="Tool categories">
+              <button type="button" class="ftab tools-filter-tab active" data-filter="all" role="tab" aria-selected="true">All Tools</button>
+              <button type="button" class="ftab tools-filter-tab" data-filter="organize" role="tab" aria-selected="false">Organize</button>
+              <button type="button" class="ftab tools-filter-tab" data-filter="edit" role="tab" aria-selected="false">Edit &amp; View</button>
+              <button type="button" class="ftab tools-filter-tab" data-filter="convert" role="tab" aria-selected="false">Convert &amp; OCR</button>
+              <button type="button" class="ftab tools-filter-tab" data-filter="security" role="tab" aria-selected="false">Security &amp; Size</button>
+            </div>
+            <div class="grid-search-box">
+              <span class="grid-search-icon" aria-hidden="true">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </span>
+              <input
+                type="search"
+                id="gridToolSearch"
+                class="grid-search-input"
+                placeholder="Filter toolkit..."
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+                aria-label="Filter toolkit tools"
+              />
+              <button
+                type="button"
+                class="search-clear-btn"
+                id="gridSearchClear"
+                aria-label="Clear filter"
+                hidden
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                >
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="tools-search-status" id="toolsSearchStatus" aria-live="polite" hidden></div>
 
           <div class="tools-grid" id="tGrid">
             <!-- ────── AVAILABLE TOOLS ────── -->
@@ -634,8 +1097,8 @@
               </div>
               <h3>PDF Compiler</h3>
               <p>
-                Merge multiple PDF files into one comprehensive document while
-                maintaining formatting and quality.
+                Merge multiple PDF files—including password-protected PDFs
+                unlocked on-device—into one clean document.
               </p>
               <a href="/merge-pdf" class="tcard-btn tcard-btn-live">
                 Use Tool
@@ -676,7 +1139,7 @@
                 </div>
                 <span class="tbadge tbadge-live">Live</span>
               </div>
-              <h3>PDF Metadata Viewer &amp Remover</h3>
+              <h3>PDF Metadata Viewer &amp; Remover</h3>
               <p>
                 Strip and view all hidden metadata from PDF files to protect
                 your privacy before sharing documents publicly.
@@ -1370,6 +1833,38 @@
               </a>
             </div>
           </div>
+
+          <div class="tools-empty" id="toolsEmptyState" hidden>
+            <div class="tools-empty-icon" aria-hidden="true">
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </div>
+            <h3 id="emptyQueryMsg">No matching tool found.</h3>
+            <p id="emptyFormatHint">
+              Try keywords like "merge", "shrink", "hide text", or "unlock".
+            </p>
+            <div class="tools-empty-actions">
+              <button type="button" class="empty-chip" data-suggest="merge">Merge PDF</button>
+              <button type="button" class="empty-chip" data-suggest="compress">Compress PDF</button>
+              <button type="button" class="empty-chip" data-suggest="photo to pdf">Photo to PDF</button>
+              <button type="button" class="empty-chip" data-suggest="unlock">Unlock PDF</button>
+              <button type="button" class="empty-chip" data-suggest="redact">Redact PDF</button>
+            </div>
+            <button type="button" class="btn-outline empty-reset-btn" id="emptyResetBtn">
+              Show All 21 Tools
+            </button>
+          </div>
         </div>
       </section>
 
@@ -1380,8 +1875,8 @@
             <div class="sec-label">Why Us</div>
             <h2>Built for Speed, Privacy &amp; Reliability</h2>
             <p>
-              Professional-grade tools designed with your privacy and
-              productivity as the top priority.
+              Browser-based PDF utilities designed to handle private documents
+              without leaving your device.
             </p>
           </div>
           <div class="feat-grid">
@@ -1428,8 +1923,8 @@
               ></span>
               <h3>Lightning Fast</h3>
               <p>
-                Instant results powered by modern browser APIs — no waiting for
-                server roundtrips.
+                Results render directly in the browser tab without upload queues
+                or server roundtrips.
               </p>
             </div>
             <div class="fcard">
@@ -1475,8 +1970,8 @@
               ></span>
               <h3>All Devices</h3>
               <p>
-                Fully responsive — works beautifully on desktop, tablet or any
-                smartphone.
+                Responsive layout built to work cleanly across desktop monitors,
+                tablets, and phones.
               </p>
             </div>
             <div class="fcard">
@@ -1580,16 +2075,422 @@
         </div>
       </section>
 
+      <!-- ═══════════════ USE CASES ═══════════════ -->
+      <section class="usecases-sec" id="use-cases">
+        <div class="container">
+          <div class="sec-head">
+            <div class="sec-label">Use Cases</div>
+            <h2>Common Document Tasks</h2>
+            <p>
+              Practical ways people use PDFMaster directly in their browser
+              without sending files to external servers.
+            </p>
+          </div>
+
+          <div class="uc-grid">
+            <article class="uc-card">
+              <div class="uc-top">
+                <div class="uc-icon">
+                  <svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                    />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="m9 15 2 2 4-4" />
+                  </svg>
+                </div>
+                <span class="uc-tag">Portals &amp; Applications</span>
+              </div>
+              <h3>Exams, Visas &amp; Govt Portal Uploads</h3>
+              <p>
+                Turn phone photos into flat A4 scans without shadows, shrink PDFs
+                to strict 100 KB, 200 KB, or 500 KB limits with a live preview,
+                and clear hidden metadata.
+              </p>
+            </article>
+
+            <article class="uc-card">
+              <div class="uc-top">
+                <div class="uc-icon">
+                  <svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                </div>
+                <span class="uc-tag">Legal &amp; HR</span>
+              </div>
+              <h3>Contracts, NDAs &amp; Onboarding Packets</h3>
+              <p>
+                Check draft changes side by side, permanently black out account
+                numbers or personal details, place an electronic signature, and
+                lock copies with AES-256 encryption.
+              </p>
+            </article>
+
+            <article class="uc-card">
+              <div class="uc-top">
+                <div class="uc-icon">
+                  <svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                  </svg>
+                </div>
+                <span class="uc-tag">Study &amp; Research</span>
+              </div>
+              <h3>Handwritten Notes, Theses &amp; Chapters</h3>
+              <p>
+                Convert lecture photos into clean handouts, merge scattered lab
+                sheets into one PDF, make scanned pages searchable with OCR, and
+                add annotations or highlights.
+              </p>
+            </article>
+
+            <article class="uc-card">
+              <div class="uc-top">
+                <div class="uc-icon">
+                  <svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect width="18" height="18" x="3" y="4" rx="2" />
+                    <line x1="8" y1="10" x2="16" y2="10" />
+                    <line x1="8" y1="14" x2="14" y2="14" />
+                    <line x1="8" y1="18" x2="11" y2="18" />
+                  </svg>
+                </div>
+                <span class="uc-tag">Finance &amp; Admin</span>
+              </div>
+              <h3>Bank Statements, Invoices &amp; Tax Audits</h3>
+              <p>
+                Unlock password-protected statements you own, pull out
+                quarterly page ranges, apply status watermarks, and stamp page
+                numbers before archiving.
+              </p>
+            </article>
+
+            <article class="uc-card">
+              <div class="uc-top">
+                <div class="uc-icon">
+                  <svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect width="7" height="9" x="3" y="3" rx="1" />
+                    <rect width="7" height="5" x="14" y="3" rx="1" />
+                    <rect width="7" height="9" x="14" y="12" rx="1" />
+                    <rect width="7" height="5" x="3" y="16" rx="1" />
+                  </svg>
+                </div>
+                <span class="uc-tag">Personal &amp; Medical</span>
+              </div>
+              <h3>Medical Packets &amp; Cleanups Offline</h3>
+              <p>
+                Rotate sideways scans permanently, delete blank sheets, drag
+                pages into order, or insert note dividers while keeping personal
+                records offline.
+              </p>
+            </article>
+
+            <article class="uc-card">
+              <div class="uc-top">
+                <div class="uc-icon">
+                  <svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                    <circle cx="9" cy="9" r="2" />
+                    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                  </svg>
+                </div>
+                <span class="uc-tag">Design &amp; Media</span>
+              </div>
+              <h3>High-DPI Renders &amp; Asset Extraction</h3>
+              <p>
+                Export PDF slides as PNG or JPEG images in a ZIP archive, pull
+                original embedded photos without re-encoding, or bundle artwork
+                sheets into a booklet.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════ COMPARISON ═══════════════ -->
+      <section class="comp-sec" id="comparison">
+        <div class="container">
+          <div class="sec-head">
+            <div class="sec-label">Comparison</div>
+            <h2>PDFMaster vs. Cloud PDF Websites</h2>
+            <p>
+              How running tools directly in your browser compares to uploading
+              files to cloud PDF websites.
+            </p>
+          </div>
+
+          <div class="comp-table-card">
+            <table
+              class="comp-table"
+              aria-label="Architecture and feature comparison between PDFMaster and traditional cloud PDF websites"
+            >
+              <thead>
+                <tr>
+                  <th scope="col">Capability</th>
+                  <th scope="col" class="comp-col-pm">
+                    PDFMaster
+                    <span class="comp-col-tag">On-Device Browser</span>
+                  </th>
+                  <th scope="col" class="comp-col-cloud">
+                    Cloud PDF Websites
+                    <span class="comp-col-tag">Server Upload</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="Capability">
+                    <strong>Where Files Process</strong>
+                  </td>
+                  <td class="comp-col-pm" data-label="PDFMaster">
+                    <span class="comp-pill comp-pill-yes"
+                      >&#10003; Locally in your browser</span
+                    >
+                    <span class="comp-cell-note"
+                      >Pure JS (pdf-lib, PDF.js, Web Crypto) + local Wasm for
+                      OCR, Unlock &amp; Editor.</span
+                    >
+                  </td>
+                  <td class="comp-col-cloud" data-label="Cloud PDF Websites">
+                    <span class="comp-pill comp-pill-no"
+                      >&#10005; Remote cloud servers</span
+                    >
+                    <span class="comp-cell-note"
+                      >Uploaded across the internet and queued on third-party
+                      infrastructure.</span
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="Capability">
+                    <strong>Document Upload Exposure</strong>
+                  </td>
+                  <td class="comp-col-pm" data-label="PDFMaster">
+                    <span class="comp-pill comp-pill-yes"
+                      >&#10003; Zero PDF uploads</span
+                    >
+                    <span class="comp-cell-note"
+                      >Your PDFs stay on your device (OCR fetches language models
+                      once per language).</span
+                    >
+                  </td>
+                  <td class="comp-col-cloud" data-label="Cloud PDF Websites">
+                    <span class="comp-pill comp-pill-no"
+                      >&#10005; Uploaded on every task</span
+                    >
+                    <span class="comp-cell-note"
+                      >Requires trusting external retention, logging, and breach
+                      policies.</span
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="Capability">
+                    <strong>Free Daily &amp; Hourly Quotas</strong>
+                  </td>
+                  <td class="comp-col-pm" data-label="PDFMaster">
+                    <span class="comp-pill comp-pill-yes"
+                      >&#10003; Unlimited tasks</span
+                    >
+                    <span class="comp-cell-note"
+                      >No daily counters, countdown cooldowns, or upgrade walls
+                      after two files.</span
+                    >
+                  </td>
+                  <td class="comp-col-cloud" data-label="Cloud PDF Websites">
+                    <span class="comp-pill comp-pill-no"
+                      >&#10005; Strict task limits</span
+                    >
+                    <span class="comp-cell-note"
+                      >Commonly capped on free tiers (e.g., 2 tasks/day or 3
+                      tasks/hour).</span
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="Capability">
+                    <strong>File Size &amp; Page Restrictions</strong>
+                  </td>
+                  <td class="comp-col-pm" data-label="PDFMaster">
+                    <span class="comp-pill comp-pill-yes"
+                      >&#10003; Bounded by your device RAM</span
+                    >
+                    <span class="comp-cell-note"
+                      >No arbitrary server megabyte wall; heavy tools use low-RAM
+                      streaming.</span
+                    >
+                  </td>
+                  <td class="comp-col-cloud" data-label="Cloud PDF Websites">
+                    <span class="comp-pill comp-pill-no"
+                      >&#10005; Tight free caps</span
+                    >
+                    <span class="comp-cell-note"
+                      >Often restricted to ~5 MB–50 MB files or page count
+                      ceilings unless paid.</span
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="Capability">
+                    <strong>OCR &amp; Sensitive Text Handling</strong>
+                  </td>
+                  <td class="comp-col-pm" data-label="PDFMaster">
+                    <span class="comp-pill comp-pill-yes"
+                      >&#10003; Local WebAssembly OCR</span
+                    >
+                    <span class="comp-cell-note"
+                      >Recognizes text in 15+ languages on-device; Redactor
+                      verifies post-export removal.</span
+                    >
+                  </td>
+                  <td class="comp-col-cloud" data-label="Cloud PDF Websites">
+                    <span class="comp-pill comp-pill-no"
+                      >&#10005; Cloud OCR / Pro lock</span
+                    >
+                    <span class="comp-cell-note"
+                      >Scanned text and cloud AI summaries transmit file content
+                      to remote servers.</span
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="Capability">
+                    <strong>Account, Sign-Up &amp; Watermarks</strong>
+                  </td>
+                  <td class="comp-col-pm" data-label="PDFMaster">
+                    <span class="comp-pill comp-pill-yes"
+                      >&#10003; No sign-up, zero watermarks</span
+                    >
+                    <span class="comp-cell-note"
+                      >Open any tool immediately and download clean PDFs
+                      free.</span
+                    >
+                  </td>
+                  <td class="comp-col-cloud" data-label="Cloud PDF Websites">
+                    <span class="comp-pill comp-pill-no"
+                      >&#10005; Sign-in &amp; paywall gates</span
+                    >
+                    <span class="comp-cell-note"
+                      >Frequently locks downloads behind registration, trials,
+                      or Pro subscriptions.</span
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="Capability">
+                    <strong>Offline Mode &amp; Session Recovery</strong>
+                  </td>
+                  <td class="comp-col-pm" data-label="PDFMaster">
+                    <span class="comp-pill comp-pill-yes"
+                      >&#10003; PWA offline + IndexedDB</span
+                    >
+                    <span class="comp-cell-note"
+                      >Installable Service Worker app with local 1-click session
+                      recovery on refresh.</span
+                    >
+                  </td>
+                  <td class="comp-col-cloud" data-label="Cloud PDF Websites">
+                    <span class="comp-pill comp-pill-no"
+                      >&#10005; Fails on disconnect</span
+                    >
+                    <span class="comp-cell-note"
+                      >Web tools require constant connectivity; progress is lost
+                      if uploads drop.</span
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="comp-footer">
+            <p class="comp-note">
+              Comparison reflects publicly documented standard free web-tier
+              limits; third-party quotas, pricing, and policies can change over
+              time. Read more in our
+              <a href="/blog/on-device-pdf-tools-vs-cloud-pdf-sites"
+                >cloud vs. on-device benchmark</a
+              >.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <!-- ═══════════════ CTA BANNER ═══════════════ -->
       <section class="cta-sec">
         <div class="container">
           <div class="cta-inner">
             <div class="cta-left">
-              <h2>Your Privacy Comes First — Always</h2>
+              <h2>Private PDF Tools, Straight in Your Browser</h2>
               <p>
-                Unlike most online PDF tools, PDFMaster processes everything
-                directly in your browser. No file uploads, no cloud storage, no
-                data collection. Just powerful tools that respect you.
+                Every tool runs directly inside your browser tab. No server
+                uploads, no cloud copies left behind, and no account wall.
               </p>
               <a href="#tools" class="btn-white">Try It Free →</a>
             </div>
@@ -1613,7 +2514,7 @@
                 </div>
                 <div class="cpoint-txt">
                   <h3>Zero Server Uploads</h3>
-                  <p>Files stay on your device — always and entirely.</p>
+                  <p>Files stay on your device from start to save.</p>
                 </div>
               </div>
               <div class="cpoint">
@@ -1634,8 +2535,8 @@
                   </svg>
                 </div>
                 <div class="cpoint-txt">
-                  <h3>Instant Results</h3>
-                  <p>No upload queue — processing starts immediately.</p>
+                  <h3>Immediate Processing</h3>
+                  <p>Tasks start locally without upload queues.</p>
                 </div>
               </div>
               <div class="cpoint">
@@ -1658,7 +2559,7 @@
                 </div>
                 <div class="cpoint-txt">
                   <h3>No Account Needed</h3>
-                  <p>Open a tool and start working — that's it.</p>
+                  <p>Open any tool and export clean PDFs directly.</p>
                 </div>
               </div>
             </div>
@@ -1806,6 +2707,7 @@
     <button class="b2t" id="b2t" aria-label="Back to top"></button>
 
     <script src="js/index.js"></script>
+    <script src="js/tool-search.js" defer></script>
     <script src="js/festival-theme.js" defer></script>
     <script>
       // Reveal animations – deferred until after render

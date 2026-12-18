@@ -315,7 +315,7 @@ function drawSelectionUI(ctx, ann, scale) {
     ctx.rotate((rot * Math.PI) / 180);
     ctx.translate(-center.x * scale, -center.y * scale);
   }
-  ctx.strokeStyle = "#e8372a";
+  ctx.strokeStyle = "#b91c1c";
   ctx.setLineDash([5, 4]);
   ctx.lineWidth = 1.5;
   ctx.strokeRect(b.x, b.y, b.w, b.h);
@@ -373,7 +373,7 @@ function drawSelectionUI(ctx, ann, scale) {
     0,
     Math.PI * 2,
   );
-  ctx.fillStyle = "#e8372a";
+  ctx.fillStyle = "#b91c1c";
   ctx.fill();
   ctx.strokeStyle = "#fff";
   ctx.lineWidth = 1.6;
@@ -422,7 +422,7 @@ function drawSelectionUI(ctx, ann, scale) {
   ];
 
   ctx.fillStyle = "#fff";
-  ctx.strokeStyle = "#e8372a";
+  ctx.strokeStyle = "#b91c1c";
   ctx.lineWidth = 1.6;
   list.forEach(function (h) {
     ctx.beginPath();
@@ -566,9 +566,9 @@ function redrawAnnotations() {
     );
     ctx.fillStyle =
       currentTool === "stroke-eraser"
-        ? "rgba(232, 55, 42, 0.14)"
+        ? "rgba(185, 28, 28, 0.14)"
         : "rgba(37, 99, 235, 0.14)";
-    ctx.strokeStyle = currentTool === "stroke-eraser" ? "#e8372a" : "#2563eb";
+    ctx.strokeStyle = currentTool === "stroke-eraser" ? "#b91c1c" : "#2563eb";
     ctx.lineWidth = 1.5;
     ctx.fill();
     ctx.stroke();

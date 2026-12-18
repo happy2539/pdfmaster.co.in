@@ -24,7 +24,8 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v96";
+const CACHE_VERSION = "v138";
+
 const CACHE_PREFIX = "pdfmaster-";
 
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
@@ -49,6 +50,10 @@ const PRECACHE_URLS = [
   "/assets/fonts/4_rP2Hp2ywxg089UriCZOIHQ.woff2",
   "/assets/fonts/5_rP2Wp2ywxg089UriCZaSExdy3sGt9zz86D3wyKK58VXh.woff2",
   "/assets/fonts/6_rP2Hp2ywxg089UriCZ2IHSeH.woff2",
+  "/assets/fonts/dancing-script-latin-ext.woff2",
+  "/assets/fonts/dancing-script-latin.woff2",
+  "/assets/fonts/inter-latin-ext.woff2",
+  "/assets/fonts/inter-latin.woff2",
   "/assets/fonts/fonts.css",
   "/assets/vendor/background-removal-1.5.6.esm.js",
   "/assets/vendor/jspdf.umd.min.js",
@@ -99,6 +104,7 @@ const PRECACHE_URLS = [
   "/blog/style.css",
   "/css/404.css",
   "/css/about.css",
+  "/css/brand-colors.css",
   "/css/categorized-footer.css",
   "/css/compress-pdf.css",
   "/css/contact.css",
@@ -177,6 +183,7 @@ const PRECACHE_URLS = [
   "/js/faq.js",
   "/js/happy-gupta-founder-of-pdfmaster.js",
   "/js/index.js",
+  "/js/tool-search.js",
   "/js/insert-blank-page-pdf.js",
   "/js/ocr-pdf.js",
   "/js/page-number-pdf.js",
@@ -409,7 +416,9 @@ async function networkFirstPage(request) {
     }
     return fresh;
   } catch (err) {
-    const cached = await caches.match(request);
+    const cached =
+      (await caches.match(request)) ||
+      (await caches.match(request, { ignoreSearch: true }));
     return cached || (await caches.match(OFFLINE_URL));
   }
 }

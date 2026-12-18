@@ -23,11 +23,12 @@ const root = document.documentElement;
 
 const THEME_KEY = "pdfmaster-theme";
 const applyTheme = (t) => {
-  root.setAttribute("data-theme", t);
+  const next = t === "dark" ? "dark" : "light";
+  root.setAttribute("data-theme", next);
   try {
-    localStorage.setItem(THEME_KEY, t);
+    localStorage.setItem(THEME_KEY, next);
   } catch (_) {}
-  if (t === "dark") {
+  if (next === "dark") {
     if (sunIcon) sunIcon.style.display = "block";
     if (moonIcon) moonIcon.style.display = "none";
   } else {
@@ -35,9 +36,13 @@ const applyTheme = (t) => {
     if (moonIcon) moonIcon.style.display = "block";
   }
 };
+
+window.PDFMasterApplyTheme = applyTheme;
+
 const initialTheme = (() => {
   try {
     return (
+      root.getAttribute("data-theme") ||
       localStorage.getItem(THEME_KEY) ||
       localStorage.getItem("pdfm-theme") ||
       "light"
@@ -50,6 +55,9 @@ applyTheme(initialTheme);
 if (themeToggle) {
   themeToggle.addEventListener("click", () => {
     const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    try {
+      sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+    } catch (_) {}
     applyTheme(next);
   });
 }

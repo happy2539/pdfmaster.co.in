@@ -5,18 +5,28 @@
         /* ============================================================
      Theme toggle
      ============================================================ */
-        var themeToggle = document.getElementById("themeToggle");
-        themeToggle.addEventListener("click", function () {
-          var current =
-            document.documentElement.getAttribute("data-theme") || "light";
-          var next = current === "dark" ? "light" : "dark";
-          document.documentElement.setAttribute("data-theme", next);
+        function applyTheme(theme) {
+          document.documentElement.setAttribute("data-theme", theme);
           try {
-            localStorage.setItem("pdfmaster-theme", next);
+            localStorage.setItem("pdfmaster-theme", theme);
           } catch (e) {
             /* storage unavailable; theme still applies for this session */
           }
-        });
+        }
+        window.PDFMasterApplyTheme = applyTheme;
+
+        var themeToggle = document.getElementById("themeToggle");
+        if (themeToggle) {
+          themeToggle.addEventListener("click", function () {
+            try {
+              sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+            } catch (e) {}
+            var current =
+              document.documentElement.getAttribute("data-theme") || "light";
+            var next = current === "dark" ? "light" : "dark";
+            applyTheme(next);
+          });
+        }
 
         /* ============================================================
      Hamburger drawer

@@ -1,13 +1,27 @@
 /* ── THEME ───────────────────────────────────────────────────────────────── */
+function applyTheme(theme) {
+  const next = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  try {
+    localStorage.setItem("pdfmaster-theme", next);
+  } catch (_) {}
+}
+window.PDFMasterApplyTheme = applyTheme;
+
 (function () {
-  const t = localStorage.getItem("pdfmaster-theme") || "light";
-  document.documentElement.setAttribute("data-theme", t);
+  const initial =
+    document.documentElement.getAttribute("data-theme") ||
+    localStorage.getItem("pdfmaster-theme") ||
+    "light";
+  applyTheme(initial);
 })();
 document.getElementById("themeBtn").addEventListener("click", () => {
   const c = document.documentElement.getAttribute("data-theme");
-  const n = c === "light" ? "dark" : "light";
-  document.documentElement.setAttribute("data-theme", n);
-  localStorage.setItem("pdfmaster-theme", n);
+  const n = c === "dark" ? "light" : "dark";
+  try {
+    sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+  } catch (_) {}
+  applyTheme(n);
 });
 
 /* ── HAMBURGER ───────────────────────────────────────────────────────────── */

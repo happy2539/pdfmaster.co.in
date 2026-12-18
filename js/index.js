@@ -65,20 +65,6 @@ btn?.addEventListener("click", () => {
   applyTheme(next);
 });
 
-// ── Filter tabs ────────────────────────────────────
-document.querySelectorAll(".ftab").forEach((tab) => {
-  tab.addEventListener("click", () => {
-    document
-      .querySelectorAll(".ftab")
-      .forEach((t) => t.classList.remove("active"));
-    tab.classList.add("active");
-    const f = tab.dataset.filter;
-    document.querySelectorAll(".tcard").forEach((c) => {
-      c.style.display = f === "all" || c.dataset.cat === f ? "flex" : "none";
-    });
-  });
-});
-
 // ── Smooth scroll ──────────────────────────────────
 document.querySelectorAll('a[href^="#"]').forEach((a) => {
   a.addEventListener("click", (e) => {

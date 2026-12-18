@@ -8,12 +8,12 @@
 
     <meta
       name="description"
-      content="Merge PDF files online for free with no upload. Combine multiple PDFs instantly in your browser with local IndexedDB file recovery. 100% private and secure."
+      content="Merge PDF files online for free with no upload — now with local password unlocking for locked PDFs and IndexedDB recovery. 100% private and secure."
     />
 
     <meta
       name="keywords"
-      content="merge PDF online, combine PDF files, join PDF online, PDF combiner free, merge PDF without upload, secure PDF merger, client side PDF tool, PDF compiler, merge PDF offline, last file recovery, IndexedDB PDF recovery"
+      content="merge PDF online, combine PDF files, join PDF online, merge password protected PDF, unlock and merge PDF, PDF combiner free, merge PDF without upload, secure PDF merger, client side PDF tool, PDF compiler, IndexedDB PDF recovery"
     />
 
     <meta
@@ -21,7 +21,16 @@
       content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
     />
     <meta name="author" content="PDFMaster" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
 
     <link rel="canonical" href="https://pdfmaster.co.in/merge-pdf" />
     <link rel="manifest" href="/manifest.json" />
@@ -31,13 +40,14 @@
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 
     <!-- Open Graph -->
+    <meta property="og:locale" content="en_US" />
     <meta
       property="og:title"
-      content="Merge PDF Online (No Upload) – Free PDF Combiner"
+      content="Merge PDF Online – Combine &amp; Unlock PDFs (No Upload) | PDFMaster"
     />
     <meta
       property="og:description"
-      content="Combine multiple PDF files instantly in your browser. Free, private, and secure PDF merger with no file upload required."
+      content="Combine multiple PDF files—including password-protected PDFs—instantly in your browser. Free, private PDF merger with circular page numbers and zero uploads."
     />
     <meta property="og:url" content="https://pdfmaster.co.in/merge-pdf" />
     <meta property="og:type" content="website" />
@@ -56,15 +66,19 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta
       property="og:image:alt"
-      content="PDFMaster Merge PDF free on-device PDF combiner"
+      content="PDFMaster Merge PDF &amp; PDF Compiler — Combine and unlock PDF files privately in your browser"
+
     />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Merge PDF Online – PDFMaster" />
+    <meta
+      name="twitter:title"
+      content="Merge PDF Online – Combine &amp; Unlock PDFs | PDFMaster"
+    />
     <meta
       name="twitter:description"
-      content="Free PDF combiner with no upload. Merge PDFs securely in your browser."
+      content="Combine regular and password-protected PDFs securely in your browser with page ranges, bookmarks, circular numbering, and zero uploads."
     />
     <meta
       name="twitter:image"
@@ -72,19 +86,52 @@
     />
     <meta
       name="twitter:image:alt"
-      content="PDFMaster Merge PDF free on-device PDF combiner"
+      content="PDFMaster Merge PDF &amp; PDF Compiler — Combine and unlock PDF files privately in your browser"
+
     />
 
     <!-- Performance -->
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
-    <!-- Fonts -->
-    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <!-- Preload LCP & critical visual assets -->
+    <link
+      rel="preload"
+      href="/assets/apple-touch-icon.png"
+      as="image"
+      fetchpriority="high"
+    />
+
+    <!-- Fonts – async (non-render-blocking) -->
+    <link
+      rel="preload"
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/fonts.css"
+      as="style"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
+    />
 
     <!-- CSS -->
+    <link rel="stylesheet" href="/css/brand-colors.css" />
     <link rel="stylesheet" href="/css/pdf-compiler.css" />
     <link rel="stylesheet" href="/css/festival-theme.css" />
     <link rel="stylesheet" href="/css/related-tools.css" />
+    <link rel="stylesheet" href="/css/categorized-footer.css" />
 
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -94,8 +141,8 @@
     <meta name="google-adsense-account" content="ca-pub-9223989888558332" />
 
     <!-- Scripts -->
-    <script src="assets/vendor/pdf-lib.min.js" defer></script>
-    <script src="assets/vendor/Sortable.min.js" defer></script>
+    <script src="/assets/vendor/pdf-lib.min.js" defer></script>
+    <script src="/assets/vendor/Sortable.min.js" defer></script>
 
     <!-- Synchronous zero-CLS theme & festival loader -->
     <script>
@@ -132,6 +179,9 @@
         }
       })();
     </script>
+    <noscript>
+      <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    </noscript>
     <!-- Google Tag Manager (Activity-Only) -->
     <script>
       (function () {
@@ -175,31 +225,87 @@
         "@context": "https://schema.org",
         "@graph": [
           {
-            "@type": "WebPage",
-            "@id": "https://pdfmaster.co.in/merge-pdf#webpage",
+            "@type": "Organization",
+            "@id": "https://pdfmaster.co.in/#organization",
+            "name": "PDFMaster",
+            "url": "https://pdfmaster.co.in/",
+            "email": "support@pdfmaster.co.in",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://pdfmaster.co.in/assets/apple-touch-icon.png",
+              "width": 180,
+              "height": 180
+            },
+            "founder": {
+              "@id": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster#person"
+            },
+            "sameAs": [
+              "https://github.com/happy2539/pdfmaster.co.in"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster#person",
+            "name": "Happy Gupta",
+            "jobTitle": "Founder & Lead Developer",
+            "url": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster",
+            "worksFor": {
+              "@id": "https://pdfmaster.co.in/#organization"
+            },
+            "sameAs": [
+              "https://github.com/happy2539",
+              "https://instagram.com/guptamrhappy_"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://pdfmaster.co.in/#website",
+            "url": "https://pdfmaster.co.in/",
+            "name": "PDFMaster",
+            "inLanguage": "en",
+            "publisher": {
+              "@id": "https://pdfmaster.co.in/#organization"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://pdfmaster.co.in/merge-pdf#software",
+            "name": "Merge PDF Online – PDFMaster PDF Compiler",
             "url": "https://pdfmaster.co.in/merge-pdf",
-            "name": "Merge PDF Online Free – Combine PDF Files | PDFMaster",
-            "inLanguage": "en-US",
-            "description": "Merge PDF files online for free with no upload. Combine multiple PDFs instantly in your browser with local IndexedDB file recovery. 100% private and secure.",
-            "isPartOf": {
-              "@type": "WebSite",
-              "@id": "https://pdfmaster.co.in/#website",
-              "url": "https://pdfmaster.co.in/",
-              "name": "PDFMaster",
-              "description": "Free, Private, Client-Side PDF Tools"
+            "description": "Free on-device tool to merge regular and password-protected PDF files in your browser with page ranges, bookmark & link preservation, circular page numbering, and IndexedDB recovery.",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript, HTML5 Canvas, WebAssembly, and IndexedDB",
+            "isAccessibleForFree": true,
+
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
             },
-            "mainEntity": {
-              "@id": "https://pdfmaster.co.in/merge-pdf#software"
-            },
-            "breadcrumb": {
-              "@id": "https://pdfmaster.co.in/merge-pdf#breadcrumb"
-            },
-            "primaryImageOfPage": {
+            "screenshot": {
               "@type": "ImageObject",
               "url": "https://pdfmaster.co.in/assets/og-image/pdf-compiler.jpg",
               "width": 1200,
               "height": 630
-            }
+            },
+            "publisher": {
+              "@id": "https://pdfmaster.co.in/#organization"
+            },
+            "author": {
+              "@id": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster#person"
+            },
+            "featureList": [
+              "Merge unlimited PDFs on-device with zero server uploads",
+              "Unlock & merge password-protected PDFs locally via WebAssembly",
+              "Preserve or strip PDF outline bookmarks and links",
+              "Optional circular page numbering across rotated pages",
+              "Custom page range selection and drag-to-reorder",
+              "Edit PDF title, author, and subject metadata",
+              "Smooth large file handling (Low-RAM IndexedDB Architecture)",
+              "Last incomplete session recovery (IndexedDB)"
+            ]
           },
           {
             "@type": "BreadcrumbList",
@@ -217,81 +323,51 @@
                 "name": "Merge PDF",
                 "item": "https://pdfmaster.co.in/merge-pdf"
               }
-            ]
-          },
-          {
-            "@type": "WebApplication",
-            "@id": "https://pdfmaster.co.in/merge-pdf#software",
-            "name": "Merge PDF Online - PDFMaster",
-            "url": "https://pdfmaster.co.in/merge-pdf",
-            "description": "Free tool to merge PDF files online with no upload. Fully private, secure, and browser-based PDF combiner.",
-            "applicationCategory": "UtilitiesApplication",
-            "operatingSystem": "All",
-            "browserRequirements": "Requires JavaScript. Requires HTML5.",
-            "isAccessibleForFree": true,
-            "image": "https://pdfmaster.co.in/assets/og-image/pdf-compiler.jpg",
-            "screenshot": "https://pdfmaster.co.in/assets/og-image/pdf-compiler.jpg",
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "USD",
-              "availability": "https://schema.org/InStock"
-            },
-            "publisher": {
-              "@type": "Organization",
-              "name": "PDFMaster",
-              "url": "https://pdfmaster.co.in/",
-              "logo": {
-                "@type": "ImageObject",
-                "url": "https://pdfmaster.co.in/assets/apple-touch-icon.png"
-              }
-            },
-            "featureList": [
-              "Merge multiple PDFs",
-              "Select page ranges",
-              "Reorder files",
-              "Edit PDF metadata",
-              "Smooth large file handling (Low-RAM Architecture)",
-              "100% Private (No upload)",
-              "On-device processing",
-              "Last file recovery (IndexedDB)"
+
             ]
           },
           {
             "@type": "HowTo",
-            "name": "How to Merge PDF Files Online in 4 Simple Steps",
-            "inLanguage": "en-US",
-            "url": "https://pdfmaster.co.in/merge-pdf#how-to-use",
-            "description": "Step-by-step guide to combining multiple PDF documents into a single PDF file in your browser with zero uploads using PDFMaster.",
+            "@id": "https://pdfmaster.co.in/merge-pdf#howto",
+            "name": "How to Merge PDF Files Online Without Uploading",
+            "description": "Combine regular and password-protected PDF files into a single document directly in your browser.",
+            "totalTime": "PT1M",
+
             "step": [
               {
                 "@type": "HowToStep",
                 "position": 1,
-                "name": "Upload Your PDFs",
-                "text": "Click the upload area or drag and drop your PDF files. Add as many PDFs as needed."
+                "name": "Upload & Unlock Your PDFs",
+                "text": "Click Choose PDF Files or drag and drop your PDFs. If any file is password-protected, enter its password when prompted to unlock and add it locally."
+
               },
               {
                 "@type": "HowToStep",
                 "position": 2,
                 "name": "Reorder & Set Page Ranges",
-                "text": "Drag files to rearrange their sequence. Optionally specify a page range for each file."
+                "text": "Drag files or sort by name, size, or page count, and optionally enter From/To page ranges per file."
+
               },
               {
                 "@type": "HowToStep",
                 "position": 3,
                 "name": "Configure Options",
-                "text": "Set output filename, metadata, compression preference, or separator pages if desired."
+                "text": "Open Advanced Options to customize output filename, metadata, blank separator pages, circular page numbers, and bookmark/link preservation."
+
               },
               {
                 "@type": "HowToStep",
                 "position": 4,
-                "name": "Merge & Download",
-                "text": "Click Merge & Download PDF. Your combined PDF downloads instantly in your browser."
+                "name": "Merge & Compile",
+                "text": "Click Merge & Compile PDF to combine your files locally and download the finished document instantly."
+
               }
             ]
           },
           {
             "@type": "FAQPage",
+            "@id": "https://pdfmaster.co.in/merge-pdf#faq",
+
             "mainEntity": [
               {
                 "@type": "Question",
@@ -306,7 +382,8 @@
                 "name": "Why does PDFMaster work so smoothly even with large PDF files?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Unlike standard web tools that load all files into system RAM simultaneously and crash your browser, PDFMaster features an intelligent Tiered Low-RAM Architecture. When the combined size of your selected files exceeds 50 MB, raw PDF buffers are offloaded directly into your browser's local IndexedDB disk storage instead of consuming active RAM. During compilation, each file is loaded, pages are extracted, and memory is immediately reclaimed before reading the next file, ensuring zero lag and zero browser tab crashes."
+                  "text": "Unlike standard web tools that load all files into system RAM simultaneously and crash your browser, PDFMaster features a Tiered Low-RAM Architecture. When combined files exceed 50 MB, raw PDF buffers are stored in local IndexedDB disk storage and streamed one by one during compilation."
+
                 }
               },
               {
@@ -314,7 +391,8 @@
                 "name": "Are my PDF files secure when using this tool?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Absolutely. All PDF processing happens entirely on your device using browser-native JavaScript. Your files are never uploaded to any server, ensuring complete privacy and security."
+                  "text": "Absolutely. All PDF merging and decryption happens entirely on your device using browser-native JavaScript and WebAssembly. Your files never leave your device."
+
                 }
               },
               {
@@ -322,7 +400,8 @@
                 "name": "How many PDF files can I merge at once?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "There is no hard limit on the number of files. PDFMaster's Low-RAM architecture streams documents sequentially from local storage, allowing you to merge large batches of files smoothly without exhausting your system memory."
+                  "text": "There is no hard limit on the number of files. PDFMaster streams documents sequentially from local storage, allowing you to combine large batches smoothly."
+
                 }
               },
               {
@@ -330,7 +409,8 @@
                 "name": "Can I select specific pages from each PDF?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes! Each uploaded file has a 'From page' and 'To page' input. Enter your desired range and only those pages will be included in the merged output. Leave blank to include all pages."
+                  "text": "Yes! Each uploaded file has From and To page inputs. Enter your desired range to include only those pages, or leave blank to include all pages."
+
                 }
               },
               {
@@ -338,7 +418,8 @@
                 "name": "Does the tool work on mobile and tablets?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. PDFMaster is fully responsive and works on all modern mobile browsers including Chrome on Android and Safari on iOS."
+                  "text": "Yes. PDFMaster is responsive and works across modern mobile browsers including Chrome on Android and Safari on iOS."
+
                 }
               },
               {
@@ -346,15 +427,56 @@
                 "name": "Can I restore my last merged files if I accidentally close the tab?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. PDFMaster includes a built-in session recovery feature powered by your browser's local IndexedDB. Your uploaded files, sequence order, and page ranges are stored 100% locally on your machine. Simply click the Recovery icon in the top navigation bar to restore your files and settings instantly for free."
+                  "text": "Yes. Incomplete merge sessions, file order, and settings are saved locally in IndexedDB. Click the Recovery icon in the header to restore your queue instantly."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I merge password-protected or locked PDF files?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes! PDF Compiler supports password-protected PDFs. Owner-restricted PDFs unlock automatically, and open-password files prompt you for their password locally via WebAssembly decryption before joining your merge queue."
                 }
               }
             ]
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://pdfmaster.co.in/merge-pdf#webpage",
+            "url": "https://pdfmaster.co.in/merge-pdf",
+            "name": "Merge PDF Online Free – Combine PDF Files (No Upload) | PDFMaster",
+            "description": "Merge regular and password-protected PDF files online for free on-device with zero uploads.",
+            "inLanguage": "en",
+            "dateModified": "2026-12-15",
+            "isPartOf": {
+              "@id": "https://pdfmaster.co.in/#website"
+            },
+            "about": {
+              "@id": "https://pdfmaster.co.in/merge-pdf#software"
+            },
+            "breadcrumb": {
+              "@id": "https://pdfmaster.co.in/merge-pdf#breadcrumb"
+            },
+            "mainEntity": {
+              "@id": "https://pdfmaster.co.in/merge-pdf#howto"
+            },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://pdfmaster.co.in/assets/og-image/pdf-compiler.jpg",
+              "width": 1200,
+              "height": 630
+            },
+            "publisher": {
+              "@id": "https://pdfmaster.co.in/#organization"
+            },
+            "author": {
+              "@id": "https://pdfmaster.co.in/happy-gupta-founder-of-pdfmaster#person"
+            }
+
           }
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/categorized-footer.css" />
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
@@ -809,8 +931,6 @@
 
     <!-- ═══════════════ TOOL HERO ═══════════════ -->
     <section class="tool-hero">
-      <div class="hero-glow hero-glow-1"></div>
-      <div class="hero-glow hero-glow-2"></div>
       <div class="tool-hero-inner">
         <div class="breadcrumb">
           <a href="/">Home</a>
@@ -826,98 +946,100 @@
           </svg>
           <span>Merge PDF</span>
         </div>
-        <div class="tool-badge">
-          <span class="tool-badge-dot"></span> 100% Free · Client-Side Merger
-        </div>
-        <h1>Merge PDF Online – <em>Free PDF Combiner</em></h1>
-        <p>
-          Combine multiple PDF files into one clean document instantly. Reorder
-          files, select page ranges, and merge PDFs securely in your browser.
-        </p>
-        <div class="tool-pills">
-          <span class="tool-pill">
+        <h1>Merge PDF Online &ndash;<br /><em>Free PDF Combiner</em></h1>
+        <ul class="hero-trust" aria-label="Merge PDF highlights">
+          <li class="hero-trust-item">
             <svg
-              width="16"
-              height="16"
+              width="15"
+              height="15"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="2.2"
               stroke-linecap="round"
               stroke-linejoin="round"
+              aria-hidden="true"
             >
               <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
               <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
-            100% Private
-          </span>
-          <span class="tool-pill">
+            <span>100% Private</span>
+          </li>
+          <li class="hero-trust-item">
             <svg
-              width="16"
-              height="16"
+              width="15"
+              height="15"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="2.2"
               stroke-linecap="round"
               stroke-linejoin="round"
+              aria-hidden="true"
             >
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
             </svg>
-            On-Device Processing
-          </span>
-          <span class="tool-pill">
+            <span>On-Device Processing</span>
+          </li>
+          <li class="hero-trust-item">
             <svg
-              width="16"
-              height="16"
+              width="15"
+              height="15"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="2.2"
               stroke-linecap="round"
               stroke-linejoin="round"
+              aria-hidden="true"
             >
               <path
                 d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
               />
               <polyline points="14 2 14 8 20 8" />
             </svg>
-            Unlimited Files
-          </span>
-          <span class="tool-pill">
+            <span>Unlimited Files</span>
+          </li>
+          <li class="hero-trust-item">
             <svg
-              width="16"
-              height="16"
+              width="15"
+              height="15"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="2.2"
               stroke-linecap="round"
               stroke-linejoin="round"
+              aria-hidden="true"
             >
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
               <polyline points="22 4 12 14.01 9 11.01" />
             </svg>
-            Always Free
-          </span>
-          <span class="tool-pill">
+            <span>Always Free</span>
+          </li>
+          <li class="hero-trust-item">
             <svg
-              width="16"
-              height="16"
+              width="15"
+              height="15"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="2.2"
               stroke-linecap="round"
               stroke-linejoin="round"
+              aria-hidden="true"
             >
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
               <path d="M3 3v5h5" />
               <path d="M12 7v5l4 2" />
             </svg>
-            Last File Recovery (IndexedDB)
-          </span>
-        </div>
+            <span>Last File Recovery (IndexedDB)</span>
+          </li>
+        </ul>
+        <p class="tool-hero-sub">
+          Combine multiple PDF files—including password-protected PDFs unlocked
+          on your device—into one clean document with page ranges and reordering.
+        </p>
       </div>
     </section>
 
@@ -957,7 +1079,7 @@
             ></span>
           </div>
 
-          <div class="sort-btns">
+          <div class="sort-btns" id="sortBtns" hidden>
             <button class="sort-btn" id="sortByName" type="button">
               Sort A–Z
             </button>
@@ -975,26 +1097,56 @@
           <div class="upload-area" id="uploadArea">
             <div class="upload-icon" aria-hidden="true">
               <svg
-                width="28"
-                height="28"
-                viewBox="0 0 24 24"
+                width="44"
+                height="44"
+                viewBox="0 0 48 48"
                 fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
               >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
+                <rect
+                  x="8"
+                  y="9"
+                  width="22"
+                  height="28"
+                  rx="4"
+                  transform="rotate(-10 19 23)"
+                  fill="var(--bg-card)"
+                  stroke="var(--brand-primary, #b91c1c)"
+                  stroke-opacity="0.5"
+                  stroke-width="2"
+                />
+                <rect
+                  x="17"
+                  y="11"
+                  width="24"
+                  height="30"
+                  rx="5"
+                  fill="var(--brand-btn, #b91c1c)"
+                />
+                <path
+                  d="M33 11h3a5 5 0 0 1 5 5v3h-5.5a2.5 2.5 0 0 1-2.5-2.5V11z"
+                  fill="rgba(255, 255, 255, 0.25)"
+                />
+                <path
+                  d="M29 31.5V20m0 0-4.2 4.2M29 20l4.2 4.2"
+                  stroke="#ffffff"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M24 35h10"
+                  stroke="rgba(255, 255, 255, 0.78)"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
               </svg>
             </div>
             <div class="upload-title">
               Drop PDF files here or click to browse
             </div>
             <div class="upload-sub">
-              Select multiple PDFs · Drag to reorder · 100% Client-side with
-              IndexedDB Session Recovery
+              Regular &amp; password-protected PDFs supported · Drag to reorder ·
+              100% Client-side with IndexedDB Recovery
             </div>
             <button class="upload-browse-btn" type="button" id="browseBtn">
               <svg
@@ -1055,34 +1207,10 @@
           </div>
 
           <!-- File List -->
-          <div id="fileListContainer">
-            <div class="empty-state show" id="emptyState">
-              <div class="es-icon" aria-hidden="true">
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path
-                    d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
-                  />
-                  <polyline points="14 2 14 8 20 8" />
-                </svg>
-              </div>
-              <p>
-                No PDF files added yet.<br />Upload two or more PDFs above to
-                combine them.
-              </p>
-            </div>
-          </div>
+          <div id="fileListContainer" hidden></div>
 
           <!-- Collapsible Options Accordion -->
-          <div class="options-section" id="optionsSection">
+          <div class="options-section" id="optionsSection" hidden>
             <button
               type="button"
               class="options-toggle-btn"
@@ -1104,7 +1232,7 @@
                   />
                   <circle cx="12" cy="12" r="3" />
                 </svg>
-                Advanced Options (Filename, Compression &amp; Metadata)
+                Advanced Options (Filename, Metadata &amp; Preferences)
               </span>
               <svg
                 class="opt-arrow"
@@ -1120,24 +1248,14 @@
             </button>
 
             <div class="options-content">
-              <div class="options-grid" style="margin-bottom: 16px">
-                <div class="opt-group">
-                  <label for="pdfName">Output Filename</label>
-                  <input
-                    type="text"
-                    id="pdfName"
-                    value="merged_document"
-                    placeholder="merged_document"
-                  />
-                </div>
-                <div class="opt-group">
-                  <label for="compressionLevel">Compression Level</label>
-                  <select id="compressionLevel">
-                    <option value="none">None (highest quality)</option>
-                    <option value="low" selected>Low (recommended)</option>
-                    <option value="medium">Medium (smaller file)</option>
-                  </select>
-                </div>
+              <div class="opt-group" style="margin-bottom: 16px">
+                <label for="pdfName">Output Filename</label>
+                <input
+                  type="text"
+                  id="pdfName"
+                  value="merged_document"
+                  placeholder="merged_document"
+                />
               </div>
 
               <div class="opt-section-title">Document Metadata</div>
@@ -1181,6 +1299,7 @@
                   class="mini-toggle"
                   id="toggleBlankPage"
                   aria-label="Toggle blank page separator"
+                  aria-pressed="false"
                   type="button"
                 ></button>
               </div>
@@ -1196,6 +1315,7 @@
                   class="mini-toggle"
                   id="togglePageNumbers"
                   aria-label="Toggle page numbers"
+                  aria-pressed="false"
                   type="button"
                 ></button>
               </div>
@@ -1211,6 +1331,7 @@
                   class="mini-toggle on"
                   id="toggleBookmarks"
                   aria-label="Toggle bookmark preservation"
+                  aria-pressed="true"
                   type="button"
                 ></button>
               </div>
@@ -1306,17 +1427,17 @@
     <div class="content-wrap">
       <div class="sec-divider"></div>
 
-      <!-- What Is It -->
+      <!-- Common Workflows (deduplicated from #features) -->
       <section class="content-section" id="what-is-it">
         <div class="sec-head">
-          <div class="sec-label">About This Tool</div>
-          <h2 class="sec-title">What is a PDF Merger &amp; Combiner?</h2>
+          <div class="sec-label">Use Cases</div>
+          <h2 class="sec-title">Common Ways People Merge PDFs</h2>
           <p class="sec-desc">
-            A PDF merger is a powerful online tool that allows you to combine
-            two or more PDF files into a single document. Whether you need to
-            merge reports, combine scanned receipts, or join PDF pages for a
-            portfolio, PDFMaster provides the fastest and most secure way to
-            merge PDF online—completely free and without any file uploads.
+            Whether you need to combine signed agreements, unlock protected
+            statements, or assemble reports, our on-device PDF compiler keeps
+            every document private—and pairs cleanly with tools like
+            <a href="/split-pdf">Split PDF</a> and
+            <a href="/compress-pdf">Compress PDF</a>.
           </p>
         </div>
         <div class="feat-grid">
@@ -1331,39 +1452,16 @@
                 stroke-width="2"
               >
                 <path
-                  d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
-                />
-                <path
-                  d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
-                />
-              </svg>
-            </div>
-            <h3>Merge Multiple PDFs</h3>
-            <p>
-              Combine any number of PDF files into a single document in the
-              exact order you choose.
-            </p>
-          </div>
-          <div class="feat-card">
-            <div class="feat-icon">
-              <svg
-                width="22"
-                height="22"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path
                   d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
                 />
                 <polyline points="14 2 14 8 20 8" />
+                <path d="m9 15 2 2 4-4" />
               </svg>
             </div>
-            <h3>Selective Page Ranges</h3>
+            <h3>Contracts &amp; Exhibits</h3>
             <p>
-              Choose exactly which pages from each PDF to include — no need to
-              pre-split your files.
+              Join signed agreements, schedules, and addenda into one binder—or
+              finish signatures first with <a href="/sign-pdf">Sign PDF</a>.
             </p>
           </div>
           <div class="feat-card">
@@ -1376,15 +1474,14 @@
                 stroke="currentColor"
                 stroke-width="2"
               >
-                <path
-                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
-                />
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 9.9-1" />
               </svg>
             </div>
-            <h3>Drag &amp; Reorder</h3>
+            <h3>Locked Bank Statements</h3>
             <p>
-              Simply drag and drop to rearrange the order of your uploaded PDF
-              documents.
+              Unlock password-protected financial PDFs right inside the queue,
+              or strip locks permanently via <a href="/unlock-pdf">Unlock PDF</a>.
             </p>
           </div>
           <div class="feat-card">
@@ -1397,16 +1494,15 @@
                 stroke="currentColor"
                 stroke-width="2"
               >
-                <path
-                  d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42l-8.704-8.704z"
-                />
-                <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+                <rect width="18" height="14" x="3" y="5" rx="2" />
+                <path d="M7 15h4M7 11h10" />
               </svg>
             </div>
-            <h3>Metadata Editing</h3>
+            <h3>Scanned Receipts &amp; Tax Filings</h3>
             <p>
-              Set the title, author, and subject of your merged PDF for
-              professional document management.
+              Turn paper scans from <a href="/scan-pdf">Scan PDF</a> into a
+              single indexed packet and add custom numbering via
+              <a href="/page-number-pdf">Page Number PDF</a>.
             </p>
           </div>
           <div class="feat-card">
@@ -1419,15 +1515,14 @@
                 stroke="currentColor"
                 stroke-width="2"
               >
-                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                <path d="M3 3v5h5" />
-                <path d="M12 7v5l4 2" />
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
               </svg>
             </div>
-            <h3>Last File Recovery</h3>
+            <h3>Applications &amp; Portfolios</h3>
             <p>
-              Automatically saves your uploaded files and sequence to browser
-              IndexedDB for instant 1-click restore.
+              Compile resumes, transcripts, and work samples in sequence, then
+              inspect hidden fields in
+              <a href="/pdf-metadata">Metadata Remover</a>.
             </p>
           </div>
         </div>
@@ -1571,6 +1666,48 @@
               caching and sequential streaming with zero lag.
             </p>
           </div>
+          <div class="feat-card">
+            <div class="feat-icon">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+                <circle cx="12" cy="16" r="1" />
+              </svg>
+            </div>
+            <h3>Password-Protected PDFs</h3>
+            <p>
+              Include locked PDFs in your merge—enter the password locally to
+              unlock and add them securely with zero uploads.
+            </p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">
+              <svg
+                width="22"
+                height="22"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v8" />
+                <path d="M9.5 10.5 12 8" />
+              </svg>
+            </div>
+            <h3>Circular Page Numbers</h3>
+            <p>
+              Optionally stamp clean, centered circular page badges across
+              merged output pages—even mixed portrait and landscape layouts.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -1590,10 +1727,11 @@
           <div class="step-item">
             <div class="step-num">1</div>
             <div class="step-body">
-              <h4>Upload Your PDFs</h4>
+              <h4>Upload &amp; Unlock Your PDFs</h4>
               <p>
-                Click the upload area or drag and drop your PDF files. Add as
-                many PDFs as needed.
+                Click the upload area or drag and drop your PDF files. If a file
+                is password-protected, simply enter its password when prompted to
+                unlock and add it locally.
               </p>
             </div>
           </div>
@@ -1612,18 +1750,18 @@
             <div class="step-body">
               <h4>Configure Options</h4>
               <p>
-                Set output filename, metadata, compression preference, or
-                separator pages if desired.
+                Set your output filename, document metadata, circular page
+                numbers, bookmarks, or separator pages if desired.
               </p>
             </div>
           </div>
           <div class="step-item">
             <div class="step-num">4</div>
             <div class="step-body">
-              <h4>Merge &amp; Download</h4>
+              <h4>Merge &amp; Compile</h4>
               <p>
-                Click <strong>Merge &amp; Download PDF</strong>. Your combined
-                PDF downloads instantly in your browser.
+                Click <strong>Merge &amp; Compile PDF</strong>. Your combined
+                PDF compiles and downloads right in your browser.
               </p>
             </div>
           </div>
@@ -1936,7 +2074,9 @@
             <div class="faq-answer">
               Yes! Each uploaded file has a "From page" and "To page" input.
               Enter your desired range and only those pages will be included in
-              the merged output. Leave blank to include all pages.
+              the merged output. Leave blank to include all pages, or use
+              <a href="/split-pdf">Split PDF</a> if you want separate single-file
+              extracts.
             </div>
           </div>
           <div class="faq-item">
@@ -1964,6 +2104,21 @@
               you left off. This saves your precious time, requires no
               re-uploading, and is completely free without paying any
               hard-earned money.
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              Can I merge password-protected or locked PDF files?
+              <span class="faq-arrow">▾</span>
+            </div>
+            <div class="faq-answer">
+              Yes! PDF Compiler supports password-protected PDFs right inside the
+              merge queue. Owner-restricted PDFs unlock automatically, and locked
+              documents with an open password prompt you locally in your browser
+              so you can decrypt and add them without uploading anything. Need
+              to save a standalone unlocked copy or lock the merged file again?
+              Try <a href="/unlock-pdf">Unlock PDF</a> or
+              <a href="/protect-pdf">Protect PDF</a>.
             </div>
           </div>
         </div>
@@ -2524,15 +2679,126 @@
           Loading PDF Files…
         </h3>
         <p class="loading-modal-msg" id="loadingTxt">Reading files…</p>
-        <div
-          class="loading-modal-meta"
-          id="loadingMeta"
-          style="display: none"
-        ></div>
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
         </div>
         <div class="loading-modal-pct" id="loadingPct">0%</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ LOCKED PDF PASSWORD MODAL ═══════════════ -->
+    <div
+      class="loading-modal-overlay"
+      id="passwordModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pwdModalTitle"
+    >
+      <div class="loading-modal-box pwd-modal-box">
+        <button
+          type="button"
+          class="pwd-modal-close"
+          id="closePasswordModalBtn"
+          aria-label="Skip locked file"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+        <div class="pwd-modal-badge" aria-hidden="true">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+          >
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+        </div>
+        <h3 class="loading-modal-title" id="pwdModalTitle">
+          Password Required to Unlock PDF
+        </h3>
+        <p class="pwd-modal-desc">
+          Enter the document password to unlock this file on your device and add
+          it to your merge list.
+        </p>
+        <div class="pwd-file-chip">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            aria-hidden="true"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+          <span class="pwd-file-name" id="lockedPdfName">locked.pdf</span>
+          <span class="pwd-file-meta" id="lockedPdfMeta"></span>
+        </div>
+        <form id="pdfPasswordForm" class="pwd-modal-form" novalidate>
+          <label for="pdfPasswordInput" class="pwd-input-label"
+            >PDF Password</label
+          >
+          <div class="pwd-input-wrap">
+            <input
+              type="password"
+              id="pdfPasswordInput"
+              class="pwd-input"
+              placeholder="Enter password to unlock…"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button
+              type="button"
+              id="togglePdfPasswordVis"
+              class="pwd-eye-btn"
+              aria-label="Show password"
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+          <p class="pwd-error-msg" id="pdfPasswordError" role="alert" hidden></p>
+          <div class="pwd-modal-actions">
+            <button
+              type="button"
+              class="btn btn-ghost"
+              id="skipLockedPdfBtn"
+            >
+              Skip File
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              id="unlockLockedPdfBtn"
+            >
+              Unlock &amp; Add PDF
+            </button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -2564,7 +2830,7 @@
 
     <script src="/js/universal-popup.js" defer></script>
     <script src="/js/conversion-tracker.js" defer></script>
-    <script src="js/pdf-compiler.js" defer></script>
-    <script src="js/festival-theme.js" defer></script>
+    <script src="/js/pdf-compiler.js" defer></script>
+    <script src="/js/festival-theme.js" defer></script>
   </body>
 </html>

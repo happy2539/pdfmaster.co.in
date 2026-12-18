@@ -287,19 +287,33 @@
   // =============================================
   //  THEME TOGGLE & GLOBAL UI
   // =============================================
+  PDFSign.applyTheme = function (theme) {
+    const next = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem(PDFSign.THEME_KEY, next);
+    } catch (_) {}
+    PDFSign.updateThemeIcons(next);
+  };
+
+  window.PDFMasterApplyTheme = PDFSign.applyTheme;
+
   PDFSign.initTheme = function () {
-    const saved = localStorage.getItem(PDFSign.THEME_KEY) || "light";
-    document.documentElement.setAttribute("data-theme", saved);
-    PDFSign.updateThemeIcons(saved);
+    const initial =
+      document.documentElement.getAttribute("data-theme") ||
+      localStorage.getItem(PDFSign.THEME_KEY) ||
+      "light";
+    PDFSign.applyTheme(initial);
   };
 
   PDFSign.toggleTheme = function () {
     const current =
       document.documentElement.getAttribute("data-theme") || "light";
     const next = current === "light" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem(PDFSign.THEME_KEY, next);
-    PDFSign.updateThemeIcons(next);
+    try {
+      sessionStorage.setItem("pdfmaster_user_toggled_theme", "true");
+    } catch (_) {}
+    PDFSign.applyTheme(next);
   };
 
   PDFSign.updateThemeIcons = function (theme) {

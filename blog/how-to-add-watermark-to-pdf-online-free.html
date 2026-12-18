@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -24,7 +24,16 @@
       rel="canonical"
       href="https://pdfmaster.co.in/blog/how-to-add-watermark-to-pdf-online-free"
     />
-    <meta name="theme-color" content="#e8372a" />
+    <meta
+      name="theme-color"
+      content="#b91c1c"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111113"
+      media="(prefers-color-scheme: dark)"
+    />
 
     <!-- Open Graph -->
     <meta property="og:type" content="article" />
@@ -81,6 +90,21 @@
       content="https://pdfmaster.co.in/assets/og-image/pdf-watermark-add.jpg"
     />
 
+    <link
+      rel="preload"
+      href="/assets/fonts/dancing-script-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
     <!-- Icons -->
     <link rel="icon" href="/assets/favicon.ico" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
@@ -97,6 +121,7 @@
     />
 
     <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/brand-colors.css" />
     <link
       rel="stylesheet"
       href="/blog/css/how-to-add-watermark-to-pdf-online-free.css"
@@ -309,6 +334,41 @@
           }
         ]
       }
+    </script>
+    <link rel="stylesheet" href="/css/festival-theme.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("pdfmaster_festival_theme");
+          if (t) {
+            var p = JSON.parse(t);
+            var now = Date.now();
+            var schedActive = p && p.active && p.theme && p.theme !== "none";
+            if (schedActive && p.startDate) {
+              var s = new Date(p.startDate).getTime();
+              if (!isNaN(s) && s > now) schedActive = false;
+            }
+            if (schedActive && p.endDate) {
+              var e = new Date(p.endDate).getTime();
+              if (!isNaN(e) && e < now) schedActive = false;
+            }
+            if (schedActive) {
+              document.documentElement.setAttribute("data-festival", p.theme);
+              var userToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+              if (!userToggled && (p.initialThemeMode === "dark" || p.initialThemeMode === "light")) {
+                document.documentElement.setAttribute("data-theme", p.initialThemeMode);
+                return;
+              }
+            } else {
+              document.documentElement.removeAttribute("data-festival");
+            }
+          }
+          var savedTheme = localStorage.getItem("pdfmaster-theme") || "light";
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
     </script>
   </head>
   <body>
@@ -554,7 +614,7 @@
     <main id="main">
       <!-- HERO -->
       <article>
-        <header class="article-hero">
+        <section class="article-hero" aria-label="Article Header">
           <div class="container-narrow">
             <nav class="breadcrumb" aria-label="Breadcrumb">
               <a href="/">Home</a>
@@ -568,11 +628,32 @@
               <span aria-current="page">Watermark PDF Guide</span>
             </nav>
 
-            <span class="eyebrow">Step-by-Step Guide</span>
             <h1>
-              How to add a watermark to a PDF Online for free (Step-by-Step
-              Guide)
+              How to Add a <em>Watermark to a PDF</em> Online for Free
             </h1>
+
+            <ul class="hero-trust" aria-label="Guide Highlights">
+              <li class="hero-trust-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                100% On-Device
+              </li>
+              <li class="hero-trust-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                Text &amp; Image Watermarks
+              </li>
+              <li class="hero-trust-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                Step-by-Step Guide
+              </li>
+              <li class="hero-trust-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Zero File Uploads
+              </li>
+            </ul>
+
+            <p class="hero-subtitle">
+              Step-by-step guide to adding custom text and image watermarks with opacity, positioning, tiling, and complete client-side privacy.
+            </p>
 
             <!-- Author & Metadata Bar -->
             <div class="hero-meta-bar">
@@ -685,7 +766,7 @@
               </div>
             </div>
           </div>
-        </header>
+        </section>
 
         <!-- MAIN ARTICLE BODY -->
         <div class="article-body">
@@ -1822,5 +1903,6 @@
       src="/blog/js/how-to-add-watermark-to-pdf-online-free.js"
       defer
     ></script>
+    <script src="/js/festival-theme.js" defer></script>
   </body>
 </html>
